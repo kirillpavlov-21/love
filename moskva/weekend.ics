@@ -21,100 +21,9 @@ TZNAME:MSK
 END:STANDARD
 END:VTIMEZONE
 BEGIN:VEVENT
-UID:ev-big-stendap-20261016-20261128@kirillpavlov-21.github.io
-DTSTAMP:20261124T000000Z
-DTSTART;VALUE=DATE:20261128
-DTEND;VALUE=DATE:20261129
-SUMMARY:Биг стендап
-LOCATION:Стендап клуб на Трубной\, Большой за
- л\, Рождественский бул.\, 10/7\, стр. 1
-GEO:55.766182;37.626196
-DESCRIPTION:Фирменный вечер клуба: опытные ком
- ики с обкатанным материалом. Показы почт
- и каждый день\, по пятницам и субботам — 
- в 19:00 и 21:00.\n950–1 500 ₽\, 18+\nБилеты и подроб
- ности: https://afisha.yandex.ru/moscow/standup/big-stand-up\nПозв
- ать друзей — в «Куда идём?»: https://kirillpavlov-21
- .github.io/love/start.html?event=ev-big-stendap-20261016&m=date
-URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-big-stendap-
- 20261016&m=date
-CATEGORIES:Стендап
-STATUS:CONFIRMED
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:ev-nedorosl-teatr-na-melnikova-20261128-20261128@kirillpavlov-21.github
- .io
-DTSTAMP:20261124T000000Z
-DTSTART;TZID=Europe/Moscow:20261128T120000
-DTEND;TZID=Europe/Moscow:20261128T143000
-SUMMARY:Недоросль
-LOCATION:Театр на Мельникова\, ул. Мельникова\
- , 7\, стр. 1
-GEO:55.725548;37.673468
-DESCRIPTION:Музыкальная версия комедии Фонвиз
- ина: классический текст\, исторические к
- остюмы и современные ритмы\, полтора час
- а без антракта. Подойдёт для похода с дет
- ьми.\nОт 700 ₽\, 6+\nБилеты и подробности: https
- ://iframeab-pre8259.intickets.ru/event/67986915/\nПозвать друз
- ей — в «Куда идём?»: https://kirillpavlov-21.github.io/love
- /start.html?event=ev-nedorosl-teatr-na-melnikova-20261128&m=girls
-URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-nedorosl-tea
- tr-na-melnikova-20261128&m=girls
-CATEGORIES:Спектакль
-STATUS:CONFIRMED
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:ev-fantasy-folk-fest-20261128-20261128@kirillpavlov-21.github.io
-DTSTAMP:20261124T000000Z
-DTSTART;TZID=Europe/Moscow:20261128T170000
-DTEND;TZID=Europe/Moscow:20261128T210000
-SUMMARY:Fantasy Folk Fest
-LOCATION:Glastonberry\, 1-я Дубровская ул.\, 13а\, стр. 1
-GEO:55.722877;37.673625
-DESCRIPTION:Сказочный бал фолк-музыки: девять 
- групп\, в том числе Канцлер Ги и «Оля и До
- мовые»\, ярмарка мастеров и гости в костю
- мах. Субботний вечер в Glastonberry.\n1 600–2 750 
- ₽\, 6+\nБилеты и подробности: https://afisha.yandex.ru
- /moscow/concert/fantasy-folk-fest-2026\nПозвать друзей — в
-  «Куда идём?»: https://kirillpavlov-21.github.io/love/start.html
- ?event=ev-fantasy-folk-fest-20261128&m=date
-URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-fantasy-folk
- -fest-20261128&m=date
-CATEGORIES:Фестиваль
-STATUS:CONFIRMED
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:ev-sergey-orlov-programma-zvezda-20261127-20261128@kirillpavlov-21.gith
- ub.io
-DTSTAMP:20261124T000000Z
-DTSTART;TZID=Europe/Moscow:20261128T200000
-DTEND;TZID=Europe/Moscow:20261128T213000
-SUMMARY:Сергей Орлов. Программа «Звезда»
-LOCATION:ЦСКА Арена\, ул. Автозаводская\, 23а
-GEO:55.701579;37.644836
-DESCRIPTION:Сергей Орлов с новой программой «З
- везда» два вечера подряд. Его жизненный 
- юмор одинаково хорошо заходит парам и ко
- мпаниям.\nОт 4 000 ₽\, 18+\nБилеты и подробно
- сти: https://afisha.yandex.ru/moscow/standup/sergei-orlov-zvezda\nПо
- звать друзей — в «Куда идём?»: https://kirillpavlo
- v-21.github.io/love/start.html?event=ev-sergey-orlov-programma-zvezda-2026
- 1127&m=date
-URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-sergey-orlov
- -programma-zvezda-20261127&m=date
-CATEGORIES:Стендап
-STATUS:CONFIRMED
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
 UID:ev-7-chudes-sveta-kaleydoskop-20261017-20261129@kirillpavlov-21.github.
  io
-DTSTAMP:20261124T000000Z
+DTSTAMP:20261129T000000Z
 DTSTART;VALUE=DATE:20261129
 DTEND;VALUE=DATE:20261130
 SUMMARY:7 чудес света
@@ -136,8 +45,30 @@ STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
+UID:ev-big-stendap-20261016-20261129@kirillpavlov-21.github.io
+DTSTAMP:20261129T000000Z
+DTSTART;VALUE=DATE:20261129
+DTEND;VALUE=DATE:20261130
+SUMMARY:Биг стендап
+LOCATION:Стендап клуб на Трубной\, Большой за
+ л\, Рождественский бул.\, 10/7\, стр. 1
+GEO:55.766182;37.626196
+DESCRIPTION:Фирменный вечер клуба: опытные ком
+ ики с обкатанным материалом. Показы почт
+ и каждый день\, по пятницам и субботам — 
+ в 19:00 и 21:00.\n950–1 500 ₽\, 18+\nБилеты и подроб
+ ности: https://afisha.yandex.ru/moscow/standup/big-stand-up\nПозв
+ ать друзей — в «Куда идём?»: https://kirillpavlov-21
+ .github.io/love/start.html?event=ev-big-stendap-20261016&m=date
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-big-stendap-
+ 20261016&m=date
+CATEGORIES:Стендап
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
 UID:ev-vals-boston-20261017-20261129@kirillpavlov-21.github.io
-DTSTAMP:20261124T000000Z
+DTSTAMP:20261129T000000Z
 DTSTART;VALUE=DATE:20261129
 DTEND;VALUE=DATE:20261130
 SUMMARY:Вальс-бостон
@@ -160,7 +91,7 @@ END:VEVENT
 BEGIN:VEVENT
 UID:ev-organnyy-mir-anime-vselennaya-khayao-20261129-20261129@kirillpavlov-
  21.github.io
-DTSTAMP:20261124T000000Z
+DTSTAMP:20261129T000000Z
 DTSTART;TZID=Europe/Moscow:20261129T150000
 DTEND;TZID=Europe/Moscow:20261129T170000
 SUMMARY:Органный мир аниме. Вселенная Хаяо М
@@ -183,32 +114,9 @@ STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
-UID:ev-maksim-fadeev-20261129-20261129@kirillpavlov-21.github.io
-DTSTAMP:20261124T000000Z
-DTSTART;TZID=Europe/Moscow:20261129T190000
-DTEND;TZID=Europe/Moscow:20261129T210000
-SUMMARY:Максим Фадеев
-LOCATION:Live Арена\, пос. Новоивановское\, ул. З
- ападная\, 145
-GEO:55.706322;37.355557
-DESCRIPTION:Редкий сольный концерт продюсера-
- хитмейкера: «Танцы на стёклах»\, «Гугуша
- » и другие песни в арена-формате с больши
- м светом и видео.\n2 000–40 000 ₽\, 6+\nБилеты 
- и подробности: https://afisha.yandex.ru/moscow/concert/maksim-
- fadeev-2026-11-29\nПозвать друзей — в «Куда идём?
- »: https://kirillpavlov-21.github.io/love/start.html?event=ev-maksim-fade
- ev-20261129&m=date
-URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-maksim-fadee
- v-20261129&m=date
-CATEGORIES:Концерт
-STATUS:CONFIRMED
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
 UID:ev-bezumnyy-den-ili-zhenitba-figaro-lenkom-20261017-20261205@kirillpavl
  ov-21.github.io
-DTSTAMP:20261124T000000Z
+DTSTAMP:20261129T000000Z
 DTSTART;VALUE=DATE:20261205
 DTEND;VALUE=DATE:20261206
 SUMMARY:Безумный день\, или Женитьба Фигаро
@@ -231,7 +139,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:ev-fb-rodina-cska-20261205-20261205@kirillpavlov-21.github.io
-DTSTAMP:20261124T000000Z
+DTSTAMP:20261129T000000Z
 DTSTART;TZID=Europe/Moscow:20261205T151500
 DTEND;TZID=Europe/Moscow:20261205T171500
 SUMMARY:Родина — ЦСКА
@@ -252,7 +160,7 @@ END:VEVENT
 BEGIN:VEVENT
 UID:ev-premiya-zolotoy-grammofon-20261205-20261205@kirillpavlov-21.github.i
  o
-DTSTAMP:20261124T000000Z
+DTSTAMP:20261129T000000Z
 DTSTART;TZID=Europe/Moscow:20261205T190000
 DTEND;TZID=Europe/Moscow:20261205T210000
 SUMMARY:Премия «Золотой граммофон»
@@ -274,7 +182,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:ev-kalinov-most-20261205-20261205@kirillpavlov-21.github.io
-DTSTAMP:20261124T000000Z
+DTSTAMP:20261129T000000Z
 DTSTART;TZID=Europe/Moscow:20261205T200000
 DTEND;TZID=Europe/Moscow:20261205T220000
 SUMMARY:Калинов Мост
@@ -295,7 +203,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:ev-vse-budet-chelentano-20261107-20261206@kirillpavlov-21.github.io
-DTSTAMP:20261124T000000Z
+DTSTAMP:20261129T000000Z
 DTSTART;VALUE=DATE:20261206
 DTEND;VALUE=DATE:20261207
 SUMMARY:Всё будет Челентано!
@@ -318,7 +226,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:ev-fb-spartak-dinamo-20261206-20261206@kirillpavlov-21.github.io
-DTSTAMP:20261124T000000Z
+DTSTAMP:20261129T000000Z
 DTSTART;TZID=Europe/Moscow:20261206T170000
 DTEND;TZID=Europe/Moscow:20261206T190000
 SUMMARY:Спартак — Динамо
@@ -339,7 +247,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:ev-mamulki-bend-petrovich-20261206-20261206@kirillpavlov-21.github.io
-DTSTAMP:20261124T000000Z
+DTSTAMP:20261129T000000Z
 DTSTART;TZID=Europe/Moscow:20261206T190000
 DTEND;TZID=Europe/Moscow:20261206T210000
 SUMMARY:Мамульки Bend
@@ -360,7 +268,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:ev-maksim-20261206-20261206@kirillpavlov-21.github.io
-DTSTAMP:20261124T000000Z
+DTSTAMP:20261129T000000Z
 DTSTART;TZID=Europe/Moscow:20261206T200000
 DTEND;TZID=Europe/Moscow:20261206T220000
 SUMMARY:МакSим
@@ -376,6 +284,96 @@ DESCRIPTION:Песни\, на которых взрослели в нуле
  1206&m=date
 URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-maksim-20261
  206&m=date
+CATEGORIES:Концерт
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ev-monte-kristo-operetta-20261110-20261212@kirillpavlov-21.github.io
+DTSTAMP:20261129T000000Z
+DTSTART;VALUE=DATE:20261212
+DTEND;VALUE=DATE:20261213
+SUMMARY:Монте-Кристо
+LOCATION:Московский театр оперетты\, ул. Боль
+ шая Дмитровка\, 6
+GEO:55.760226;37.616295
+DESCRIPTION:Самый известный российский мюзикл
+  о мести графа по Дюма возвращается блок
+ ами: 10–15 ноября и 8–13 декабря. В выходные
+  идёт дважды\, в 14:00 и 19:00.\n1 000–9 100 ₽\, 12+\n
+ Билеты и подробности: https://mosoperetta.ru/repertuar/m
+ onte-kristo1/\nПозвать друзей — в «Куда идём?»: 
+ https://kirillpavlov-21.github.io/love/start.html?event=ev-monte-kristo-op
+ eretta-20261110&m=date
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-monte-kristo
+ -operetta-20261110&m=date
+CATEGORIES:Спектакль
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ev-zdravstvuyte-ya-vasha-tetya-dk-im-zueva-20261212-20261212@kirillpavl
+ ov-21.github.io
+DTSTAMP:20261129T000000Z
+DTSTART;TZID=Europe/Moscow:20261212T160000
+DTEND;TZID=Europe/Moscow:20261212T183000
+SUMMARY:Здравствуйте\, я ваша тётя!
+LOCATION:ДК им. Зуева\, Лесная ул.\, 18
+GEO:55.778985;37.590269
+DESCRIPTION:Комедия положений по известному с
+ южету о студенте в женском платье\, удобн
+ ый вариант для лёгкого вечера с друзьями
+  или вдвоём.\n18+\nБилеты и подробности: https:
+ //msk.comedytheatre.ru/performances/zdravstvuyte-ya-vasha-tyotya\nПозв
+ ать друзей — в «Куда идём?»: https://kirillpavlov-21
+ .github.io/love/start.html?event=ev-zdravstvuyte-ya-vasha-tetya-dk-im-zuev
+ a-20261212&m=date
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-zdravstvuyte
+ -ya-vasha-tetya-dk-im-zueva-20261212&m=date
+CATEGORIES:Спектакль
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ev-protasov-mkht-20261211-20261212@kirillpavlov-21.github.io
+DTSTAMP:20261129T000000Z
+DTSTART;TZID=Europe/Moscow:20261212T190000
+DTEND;TZID=Europe/Moscow:20261212T213000
+SUMMARY:Протасов
+LOCATION:МХТ имени Чехова\, Основная сцена\, К
+ амергерский пер.\, 3
+GEO:55.759913;37.612753
+DESCRIPTION:Декабрьская премьера Никиты Кобел
+ ева: толстовский «Живой труп» перенесён 
+ в наши дни\, Фёдора Протасова играет Фили
+ пп Янковский.\n18+\nБилеты и подробности: htt
+ ps://mxat.ru/repertuar/show/protasov/\nПозвать друзей — в 
+ «Куда идём?»: https://kirillpavlov-21.github.io/love/start.html?
+ event=ev-protasov-mkht-20261211&m=date
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-protasov-mkh
+ t-20261211&m=date
+CATEGORIES:Спектакль
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ev-vselennaya-neoklassiki-olympic-orchestra-eldar-20261127-20261212@kir
+ illpavlov-21.github.io
+DTSTAMP:20261129T000000Z
+DTSTART;TZID=Europe/Moscow:20261212T193000
+DTEND;TZID=Europe/Moscow:20261212T213000
+SUMMARY:Вселенная неоклассики. Olympic Orchestra
+LOCATION:Эльдар\, Ленинский просп.\, 105
+GEO:55.665250;37.513424
+DESCRIPTION:Оркестр исполняет современную нео
+ классику и знаменитую киномузыку в тёмн
+ ом зале среди свечей и проекций.\nБилеты 
+ и подробности: https://stageon.ru/event/cmryh29kc0ai8geuw4fhw7
+ opm\nПозвать друзей — в «Куда идём?»: https://ki
+ rillpavlov-21.github.io/love/start.html?event=ev-vselennaya-neoklassiki-ol
+ ympic-orchestra-eldar-20261127&m=date
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-vselennaya-n
+ eoklassiki-olympic-orchestra-eldar-20261127&m=date
 CATEGORIES:Концерт
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
