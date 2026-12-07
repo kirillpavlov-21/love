@@ -779,7 +779,6 @@
     "bauman-garden": ["В_саду_баумана_-_panoramio.jpg","Alkhimov Maxim","CC BY 3.0"],
     "@Театр Моссовета, Основная сцена": ["20241210_Mossovet_theatre_02.jpg","Sergey A.","CC BY 4.0","v-teatr-mossoveta"],
     "@Джаз-клуб Игоря Бутмана на Таганке": ["Moscow_Taganka_Theatre_2025-09_1758664145.jpg","Артём Светлов","CC BY 4.0","v-dzhaz-klub-igorya-butmana-na-taganke"],
-    "@Концертный зал «Москва»": ["Концертный_зал_2_ЦМШ.jpg","AnotherLizard","CC BY-SA 4.0","v-kontsertnyy-zal-moskva"],
   };
   const places = (window.KUDA || {}).places || {};
   // «@площадка» — фото площадки события, которой нет в каталоге мест: достаётся всем событиям с этим venue (картинка — по id в 4-м поле)
