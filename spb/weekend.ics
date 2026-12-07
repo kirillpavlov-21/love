@@ -21,171 +21,82 @@ TZNAME:MSK
 END:STANDARD
 END:VTIMEZONE
 BEGIN:VEVENT
-UID:ev-spb-spartak-20261128-20261128@kirillpavlov-21.github.io
-DTSTAMP:20261124T000000Z
-DTSTART;VALUE=DATE:20261128
-DTEND;VALUE=DATE:20261129
-SUMMARY:Спартак
-LOCATION:Мариинский-2\, ул. Декабристов\, 34
-GEO:59.925119;30.294285
-DESCRIPTION:Масштабный балет Хачатуряна в лег
- ендарной постановке Леонида Якобсона: Д
- ревний Рим\, восстание гладиаторов\, огро
- мная массовка. 28 и 29 ноября\, в 13:00 и 19:00.\n2 
- 400–17 000 ₽\, 12+\nБилеты и подробности: https://
- www.mariinsky.ru/playbill/playbill/2026/11/28/2_1300/\nПозвать др
- узей — в «Куда идём?»: https://kirillpavlov-21.github.io/
- love/start.html?event=ev-spb-spartak-20261128&m=date&city=spb
-URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-spb-spartak-
- 20261128&m=date&city=spb
+UID:ev-spb-revizor-s-prodolzheniem-20261024-20261212@kirillpavlov-21.github
+ .io
+DTSTAMP:20261207T000000Z
+DTSTART;TZID=Europe/Moscow:20261212T180000
+DTEND;TZID=Europe/Moscow:20261212T203000
+SUMMARY:Ревизор с продолжением
+LOCATION:Александринский театр\, пл. Островск
+ ого\, 6
+GEO:59.931796;30.336182
+DESCRIPTION:Новый «Ревизор» Валерия Фокина на 
+ сцене\, где гоголевскую комедию впервые 
+ сыграли в 1836 году. Большой вечер — около 
+ 3 ч 20 мин\, начало в 18:00.\n500–12 000 ₽\, 18+\nБил
+ еты и подробности: https://afisha.yandex.ru/saint-petersbur
+ g/theatre_show/revizor-s-prodolzheniem\nПозвать друзей — в
+  «Куда идём?»: https://kirillpavlov-21.github.io/love/start.html
+ ?event=ev-spb-revizor-s-prodolzheniem-20261024&m=date&city=spb
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-spb-revizor-
+ s-prodolzheniem-20261024&m=date&city=spb
 CATEGORIES:Спектакль
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
-UID:ev-spb-idiot-baltiyskiy-dom-20261127-20261128@kirillpavlov-21.github.io
-DTSTAMP:20261124T000000Z
-DTSTART;TZID=Europe/Moscow:20261128T190000
-DTEND;TZID=Europe/Moscow:20261128T213000
-SUMMARY:Идиот
-LOCATION:Балтийский дом\, Александровский па
- рк\, 4
-GEO:59.955652;30.312814
-DESCRIPTION:Достоевский в режиссуре Гульназ Б
- алпеисовой: честный князь Мышкин против 
- циничного Петербурга\, тонко и психологи
- чно. Всего три вечера — 27 и 28 ноября\, 5 де
- кабря.\n700–10 000 ₽\, 16+\nБилеты и подробнос
- ти: https://afisha.yandex.ru/saint-petersburg/theatre_show/idiot-baltiis
- kii-dom\nПозвать друзей — в «Куда идём?»: https:
- //kirillpavlov-21.github.io/love/start.html?event=ev-spb-idiot-baltiyskiy-
- dom-20261127&m=date&city=spb
-URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-spb-idiot-ba
- ltiyskiy-dom-20261127&m=date&city=spb
-CATEGORIES:Спектакль
-STATUS:CONFIRMED
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:ev-spb-peterburg-gogolya-20261017-20261128@kirillpavlov-21.github.io
-DTSTAMP:20261124T000000Z
-DTSTART;TZID=Europe/Moscow:20261128T190000
-DTEND;TZID=Europe/Moscow:20261128T213000
-SUMMARY:Петербург Гоголя
-LOCATION:Замок на Невском\, Невский пр.\, 74–76
-GEO:59.933010;30.347167
-DESCRIPTION:Иммерсивное мистическое шоу: геро
- и «Шинели»\, «Носа» и «Вия» в одном сюжет
- е\, а зритель может вмешаться в ход дейст
- вия. По пятницам и субботам в 19:00\, недоро
- го.\nОт 1 600 ₽\, 12+\nБилеты и подробности: htt
- ps://afisha.yandex.ru/saint-petersburg/immersive-theatre/peterburg-gogolia
- \nПозвать друзей — в «Куда идём?»: https://kiril
- lpavlov-21.github.io/love/start.html?event=ev-spb-peterburg-gogolya-202610
- 17&m=date&city=spb
-URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-spb-peterbur
- g-gogolya-20261017&m=date&city=spb
-CATEGORIES:Спектакль
-STATUS:CONFIRMED
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:ev-spb-bravo-20261128-20261128@kirillpavlov-21.github.io
-DTSTAMP:20261124T000000Z
-DTSTART;TZID=Europe/Moscow:20261128T200000
-DTEND;TZID=Europe/Moscow:20261128T220000
-SUMMARY:Браво
-LOCATION:Aurora Concert Hall\, Пироговская наб.\, 5/2
-GEO:59.956945;30.341380
-DESCRIPTION:Большой концерт «Браво» в Aurora: сти
- ляжный рок-н-ролл и песни\, под которые хо
- чется танцевать парой. Хороший вариант д
- ля лёгкого субботнего свидания.\n2 000–10 0
- 00 ₽\, 0+\nБилеты и подробности: https://afisha.yande
- x.ru/saint-petersburg/concert/bravo-2026-11-21\nПозвать друзе
- й — в «Куда идём?»: https://kirillpavlov-21.github.io/love/s
- tart.html?event=ev-spb-bravo-20261128&m=date&city=spb
-URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-spb-bravo-20
- 261128&m=date&city=spb
+UID:ev-spb-shchelkunchik-v-dzhaze-20261212-20261212@kirillpavlov-21.github.
+ io
+DTSTAMP:20261207T000000Z
+DTSTART;TZID=Europe/Moscow:20261212T190000
+DTEND;TZID=Europe/Moscow:20261212T210000
+SUMMARY:Щелкунчик в джазе
+LOCATION:Концертный зал у Финляндского\, Арсе
+ нальная наб.\, 13/1
+GEO:59.953266;30.357512
+DESCRIPTION:Джазовое трио Александра Маслова 
+ переигрывает «Щелкунчика»: вальс цветов
+  и фея Драже со свингом и импровизациями.
+  Предновогоднее настроение — 12 и 20 декаб
+ ря.\n1 600–3 500 ₽\, 6+\nБилеты и подробности: 
+ https://afisha.yandex.ru/saint-petersburg/concert/shchelkunchik-v-dzhaze-2
+ 025-12-20\nПозвать друзей — в «Куда идём?»: http
+ s://kirillpavlov-21.github.io/love/start.html?event=ev-spb-shchelkunchik-v
+ -dzhaze-20261212&m=date&city=spb
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-spb-shchelku
+ nchik-v-dzhaze-20261212&m=date&city=spb
 CATEGORIES:Концерт
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
-UID:ev-spb-malevich-20261129-20261129@kirillpavlov-21.github.io
-DTSTAMP:20261124T000000Z
-DTSTART;VALUE=DATE:20261129
-DTEND;VALUE=DATE:20261130
-SUMMARY:Малевич
+UID:ev-spb-tramvay-zhelanie-20261027-20261212@kirillpavlov-21.github.io
+DTSTAMP:20261207T000000Z
+DTSTART;TZID=Europe/Moscow:20261212T190000
+DTEND;TZID=Europe/Moscow:20261212T213000
+SUMMARY:Трамвай «Желание»
 LOCATION:Приют комедианта\, Садовая ул.\, 27/9
 GEO:59.929136;30.323008
-DESCRIPTION:Рок-мюзикл Анны Тесс о Казимире Ма
- левиче и пути к «Чёрному квадрату»: вокр
- уг героя оживает весь русский авангард. 
- В декабре есть дневные показы в 14:00.\n3 000
- –6 000 ₽\, 12+\nБилеты и подробности: https://afis
- ha.yandex.ru/saint-petersburg/musical/malevich-teatr-na-sadovoi\nПозв
- ать друзей — в «Куда идём?»: https://kirillpavlov-21
- .github.io/love/start.html?event=ev-spb-malevich-20261129&m=date&city=spb
-URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-spb-malevich
- -20261129&m=date&city=spb
+DESCRIPTION:Новое прочтение пьесы Теннесси Уи
+ льямса от Екатерины Половцевой: Бланш Дю
+ буа прячется от жестокой реальности в со
+ бственных иллюзиях. Сильная драма для дв
+ оих.\n1 300–6 000 ₽\, 18+\nБилеты и подробност
+ и: https://afisha.yandex.ru/saint-petersburg/theatre_show/tramvai-zhelani
+ e-teatr-na-sadovoi\nПозвать друзей — в «Куда идём
+ ?»: https://kirillpavlov-21.github.io/love/start.html?event=ev-spb-tramva
+ y-zhelanie-20261027&m=date&city=spb
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-spb-tramvay-
+ zhelanie-20261027&m=date&city=spb
 CATEGORIES:Спектакль
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
-UID:ev-spb-schaste-bdt-20261029-20261129@kirillpavlov-21.github.io
-DTSTAMP:20261124T000000Z
-DTSTART;VALUE=DATE:20261129
-DTEND;VALUE=DATE:20261130
-SUMMARY:Счастье
-LOCATION:БДТ им. Товстоногова\, Основная сцен
- а\, наб. реки Фонтанки\, 65
-GEO:59.927548;30.330669
-DESCRIPTION:Сказка для взрослых и детей по мот
- ивам «Синей птицы»: Тильтиль и Митиль — 
- ожившие пластилиновые человечки в мире 
- детского рисунка. Вечером в 19:00\, дневные 
- показы в 15:00.\n1 200–8 000 ₽\, 6+\nБилеты и под
- робности: https://afisha.yandex.ru/saint-petersburg/theatre_show/s
- chaste-bdt-im-tovstonogova\nПозвать друзей — в «Куда 
- идём?»: https://kirillpavlov-21.github.io/love/start.html?event=ev-sp
- b-schaste-bdt-20261029&m=date&city=spb
-URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-spb-schaste-
- bdt-20261029&m=date&city=spb
-CATEGORIES:Спектакль
-STATUS:CONFIRMED
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:ev-spb-khitraya-vdova-20261031-20261129@kirillpavlov-21.github.io
-DTSTAMP:20261124T000000Z
-DTSTART;TZID=Europe/Moscow:20261129T190000
-DTEND;TZID=Europe/Moscow:20261129T213000
-SUMMARY:Хитрая вдова
-LOCATION:Театр Комедии им. Акимова\, Невский п
- р.\, 56
-GEO:59.934195;30.337950
-DESCRIPTION:Гольдони у Татьяны Казаковой: вене
- цианский карнавал\, четыре жениха разных
-  наций и вдова Розаура\, которая не спеши
- т выбирать. Роскошные костюмы\, 3 ч 10 мин.\n
- 500–4 000 ₽\, 12+\nБилеты и подробности: https://a
- fisha.yandex.ru/saint-petersburg/theatre_show/khitraia-vdova-teatr-komedii
- -im-akimova\nПозвать друзей — в «Куда идём?»: ht
- tps://kirillpavlov-21.github.io/love/start.html?event=ev-spb-khitraya-vdov
- a-20261031&m=date&city=spb
-URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-spb-khitraya
- -vdova-20261031&m=date&city=spb
-CATEGORIES:Спектакль
-STATUS:CONFIRMED
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:ev-spb-stendap-po-zhenski-20261017-20261129@kirillpavlov-21.github.io
-DTSTAMP:20261124T000000Z
-DTSTART;TZID=Europe/Moscow:20261129T193000
-DTEND;TZID=Europe/Moscow:20261129T210000
+UID:ev-spb-stendap-po-zhenski-20261017-20261212@kirillpavlov-21.github.io
+DTSTAMP:20261207T000000Z
+DTSTART;TZID=Europe/Moscow:20261212T193000
+DTEND;TZID=Europe/Moscow:20261212T210000
 SUMMARY:Стендап по-женски
 LOCATION:Commode\, Невский пр.\, 47
 GEO:59.932507;30.347550
@@ -205,117 +116,118 @@ STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
-UID:ev-spb-dva-kapitana-20261024-20261205@kirillpavlov-21.github.io
-DTSTAMP:20261124T000000Z
-DTSTART;VALUE=DATE:20261205
-DTEND;VALUE=DATE:20261206
-SUMMARY:Два капитана
-LOCATION:Театр музыкальной комедии\, Итальян
- ская ул.\, 13
-GEO:59.936017;30.332937
-DESCRIPTION:Рок-мюзикл по роману Каверина на п
- есни Вадима Самойлова и «Агаты Кристи». 
- Субботы в 19:00\, по воскресеньям два показ
- а — в 13:00 и 19:00.\n1 000–18 750 ₽\, 12+\nБилеты и п
- одробности: https://afisha.yandex.ru/saint-petersburg/musical/dv
- a-kapitana-teatr-muzykalnoi-komedii\nПозвать друзей — в «
- Куда идём?»: https://kirillpavlov-21.github.io/love/start.html?ev
- ent=ev-spb-dva-kapitana-20261024&m=date&city=spb
-URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-spb-dva-kapi
- tana-20261024&m=date&city=spb
-CATEGORIES:Спектакль
-STATUS:CONFIRMED
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:ev-spb-tshchetnaya-predostorozhnost-20261017-20261205@kirillpavlov-21.g
- ithub.io
-DTSTAMP:20261124T000000Z
-DTSTART;VALUE=DATE:20261205
-DTEND;VALUE=DATE:20261206
-SUMMARY:Тщетная предосторожность
-LOCATION:Михайловский театр\, пл. Искусств\, 1
-GEO:59.937932;30.329065
-DESCRIPTION:Самый смешной балет сезона: хитрая
-  Лиза\, строгая мамаша и жених-простак в б
- ританской хореографии Фредерика Аштона.
-  17 октября и 5 декабря\, в 13:00 и 18:00.\n2 500–17 
- 500 ₽\, 6+\nБилеты и подробности: https://afisha.yand
- ex.ru/saint-petersburg/ballet/tshchetnaia-predostorozhnost-mikhailovskii-t
- eatr\nПозвать друзей — в «Куда идём?»: https://k
- irillpavlov-21.github.io/love/start.html?event=ev-spb-tshchetnaya-predosto
- rozhnost-20261017&m=date&city=spb
-URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-spb-tshchetn
- aya-predostorozhnost-20261017&m=date&city=spb
-CATEGORIES:Спектакль
-STATUS:CONFIRMED
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:ev-fb-zenit-baltika-20261205-20261205@kirillpavlov-21.github.io
-DTSTAMP:20261124T000000Z
-DTSTART;TZID=Europe/Moscow:20261205T173000
-DTEND;TZID=Europe/Moscow:20261205T193000
-SUMMARY:Зенит — Балтика
-LOCATION:Газпром Арена\, Футбольная аллея\, 1
-GEO:59.972377;30.221061
-DESCRIPTION:В субботу вечером «Зенит» принима
- ет «Балтику» на «Газпром Арене». После и
- гры можно всей компанией обсудить матч в
-  баре неподалёку.\nБилеты и подробности: h
- ttps://tickets.fc-zenit.ru/\nПозвать друзей — в «Куда
-  идём?»: https://kirillpavlov-21.github.io/love/start.html?event=ev-f
- b-zenit-baltika-20261205&m=guys&city=spb
-URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-fb-zenit-bal
- tika-20261205&m=guys&city=spb
-CATEGORIES:Футбол
-STATUS:CONFIRMED
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:ev-spb-krematoriy-20261205-20261205@kirillpavlov-21.github.io
-DTSTAMP:20261124T000000Z
-DTSTART;TZID=Europe/Moscow:20261205T200000
-DTEND;TZID=Europe/Moscow:20261205T220000
-SUMMARY:Крематорий
+UID:ev-spb-chizh-i-co-20261213-20261213@kirillpavlov-21.github.io
+DTSTAMP:20261207T000000Z
+DTSTART;TZID=Europe/Moscow:20261213T190000
+DTEND;TZID=Europe/Moscow:20261213T210000
+SUMMARY:Чиж & Co
 LOCATION:Космонавт\, Бронницкая ул.\, 24
 GEO:59.913978;30.323925
-DESCRIPTION:Армен Григорян и «Крематорий» уст
- раивают в «Космонавте» фирменный капуст
- ник: персонажи песен\, вальсы и весь золо
- той репертуар. Весело и немного безумно.\
- n2 800–12 000 ₽\, 16+\nБилеты и подробности: http
- s://afisha.yandex.ru/saint-petersburg/concert/krematorii-2026-12\nПозв
- ать друзей — в «Куда идём?»: https://kirillpavlov-21
- .github.io/love/start.html?event=ev-spb-krematoriy-20261205&m=guys&city=sp
- b
-URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-spb-kremator
- iy-20261205&m=guys&city=spb
+DESCRIPTION:Сергей Чиграков и «Чиж & Co» превращ
+ ают «Космонавт» в большой квартирник: ру
+ сский блюз\, юмор и хиты\, которые знает к
+ аждый. Душевный воскресный вечер.\n3 000–25
+  000 ₽\, 16+\nБилеты и подробности: https://afisha.y
+ andex.ru/saint-petersburg/concert/chizh-co-2026-12-13\nПозвать др
+ узей — в «Куда идём?»: https://kirillpavlov-21.github.io/
+ love/start.html?event=ev-spb-chizh-i-co-20261213&m=guys&city=spb
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-spb-chizh-i-
+ co-20261213&m=guys&city=spb
 CATEGORIES:Концерт
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
-UID:ev-spb-zoykina-kvartira-20261111-20261206@kirillpavlov-21.github.io
-DTSTAMP:20261124T000000Z
-DTSTART;TZID=Europe/Moscow:20261206T190000
-DTEND;TZID=Europe/Moscow:20261206T213000
-SUMMARY:Зойкина квартира
-LOCATION:Театр им. Комиссаржевской\, Итальянс
- кая ул.\, 19
-GEO:59.936094;30.335049
-DESCRIPTION:Булгаковская авантюра времён НЭПа
- : под вывеской ателье Зоя Пельц копит ден
- ьги\, чтобы увезти любимого графа в Ниццу
- . Чёрный юмор\, мистика и криминал.\n300–4 00
- 0 ₽\, 18+\nБилеты и подробности: https://afisha.yande
- x.ru/saint-petersburg/theatre_show/zoikina-kvartira-teatr-im-komissarzhevs
- koi\nПозвать друзей — в «Куда идём?»: https://ki
- rillpavlov-21.github.io/love/start.html?event=ev-spb-zoykina-kvartira-2026
- 1111&m=date&city=spb
-URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-spb-zoykina-
- kvartira-20261111&m=date&city=spb
+UID:ev-spb-malevich-20261129-20261219@kirillpavlov-21.github.io
+DTSTAMP:20261207T000000Z
+DTSTART;VALUE=DATE:20261219
+DTEND;VALUE=DATE:20261220
+SUMMARY:Малевич
+LOCATION:Приют комедианта\, Садовая ул.\, 27/9
+GEO:59.929136;30.323008
+DESCRIPTION:Рок-мюзикл Анны Тесс о Казимире Ма
+ левиче и пути к «Чёрному квадрату»: вокр
+ уг героя оживает весь русский авангард. 
+ В декабре есть дневные показы в 14:00.\n3 000
+ –6 000 ₽\, 12+\nБилеты и подробности: https://afis
+ ha.yandex.ru/saint-petersburg/musical/malevich-teatr-na-sadovoi\nПозв
+ ать друзей — в «Куда идём?»: https://kirillpavlov-21
+ .github.io/love/start.html?event=ev-spb-malevich-20261129&m=date&city=spb
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-spb-malevich
+ -20261129&m=date&city=spb
 CATEGORIES:Спектакль
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ev-spb-basta-20261219-20261219@kirillpavlov-21.github.io
+DTSTAMP:20261207T000000Z
+DTSTART;TZID=Europe/Moscow:20261219T190000
+DTEND;TZID=Europe/Moscow:20261219T210000
+SUMMARY:Баста
+LOCATION:Газпром Арена\, Футбольная аллея\, 1
+GEO:59.972377;30.221061
+DESCRIPTION:Баста уже четвёртый год подряд зак
+ рывает год концертом на Газпром Арене. Г
+ ости\, премьеры и огромный зал под крышей
+ \; вход открывают в 17:00.\nОт 2 700 ₽\, 12+\nБиле
+ ты и подробности: https://afisha.yandex.ru/saint-petersburg/
+ concert/basta-2026-12-19\nПозвать друзей — в «Куда и
+ дём?»: https://kirillpavlov-21.github.io/love/start.html?event=ev-spb-
+ basta-20261219&m=guys&city=spb
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-spb-basta-20
+ 261219&m=guys&city=spb
+CATEGORIES:Концерт
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ev-spb-uralskie-pelmeni-novogodnee-20261219-20261219@kirillpavlov-21.gi
+ thub.io
+DTSTAMP:20261207T000000Z
+DTSTART;TZID=Europe/Moscow:20261219T190000
+DTEND;TZID=Europe/Moscow:20261219T210000
+SUMMARY:Уральские пельмени. Новогоднее
+LOCATION:КСК «Арена»\, Футбольная аллея\, 8
+GEO:59.971516;30.226751
+DESCRIPTION:Предпраздничная программа «Ураль
+ ских пельменей»: скетчи про подарки\, бан
+ кеты и подготовку к Новому году. Весёлый 
+ способ поймать праздничное настроение.\n
+ 1 500–18 000 ₽\, 12+\nБилеты и подробности: https
+ ://afisha.yandex.ru/saint-petersburg/concert/uralskie-pelmeni-novogodnee\n
+ Позвать друзей — в «Куда идём?»: https://kirillp
+ avlov-21.github.io/love/start.html?event=ev-spb-uralskie-pelmeni-novogodne
+ e-20261219&m=guys&city=spb
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-spb-uralskie
+ -pelmeni-novogodnee-20261219&m=guys&city=spb
+CATEGORIES:Шоу
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ev-spb-billie-eilish-v-ispolnenii-strunnogo-orkestra-20261220-20261220@
+ kirillpavlov-21.github.io
+DTSTAMP:20261207T000000Z
+DTSTART;TZID=Europe/Moscow:20261220T160000
+DTEND;TZID=Europe/Moscow:20261220T180000
+SUMMARY:Billie Eilish в исполнении струнного оркес
+ тра
+LOCATION:Sound (Севкабель Порт)\, Кожевенная лин
+ ия\, 40б
+GEO:59.924456;30.239761
+DESCRIPTION:Песни Билли Айлиш в аранжировке дл
+ я струнного оркестра\, днём в Sound на Севка
+ беле. После — прогулка по набережной пор
+ та. Это кавер-концерт\, певицы не будет.\n1
+  500–5 000 ₽\, 12+\nБилеты и подробности: https:/
+ /afisha.yandex.ru/saint-petersburg/concert/billie-eilish-v-ispolnenii-orke
+ stra-2026\nПозвать друзей — в «Куда идём?»: http
+ s://kirillpavlov-21.github.io/love/start.html?event=ev-spb-billie-eilish-v
+ -ispolnenii-strunnogo-orkestra-20261220&m=date&city=spb
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-spb-billie-e
+ ilish-v-ispolnenii-strunnogo-orkestra-20261220&m=date&city=spb
+CATEGORIES:Концерт
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT

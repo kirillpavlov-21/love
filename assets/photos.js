@@ -774,6 +774,12 @@
     "spb-sunduk": ["Фурштатская_42,_СПб.jpg","Анастасия Юрьевна Львова","CC BY-SA 4.0",null,{"b":1}],
     "spb-oranzhereya-tavricheskogo-sada": ["Пальмовая_оранжерея_(Таврический_сад).jpg","Екатерина Борисова","CC BY-SA 4.0"],
     // —— добор 2026-11-24 ——
+    // —— добор 2026-12-07 ——
+    "artplay": ["Moscow,_inside_Artplay_Design_Center_(317).jpg","Максим Улитин","CC BY 3.0"],
+    "bauman-garden": ["В_саду_баумана_-_panoramio.jpg","Alkhimov Maxim","CC BY 3.0"],
+    "@Театр Моссовета, Основная сцена": ["20241210_Mossovet_theatre_02.jpg","Sergey A.","CC BY 4.0","v-teatr-mossoveta"],
+    "@Джаз-клуб Игоря Бутмана на Таганке": ["Moscow_Taganka_Theatre_2025-09_1758664145.jpg","Артём Светлов","CC BY 4.0","v-dzhaz-klub-igorya-butmana-na-taganke"],
+    "@Концертный зал «Москва»": ["Концертный_зал_2_ЦМШ.jpg","AnotherLizard","CC BY-SA 4.0","v-kontsertnyy-zal-moskva"],
   };
   const places = (window.KUDA || {}).places || {};
   // «@площадка» — фото площадки события, которой нет в каталоге мест: достаётся всем событиям с этим venue (картинка — по id в 4-м поле)
