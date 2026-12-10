@@ -774,6 +774,9 @@
     "spb-sunduk": ["Фурштатская_42,_СПб.jpg","Анастасия Юрьевна Львова","CC BY-SA 4.0",null,{"b":1}],
     "spb-oranzhereya-tavricheskogo-sada": ["Пальмовая_оранжерея_(Таврический_сад).jpg","Екатерина Борисова","CC BY-SA 4.0"],
     // —— добор 2026-11-24 ——
+    // —— добор 2026-12-10 ——
+    "spb-muzey-apteka-doktora-pelya": ["С-Петербург,_7я_линия_ВО,_Аптека_Пеля,_вид_3.jpg","Olksolo","CC BY-SA 4.0"],
+    "transport-museum": ["Moscow_trolleybus_SVARZ-MTBES_701_2026-09_1789488281_Moscow_transport_museum.JPG","Артём Светлов","CC BY 4.0"],
   };
   const places = (window.KUDA || {}).places || {};
   // «@площадка» — фото площадки события, которой нет в каталоге мест: достаётся всем событиям с этим venue (картинка — по id в 4-м поле)
