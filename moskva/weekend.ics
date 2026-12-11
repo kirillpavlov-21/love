@@ -21,283 +21,122 @@ TZNAME:MSK
 END:STANDARD
 END:VTIMEZONE
 BEGIN:VEVENT
-UID:ev-big-stendap-20261016-20261128@kirillpavlov-21.github.io
-DTSTAMP:20261124T000000Z
-DTSTART;VALUE=DATE:20261128
-DTEND;VALUE=DATE:20261129
-SUMMARY:Биг стендап
-LOCATION:Стендап клуб на Трубной\, Большой за
- л\, Рождественский бул.\, 10/7\, стр. 1
-GEO:55.766182;37.626196
-DESCRIPTION:Фирменный вечер клуба: опытные ком
- ики с обкатанным материалом. Показы почт
- и каждый день\, по пятницам и субботам — 
- в 19:00 и 21:00.\n950–1 500 ₽\, 18+\nБилеты и подроб
- ности: https://afisha.yandex.ru/moscow/standup/big-stand-up\nПозв
- ать друзей — в «Куда идём?»: https://kirillpavlov-21
- .github.io/love/start.html?event=ev-big-stendap-20261016&m=date
-URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-big-stendap-
- 20261016&m=date
-CATEGORIES:Стендап
-STATUS:CONFIRMED
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:ev-nedorosl-teatr-na-melnikova-20261128-20261128@kirillpavlov-21.github
- .io
-DTSTAMP:20261124T000000Z
-DTSTART;TZID=Europe/Moscow:20261128T120000
-DTEND;TZID=Europe/Moscow:20261128T143000
-SUMMARY:Недоросль
-LOCATION:Театр на Мельникова\, ул. Мельникова\
- , 7\, стр. 1
-GEO:55.725548;37.673468
-DESCRIPTION:Музыкальная версия комедии Фонвиз
- ина: классический текст\, исторические к
- остюмы и современные ритмы\, полтора час
- а без антракта. Подойдёт для похода с дет
- ьми.\nОт 700 ₽\, 6+\nБилеты и подробности: https
- ://iframeab-pre8259.intickets.ru/event/67986915/\nПозвать друз
- ей — в «Куда идём?»: https://kirillpavlov-21.github.io/love
- /start.html?event=ev-nedorosl-teatr-na-melnikova-20261128&m=girls
-URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-nedorosl-tea
- tr-na-melnikova-20261128&m=girls
+UID:ev-monte-kristo-operetta-20261110-20261212@kirillpavlov-21.github.io
+DTSTAMP:20261211T000000Z
+DTSTART;VALUE=DATE:20261212
+DTEND;VALUE=DATE:20261213
+SUMMARY:Монте-Кристо
+LOCATION:Московский театр оперетты\, ул. Боль
+ шая Дмитровка\, 6
+GEO:55.760226;37.616295
+DESCRIPTION:Самый известный российский мюзикл
+  о мести графа по Дюма возвращается блок
+ ами: 10–15 ноября и 8–13 декабря. В выходные
+  идёт дважды\, в 14:00 и 19:00.\n1 000–9 100 ₽\, 12+\n
+ Билеты и подробности: https://mosoperetta.ru/repertuar/m
+ onte-kristo1/\nПозвать друзей — в «Куда идём?»: 
+ https://kirillpavlov-21.github.io/love/start.html?event=ev-monte-kristo-op
+ eretta-20261110&m=date
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-monte-kristo
+ -operetta-20261110&m=date
 CATEGORIES:Спектакль
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
-UID:ev-fantasy-folk-fest-20261128-20261128@kirillpavlov-21.github.io
-DTSTAMP:20261124T000000Z
-DTSTART;TZID=Europe/Moscow:20261128T170000
-DTEND;TZID=Europe/Moscow:20261128T210000
-SUMMARY:Fantasy Folk Fest
-LOCATION:Glastonberry\, 1-я Дубровская ул.\, 13а\, стр. 1
-GEO:55.722877;37.673625
-DESCRIPTION:Сказочный бал фолк-музыки: девять 
- групп\, в том числе Канцлер Ги и «Оля и До
- мовые»\, ярмарка мастеров и гости в костю
- мах. Субботний вечер в Glastonberry.\n1 600–2 750 
- ₽\, 6+\nБилеты и подробности: https://afisha.yandex.ru
- /moscow/concert/fantasy-folk-fest-2026\nПозвать друзей — в
-  «Куда идём?»: https://kirillpavlov-21.github.io/love/start.html
- ?event=ev-fantasy-folk-fest-20261128&m=date
-URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-fantasy-folk
- -fest-20261128&m=date
-CATEGORIES:Фестиваль
-STATUS:CONFIRMED
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:ev-sergey-orlov-programma-zvezda-20261127-20261128@kirillpavlov-21.gith
- ub.io
-DTSTAMP:20261124T000000Z
-DTSTART;TZID=Europe/Moscow:20261128T200000
-DTEND;TZID=Europe/Moscow:20261128T213000
-SUMMARY:Сергей Орлов. Программа «Звезда»
-LOCATION:ЦСКА Арена\, ул. Автозаводская\, 23а
-GEO:55.701579;37.644836
-DESCRIPTION:Сергей Орлов с новой программой «З
- везда» два вечера подряд. Его жизненный 
- юмор одинаково хорошо заходит парам и ко
- мпаниям.\nОт 4 000 ₽\, 18+\nБилеты и подробно
- сти: https://afisha.yandex.ru/moscow/standup/sergei-orlov-zvezda\nПо
- звать друзей — в «Куда идём?»: https://kirillpavlo
- v-21.github.io/love/start.html?event=ev-sergey-orlov-programma-zvezda-2026
- 1127&m=date
-URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-sergey-orlov
- -programma-zvezda-20261127&m=date
-CATEGORIES:Стендап
-STATUS:CONFIRMED
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:ev-7-chudes-sveta-kaleydoskop-20261017-20261129@kirillpavlov-21.github.
- io
-DTSTAMP:20261124T000000Z
-DTSTART;VALUE=DATE:20261129
-DTEND;VALUE=DATE:20261130
-SUMMARY:7 чудес света
-LOCATION:Гастротеатр «Калейдоскоп»\, Моховая
-  ул.\, 15/1\, стр. 1
-GEO:55.756787;37.613794
-DESCRIPTION:Гастрошоу у Манежной: два часа пут
- ешествия от пирамид Гизы до садов Семира
- миды\, к каждому чуду — свой сет. Вариант 
- для особого свидания.\n18 000–25 000 ₽\, 12+\nБ
- илеты и подробности: https://afisha.yandex.ru/moscow/imme
- rsive-theatre/7-chudes-sveta-7-wonders-of-the-ancient-world\nПозват
- ь друзей — в «Куда идём?»: https://kirillpavlov-21.git
- hub.io/love/start.html?event=ev-7-chudes-sveta-kaleydoskop-20261017&m=date
-URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-7-chudes-sve
- ta-kaleydoskop-20261017&m=date
-CATEGORIES:Спектакль
-STATUS:CONFIRMED
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:ev-vals-boston-20261017-20261129@kirillpavlov-21.github.io
-DTSTAMP:20261124T000000Z
-DTSTART;VALUE=DATE:20261129
-DTEND;VALUE=DATE:20261130
-SUMMARY:Вальс-бостон
-LOCATION:Театр эстрады\, Берсеневская наб.\, 20/
- 2
-GEO:55.744819;37.611473
-DESCRIPTION:Мюзикл Михаила Миронова на песнях 
- Александра Розенбаума — история длиною 
- в жизнь. Играют почти каждый день до 29 но
- ября\, в выходные дважды.\n1 800–20 000 ₽\, 16+\
- nБилеты и подробности: https://vals-boston.ru/\nПозв
- ать друзей — в «Куда идём?»: https://kirillpavlov-21
- .github.io/love/start.html?event=ev-vals-boston-20261017&m=date
-URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-vals-boston-
- 20261017&m=date
-CATEGORIES:Спектакль
-STATUS:CONFIRMED
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:ev-organnyy-mir-anime-vselennaya-khayao-20261129-20261129@kirillpavlov-
- 21.github.io
-DTSTAMP:20261124T000000Z
-DTSTART;TZID=Europe/Moscow:20261129T150000
-DTEND;TZID=Europe/Moscow:20261129T170000
-SUMMARY:Органный мир аниме. Вселенная Хаяо М
- иядзаки
-LOCATION:Государственный музей А. С. Пушкина\,
-  ул. Пречистенка\, 12/2
-GEO:55.744069;37.596899
-DESCRIPTION:Темы Джо Хисаиси из «Тоторо» и «Хо
- дячего замка» на органе\, а рядом художни
- ца рисует песком. Тёплый воскресный конц
- ерт для всех\, кто вырос на Гибли.\n2 400–3 0
- 00 ₽\, 6+\nБилеты и подробности: https://www.belcanto
- fund.com/actions/41466-muzey-pushkina/\nПозвать друзей — в
-  «Куда идём?»: https://kirillpavlov-21.github.io/love/start.html
- ?event=ev-organnyy-mir-anime-vselennaya-khayao-20261129&m=date
-URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-organnyy-mir
- -anime-vselennaya-khayao-20261129&m=date
-CATEGORIES:Концерт
-STATUS:CONFIRMED
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:ev-maksim-fadeev-20261129-20261129@kirillpavlov-21.github.io
-DTSTAMP:20261124T000000Z
-DTSTART;TZID=Europe/Moscow:20261129T190000
-DTEND;TZID=Europe/Moscow:20261129T210000
-SUMMARY:Максим Фадеев
-LOCATION:Live Арена\, пос. Новоивановское\, ул. З
- ападная\, 145
-GEO:55.706322;37.355557
-DESCRIPTION:Редкий сольный концерт продюсера-
- хитмейкера: «Танцы на стёклах»\, «Гугуша
- » и другие песни в арена-формате с больши
- м светом и видео.\n2 000–40 000 ₽\, 6+\nБилеты 
- и подробности: https://afisha.yandex.ru/moscow/concert/maksim-
- fadeev-2026-11-29\nПозвать друзей — в «Куда идём?
- »: https://kirillpavlov-21.github.io/love/start.html?event=ev-maksim-fade
- ev-20261129&m=date
-URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-maksim-fadee
- v-20261129&m=date
-CATEGORIES:Концерт
-STATUS:CONFIRMED
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:ev-bezumnyy-den-ili-zhenitba-figaro-lenkom-20261017-20261205@kirillpavl
+UID:ev-zdravstvuyte-ya-vasha-tetya-dk-im-zueva-20261212-20261212@kirillpavl
  ov-21.github.io
-DTSTAMP:20261124T000000Z
-DTSTART;VALUE=DATE:20261205
-DTEND;VALUE=DATE:20261206
-SUMMARY:Безумный день\, или Женитьба Фигаро
-LOCATION:Ленком Марка Захарова\, ул. Малая Дми
- тровка\, 6
-GEO:55.767743;37.606522
-DESCRIPTION:Бомарше по-ленкомовски с 1993 года: б
- ыстрая и озорная комедия интриг\, посвящ
- ённая Андрею Миронову. Вечером в 19:00\, 18 о
- ктября и 6 декабря ещё и в 12:00.\n16+\nБилеты и
-  подробности: https://lenkom.ru/shows/bezumnyy-den-ili-zhenitba
- -figaro\nПозвать друзей — в «Куда идём?»: https:
- //kirillpavlov-21.github.io/love/start.html?event=ev-bezumnyy-den-ili-zhen
- itba-figaro-lenkom-20261017&m=date
-URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-bezumnyy-den
- -ili-zhenitba-figaro-lenkom-20261017&m=date
+DTSTAMP:20261211T000000Z
+DTSTART;TZID=Europe/Moscow:20261212T160000
+DTEND;TZID=Europe/Moscow:20261212T183000
+SUMMARY:Здравствуйте\, я ваша тётя!
+LOCATION:ДК им. Зуева\, Лесная ул.\, 18
+GEO:55.778985;37.590269
+DESCRIPTION:Комедия положений по известному с
+ южету о студенте в женском платье\, удобн
+ ый вариант для лёгкого вечера с друзьями
+  или вдвоём.\n18+\nБилеты и подробности: https:
+ //msk.comedytheatre.ru/performances/zdravstvuyte-ya-vasha-tyotya\nПозв
+ ать друзей — в «Куда идём?»: https://kirillpavlov-21
+ .github.io/love/start.html?event=ev-zdravstvuyte-ya-vasha-tetya-dk-im-zuev
+ a-20261212&m=date
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-zdravstvuyte
+ -ya-vasha-tetya-dk-im-zueva-20261212&m=date
 CATEGORIES:Спектакль
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
-UID:ev-fb-rodina-cska-20261205-20261205@kirillpavlov-21.github.io
-DTSTAMP:20261124T000000Z
-DTSTART;TZID=Europe/Moscow:20261205T151500
-DTEND;TZID=Europe/Moscow:20261205T171500
-SUMMARY:Родина — ЦСКА
-LOCATION:Арена Химки\, Химки\, ул. Кирова\, вл. 24
-GEO:55.885401;37.454182
-DESCRIPTION:Дерби двух московских клубов: «Род
- ина» — ЦСКА. Атмосфера особенная\, так чт
- о собирай компанию и бери места рядом.\nБ
- илеты и подробности: https://rodina.moscow/\nПозват
- ь друзей — в «Куда идём?»: https://kirillpavlov-21.git
- hub.io/love/start.html?event=ev-fb-rodina-cska-20261205&m=guys
-URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-fb-rodina-cs
- ka-20261205&m=guys
-CATEGORIES:Футбол
-STATUS:CONFIRMED
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:ev-premiya-zolotoy-grammofon-20261205-20261205@kirillpavlov-21.github.i
- o
-DTSTAMP:20261124T000000Z
-DTSTART;TZID=Europe/Moscow:20261205T190000
-DTEND;TZID=Europe/Moscow:20261205T210000
-SUMMARY:Премия «Золотой граммофон»
-LOCATION:ВТБ Арена\, Ленинградский просп.\, 36
-GEO:55.791293;37.558638
-DESCRIPTION:Церемония музыкальной премии: нес
- колько часов живых номеров десятков поп-
- артистов подряд. Почти как плейлист года
- \, только вживую.\nОт 4 500 ₽\, 16+\nБилеты и п
- одробности: https://vtb-arena.com/poster/xxxi-tseremoniya-vruche
- niya-natsionalnoy-muzykalnoy-premii-zolotoy-grammofon/\nПозвать д
- рузей — в «Куда идём?»: https://kirillpavlov-21.github.i
- o/love/start.html?event=ev-premiya-zolotoy-grammofon-20261205&m=date
-URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-premiya-zolo
- toy-grammofon-20261205&m=date
-CATEGORIES:Шоу
-STATUS:CONFIRMED
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:ev-kalinov-most-20261205-20261205@kirillpavlov-21.github.io
-DTSTAMP:20261124T000000Z
-DTSTART;TZID=Europe/Moscow:20261205T200000
-DTEND;TZID=Europe/Moscow:20261205T220000
-SUMMARY:Калинов Мост
-LOCATION:16 Тонн\, ул. Пресненский Вал\, 6\, стр. 1
-GEO:55.764309;37.564371
-DESCRIPTION:Сибирский рок Дмитрия Ревякина в к
- лубном зале «16 Тонн»: живой звук\, сцена в
-  паре метров и бар под рукой.\n2 500–7 000 ₽\
- , 16+\nБилеты и подробности: https://afisha.yandex.ru/mo
- scow/concert/kalinov-most-2026-12-05\nПозвать друзей — в 
+UID:ev-protasov-mkht-20261211-20261212@kirillpavlov-21.github.io
+DTSTAMP:20261211T000000Z
+DTSTART;TZID=Europe/Moscow:20261212T190000
+DTEND;TZID=Europe/Moscow:20261212T213000
+SUMMARY:Протасов
+LOCATION:МХТ имени Чехова\, Основная сцена\, К
+ амергерский пер.\, 3
+GEO:55.759913;37.612753
+DESCRIPTION:Декабрьская премьера Никиты Кобел
+ ева: толстовский «Живой труп» перенесён 
+ в наши дни\, Фёдора Протасова играет Фили
+ пп Янковский.\n18+\nБилеты и подробности: htt
+ ps://mxat.ru/repertuar/show/protasov/\nПозвать друзей — в 
  «Куда идём?»: https://kirillpavlov-21.github.io/love/start.html?
- event=ev-kalinov-most-20261205&m=guys
-URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-kalinov-most
- -20261205&m=guys
+ event=ev-protasov-mkht-20261211&m=date
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-protasov-mkh
+ t-20261211&m=date
+CATEGORIES:Спектакль
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ev-vselennaya-neoklassiki-olympic-orchestra-eldar-20261127-20261212@kir
+ illpavlov-21.github.io
+DTSTAMP:20261211T000000Z
+DTSTART;TZID=Europe/Moscow:20261212T193000
+DTEND;TZID=Europe/Moscow:20261212T213000
+SUMMARY:Вселенная неоклассики. Olympic Orchestra
+LOCATION:Эльдар\, Ленинский просп.\, 105
+GEO:55.665250;37.513424
+DESCRIPTION:Оркестр исполняет современную нео
+ классику и знаменитую киномузыку в тёмн
+ ом зале среди свечей и проекций.\nБилеты 
+ и подробности: https://stageon.ru/event/cmryh29kc0ai8geuw4fhw7
+ opm\nПозвать друзей — в «Куда идём?»: https://ki
+ rillpavlov-21.github.io/love/start.html?event=ev-vselennaya-neoklassiki-ol
+ ympic-orchestra-eldar-20261127&m=date
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-vselennaya-n
+ eoklassiki-olympic-orchestra-eldar-20261127&m=date
 CATEGORIES:Концерт
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
-UID:ev-vse-budet-chelentano-20261107-20261206@kirillpavlov-21.github.io
-DTSTAMP:20261124T000000Z
-DTSTART;VALUE=DATE:20261206
-DTEND;VALUE=DATE:20261207
+UID:ev-tri-mushketera-mossoveta-20261023-20261213@kirillpavlov-21.github.io
+DTSTAMP:20261211T000000Z
+DTSTART;VALUE=DATE:20261213
+DTEND;VALUE=DATE:20261214
+SUMMARY:Три мушкетёра
+LOCATION:Театр Моссовета\, Основная сцена\, ул
+ . Большая Садовая\, 16
+GEO:55.768064;37.596690
+DESCRIPTION:Дюма от Евгения Марчелли: д’Артан
+ ьян\, подвески и песни\, знакомые с детств
+ а. 2 ч 40 мин с антрактом\; обычно в 19:00\, 31 де
+ кабря — в 18:00.\n12+\nБилеты и подробности: htt
+ ps://mossoveta.ru/performance/Tri_mushketera/\nПозвать друзей
+  — в «Куда идём?»: https://kirillpavlov-21.github.io/love/sta
+ rt.html?event=ev-tri-mushketera-mossoveta-20261023&m=date
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-tri-mushkete
+ ra-mossoveta-20261023&m=date
+CATEGORIES:Спектакль
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ev-vse-budet-chelentano-20261107-20261213@kirillpavlov-21.github.io
+DTSTAMP:20261211T000000Z
+DTSTART;VALUE=DATE:20261213
+DTEND;VALUE=DATE:20261214
 SUMMARY:Всё будет Челентано!
 LOCATION:МДМ (Московский дворец молодёжи)\, Бо
  льшой зал\, Комсомольский просп.\, 28
@@ -317,65 +156,228 @@ STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
-UID:ev-fb-spartak-dinamo-20261206-20261206@kirillpavlov-21.github.io
-DTSTAMP:20261124T000000Z
-DTSTART;TZID=Europe/Moscow:20261206T170000
-DTEND;TZID=Europe/Moscow:20261206T190000
-SUMMARY:Спартак — Динамо
-LOCATION:Лукойл Арена\, Волоколамское ш.\, 69
-GEO:55.817589;37.440610
-DESCRIPTION:Московское дерби на «Лукойл Арене
- »: «Спартак» принимает «Динамо». На таки
- е игры трибуны собираются полные — биле
- ты лучше взять заранее.\nБилеты и подробн
- ости: https://tickets.spartak.com/\nПозвать друзей — в
-  «Куда идём?»: https://kirillpavlov-21.github.io/love/start.html
- ?event=ev-fb-spartak-dinamo-20261206&m=guys
-URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-fb-spartak-d
- inamo-20261206&m=guys
-CATEGORIES:Футбол
-STATUS:CONFIRMED
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:ev-mamulki-bend-petrovich-20261206-20261206@kirillpavlov-21.github.io
-DTSTAMP:20261124T000000Z
-DTSTART;TZID=Europe/Moscow:20261206T190000
-DTEND;TZID=Europe/Moscow:20261206T210000
-SUMMARY:Мамульки Bend
-LOCATION:Петрович\, ул. Мясницкая\, 24/7\, стр. 3
-GEO:55.762511;37.636448
-DESCRIPTION:Праздничные концерты группы\, кото
- рая мешает ска\, диско\, панк и джаз с фоль
- клором и каверами. Шумный вечер для комп
- ании друзей.\nОт 1 200 ₽\nБилеты и подробно
- сти: https://iframeab-pre4799.intickets.ru/seance/76255185/\nПозва
- ть друзей — в «Куда идём?»: https://kirillpavlov-21.g
- ithub.io/love/start.html?event=ev-mamulki-bend-petrovich-20261206&m=guys
-URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-mamulki-bend
- -petrovich-20261206&m=guys
+UID:ev-cinema-medley-hans-zimmers-universe-20261213-20261213@kirillpavlov-2
+ 1.github.io
+DTSTAMP:20261211T000000Z
+DTSTART;TZID=Europe/Moscow:20261213T190000
+DTEND;TZID=Europe/Moscow:20261213T210000
+SUMMARY:Cinema Medley: Hans Zimmer's Universe
+LOCATION:ЦСКА Арена\, ул. Автозаводская\, 23а
+GEO:55.701579;37.644836
+DESCRIPTION:Оркестр играет музыку Ханса Цимме
+ ра к блокбастерам — красиво и без давки 
+ у сцены. Три даты: 13 декабря\, 23 и 24 января.
+ \nОт 3 000 ₽\, 6+\nБилеты и подробности: https://w
+ ww.kinoafisha.info/event/cinema-medley-hans-zimmer-s-universe_id1002442/\n
+ Позвать друзей — в «Куда идём?»: https://kirillp
+ avlov-21.github.io/love/start.html?event=ev-cinema-medley-hans-zimmers-uni
+ verse-20261213&m=date
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-cinema-medle
+ y-hans-zimmers-universe-20261213&m=date
 CATEGORIES:Концерт
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
-UID:ev-maksim-20261206-20261206@kirillpavlov-21.github.io
-DTSTAMP:20261124T000000Z
-DTSTART;TZID=Europe/Moscow:20261206T200000
-DTEND;TZID=Europe/Moscow:20261206T220000
-SUMMARY:МакSим
+UID:ev-petr-nalich-20261213-20261213@kirillpavlov-21.github.io
+DTSTAMP:20261211T000000Z
+DTSTART;TZID=Europe/Moscow:20261213T190000
+DTEND;TZID=Europe/Moscow:20261213T210000
+SUMMARY:Пётр Налич
+LOCATION:Джаз-клуб Игоря Бутмана на Таганке\, 
+ ул. Верхняя Радищевская\, 21
+GEO:55.743061;37.653295
+DESCRIPTION:Пётр Налич в уютном джаз-клубе со с
+ толиками: ироничные мелодичные песни и ж
+ ивое общение с залом. Хорошее настроение
+  гарантировано.\nОт 3 500 ₽\, 6+\nБилеты и по
+ дробности: https://afisha.yandex.ru/moscow/concert/petr-nalich-dz
+ haz-klub-igoria-butmana-spb\nПозвать друзей — в «Куда
+  идём?»: https://kirillpavlov-21.github.io/love/start.html?event=ev-p
+ etr-nalich-20261213&m=date
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-petr-nalich-
+ 20261213&m=date
+CATEGORIES:Концерт
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ev-graf-orlov-operetta-20261020-20261219@kirillpavlov-21.github.io
+DTSTAMP:20261211T000000Z
+DTSTART;VALUE=DATE:20261219
+DTEND;VALUE=DATE:20261220
+SUMMARY:Граф Орлов
+LOCATION:Московский театр оперетты\, ул. Боль
+ шая Дмитровка\, 6
+GEO:55.760226;37.616295
+DESCRIPTION:Мюзикл от авторов «Монте-Кристо» о
+  графе Алексее Орлове и загадочной самоз
+ ванке Елизавете. Два блока: 20–25 октября 
+ и 15–20 декабря.\n1 000–9 100 ₽\, 12+\nБилеты и п
+ одробности: https://mosoperetta.ru/repertuar/graf-orlov1/\nПо
+ звать друзей — в «Куда идём?»: https://kirillpavlo
+ v-21.github.io/love/start.html?event=ev-graf-orlov-operetta-20261020&m=dat
+ e
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-graf-orlov-o
+ peretta-20261020&m=date
+CATEGORIES:Спектакль
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ev-zvuki-i-svechi-svidanie-v-20261219-20261219@kirillpavlov-21.github.i
+ o
+DTSTAMP:20261211T000000Z
+DTSTART;TZID=Europe/Moscow:20261219T180000
+DTEND;TZID=Europe/Moscow:20261219T200000
+SUMMARY:Звуки и свечи. Свидание в Рождествен
+ ском Париже
+LOCATION:Англиканский собор Святого Андрея\, 
+ Вознесенский пер.\, 8
+GEO:55.757956;37.605256
+DESCRIPTION:Рождественская версия французско
+ го вечера при свечах. Начало в 18:00 — посл
+ е концерта успеешь погулять по нарядном
+ у центру.\n2 800–3 600 ₽\, 6+\nБилеты и подроб
+ ности: https://www.belcantofund.com/actions/41637-sobor-svyatogo-andr
+ eya/\nПозвать друзей — в «Куда идём?»: https://k
+ irillpavlov-21.github.io/love/start.html?event=ev-zvuki-i-svechi-svidanie-
+ v-20261219&m=date
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-zvuki-i-svec
+ hi-svidanie-v-20261219&m=date
+CATEGORIES:Концерт
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ev-kabala-svyatosh-20261023-20261219@kirillpavlov-21.github.io
+DTSTAMP:20261211T000000Z
+DTSTART;TZID=Europe/Moscow:20261219T190000
+DTEND;TZID=Europe/Moscow:20261219T213000
+SUMMARY:Кабала святош
+LOCATION:МХТ имени Чехова\, Камергерский пер.\
+ , 3
+GEO:55.759913;37.612753
+DESCRIPTION:Булгаков о Мольере: великий актёр\,
+  король и цена милости власти. Постановк
+ а Юрия Квятковского с Константином Хабе
+ нским\, три часа с антрактом.\n16+\nБилеты и 
+ подробности: https://afisha.yandex.ru/moscow/theatre_show/kabal
+ a-sviatosh-mkht-im-chekhova\nПозвать друзей — в «Куда
+  идём?»: https://kirillpavlov-21.github.io/love/start.html?event=ev-k
+ abala-svyatosh-20261023&m=date
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-kabala-svyat
+ osh-20261023&m=date
+CATEGORIES:Спектакль
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ev-shut-balakirev-lenkom-20261108-20261219@kirillpavlov-21.github.io
+DTSTAMP:20261211T000000Z
+DTSTART;TZID=Europe/Moscow:20261219T190000
+DTEND;TZID=Europe/Moscow:20261219T213000
+SUMMARY:Шут Балакирев
+LOCATION:Ленком Марка Захарова\, ул. Малая Дми
+ тровка\, 6
+GEO:55.767743;37.606522
+DESCRIPTION:Трагикомедия Григория Горина о шу
+ те при дворе Петра I\, которому позволено 
+ говорить правду. Смешно и горько\; Балаки
+ рев — Сергей Ююкин.\n16+\nБилеты и подробно
+ сти: https://lenkom.ru/shows/shut-balakirev\nПозвать друзе
+ й — в «Куда идём?»: https://kirillpavlov-21.github.io/love/s
+ tart.html?event=ev-shut-balakirev-lenkom-20261108&m=date
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-shut-balakir
+ ev-lenkom-20261108&m=date
+CATEGORIES:Спектакль
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ev-prizrak-myuzikla-20261023-20261220@kirillpavlov-21.github.io
+DTSTAMP:20261211T000000Z
+DTSTART;VALUE=DATE:20261220
+DTEND;VALUE=DATE:20261221
+SUMMARY:Призрак мюзикла\, или Что опять не та
+ к?
+LOCATION:Театр на Цветном\, Цветной бул.\, 11\, с
+ тр. 2
+GEO:55.770056;37.620395
+DESCRIPTION:Продолжение комедии «Мамма мимо!»:
+  провинциальной труппе дают сутки на ава
+ нгардного «Призрака оперы». Пародии на х
+ иты и много смеха.\n1 500–7 700 ₽\, 12+\nБилеты
+  и подробности: https://afisha.yandex.ru/moscow/musical/prizra
+ k-musicla\nПозвать друзей — в «Куда идём?»: http
+ s://kirillpavlov-21.github.io/love/start.html?event=ev-prizrak-myuzikla-20
+ 261023&m=date
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-prizrak-myuz
+ ikla-20261023&m=date
+CATEGORIES:Спектакль
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ev-kai-angel-20261219-20261220@kirillpavlov-21.github.io
+DTSTAMP:20261211T000000Z
+DTSTART;TZID=Europe/Moscow:20261220T180000
+DTEND;TZID=Europe/Moscow:20261220T200000
+SUMMARY:Kai Angel
+LOCATION:МТС Live Холл\, ш. Энтузиастов\, 5\, стр. 2
+GEO:55.749434;37.696475
+DESCRIPTION:Kai Angel два вечера подряд. Вход с 18:00\,
+  сам артист выходит не раньше 19:30 — к отк
+ рытию можно не спешить.\n16+\nБилеты и подр
+ обности: https://www.kinoafisha.info/event/kai-angel-day-1_id103888
+ 4/\nПозвать друзей — в «Куда идём?»: https://kir
+ illpavlov-21.github.io/love/start.html?event=ev-kai-angel-20261219&m=guys
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-kai-angel-20
+ 261219&m=guys
+CATEGORIES:Концерт
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ev-faust-20261025-20261220@kirillpavlov-21.github.io
+DTSTAMP:20261211T000000Z
+DTSTART;TZID=Europe/Moscow:20261220T190000
+DTEND;TZID=Europe/Moscow:20261220T213000
+SUMMARY:Фауст
+LOCATION:Театр Вахтангова\, ул. Арбат\, 26
+GEO:55.749896;37.591530
+DESCRIPTION:«Фауст» Андрея Тимошенко\, одна из 
+ громких премьер весны 2026-го: учёный прод
+ аёт душу Мефистофелю ради знаний и молод
+ ости. Серьёзная драма на большой сцене.\n
+ От 1 200 ₽\, 16+\nБилеты и подробности: https://af
+ isha.yandex.ru/moscow/theatre_show/faust-teatr-vakhtangova\nПозвать
+  друзей — в «Куда идём?»: https://kirillpavlov-21.githu
+ b.io/love/start.html?event=ev-faust-20261025&m=date
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-faust-202610
+ 25&m=date
+CATEGORIES:Спектакль
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ev-anna-asti-20261220-20261220@kirillpavlov-21.github.io
+DTSTAMP:20261211T000000Z
+DTSTART;TZID=Europe/Moscow:20261220T200000
+DTEND;TZID=Europe/Moscow:20261220T220000
+SUMMARY:Anna Asti
 LOCATION:TAU\, Рязанский просп.\, 8а\, стр. 10
 GEO:55.723916;37.753049
-DESCRIPTION:Песни\, на которых взрослели в нуле
- вых: «Знаешь ли ты»\, «Трудный возраст» —
-  зал подпевает весь вечер. Клубная площа
- дка TAU\, воскресенье.\n4 000–35 000 ₽\, 16+\nБил
- еты и подробности: https://afisha.yandex.ru/moscow/concert/
- maksim-2026-12-06\nПозвать друзей — в «Куда идём?
- »: https://kirillpavlov-21.github.io/love/start.html?event=ev-maksim-2026
- 1206&m=date
-URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-maksim-20261
- 206&m=date
+DESCRIPTION:Сольник Анны Асти в клубном зале TAU
+ : эффектное шоу со светом и главные хиты 
+ вживую. Билеты недешёвые\, от 6000 ₽\, — луч
+ ше брать заранее.\n6 000–55 000 ₽\, 16+\nБилеты
+  и подробности: https://afisha.yandex.ru/moscow/concert/anna-a
+ sti-2026-12-20\nПозвать друзей — в «Куда идём?»:
+  https://kirillpavlov-21.github.io/love/start.html?event=ev-anna-asti-2026
+ 1220&m=date
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-anna-asti-20
+ 261220&m=date
 CATEGORIES:Концерт
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
