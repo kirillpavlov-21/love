@@ -177,12 +177,6 @@
     updated: '2026-10-19',
   },
   {
-    id: 'spb-c-mosty', kind: 'editorial', emoji: '🌉', title: 'Ночь у мостов', until: '2026-11-30',
-    lead: 'Разводку видно с Дворцовой набережной, Стрелки и стен Петропавловки — а погреться до и после можно в барах, которые работают до утра. Мосты разводят до конца ноября; график — в карточке плана.',
-    items: ['spb-d-razvodka', 'spb-dvortsovaya-naberezhnaya', 'spb-strelka-vasilevskogo', 'spb-petropavlovskaya-krepost', 'spb-senatskaya-ploschad', 'spb-voskresenskaya-naberezhnaya', 'spb-daiquiri', 'spb-ring-bells', 'spb-monterey', 'spb-tantsploschadka'],
-    updated: '2026-10-19',
-  },
-  {
     id: 'spb-c-kompy', kind: 'editorial', emoji: '🎮', title: 'Компы с друзьями', mode: ['guys'], filter: 'pc',
     lead: 'Круглосуточные клубы у метро: премиум-залы с топовым железом, буткемпы на команду, приставки и кальян в лаунжах. Самые недорогие — порядка 150 ₽ за час.',
     items: ['spb-colizeum-premium', 'spb-colizeum-premium-petrogradka', 'spb-colizeum-zagorodnyy', 'spb-colizeum-ligov', 'spb-cyberx', 'spb-n7-omega', 'spb-kiberprayd', 'spb-community-heroes', 'spb-kibersporta', 'spb-full-focus', 'spb-divinity-space', 'spb-yotunkheym', 'spb-tron-kiber', 'spb-xarena', 'spb-fobos'],

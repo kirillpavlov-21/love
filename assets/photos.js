@@ -774,6 +774,22 @@
     "spb-sunduk": ["Фурштатская_42,_СПб.jpg","Анастасия Юрьевна Львова","CC BY-SA 4.0",null,{"b":1}],
     "spb-oranzhereya-tavricheskogo-sada": ["Пальмовая_оранжерея_(Таврический_сад).jpg","Екатерина Борисова","CC BY-SA 4.0"],
     // —— добор 2026-11-24 ——
+    // —— добор 2026-12-14 ——
+    "spb-osobnyak-san-galli": ["Особняк_Ф.К._Сан-Галли_на_Лиговском_проспекте_2023.jpg","Никонико962","CC BY-SA 4.0"],
+    "spb-kurochka-po-karibski": ["Лиговский_33,_СПб.jpg","Анастасия Юрьевна Львова","CC BY-SA 4.0",null,{"b":1}],
+    "spb-dacha-velikogo-knyazya-borisa": ["Дом-дача_Великого_князя_Бориса_Владимировича.jpg","Shchedrova Anna","CC BY-SA 4.0"],
+    "@Центральный Дом Литераторов": ["Центральный_Дом_литераторов_им._А.А.Фадеева.png","Kzfam","CC BY-SA 4.0","v-tsentralnyy-dom-literatorov"],
+    "spb-lomonosovskiy-skver": ["Площадь_Ломоносова._Памятник_М.В._Ломоносову_-_panoramio.jpg","Наталья Филатова","CC BY 3.0"],
+    "spb-osobnyak-rumyantseva": ["Интерьеры_Румянцевского_особняка_35.jpg","Анастасия Юрьевна Львова","CC BY-SA 4.0"],
+    "@ДК Выборгский, малый зал": ["ДК_Выборгский01.jpg","Екатерина Борисова","CC BY-SA 4.0","v-dk-vyborgskiy"],
+    "artplay": ["Moscow,_inside_Artplay_Design_Center_(317).jpg","Максим Улитин","CC BY 3.0"],
+    "bauman-garden": ["В_саду_баумана_-_panoramio.jpg","Alkhimov Maxim","CC BY 3.0"],
+    "@Театр Моссовета, Основная сцена": ["20241210_Mossovet_theatre_02.jpg","Sergey A.","CC BY 4.0","v-teatr-mossoveta"],
+    "@Джаз-клуб Игоря Бутмана на Таганке": ["Moscow_Taganka_Theatre_2025-09_1758664145.jpg","Артём Светлов","CC BY 4.0","v-dzhaz-klub-igorya-butmana-na-taganke"],
+    "risuy": ["Moscow_Nizhny_Susalny_Lane_5_S3A_2024-03_1711807001.jpg","Артём Светлов","CC BY 4.0",null,{"b":1}],
+    "spb-vchera-navsegda": ["Казанская_улица_11.jpg","Анастасия Юрьевна Львова","CC BY-SA 4.0",null,{"b":1}],
+    "spb-muzey-apteka-doktora-pelya": ["С-Петербург,_7я_линия_ВО,_Аптека_Пеля,_вид_3.jpg","Olksolo","CC BY-SA 4.0"],
+    "transport-museum": ["Moscow_trolleybus_SVARZ-MTBES_701_2026-09_1789488281_Moscow_transport_museum.JPG","Артём Светлов","CC BY 4.0"],
   };
   const places = (window.KUDA || {}).places || {};
   // «@площадка» — фото площадки события, которой нет в каталоге мест: достаётся всем событиям с этим venue (картинка — по id в 4-м поле)
