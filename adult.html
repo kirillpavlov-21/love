@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Onest:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="assets/hub.css?v=58">
+  <link rel="stylesheet" href="assets/hub.css?v=59">
 </head>
 <body>
   <header class="top">
@@ -45,14 +45,14 @@
   </div></div>
   <noscript><p class="block-note" style="text-align:center">Для этой страницы нужен JavaScript.</p></noscript>
 
-  <script src="config.js?v=58"></script>
-  <script src="assets/shared.js?v=58"></script>
-  <script src="assets/places.js?v=58"></script>
-  <script src="assets/places-spb.js?v=58"></script>
-  <script src="assets/places-info.js?v=58"></script>
-  <script src="assets/auto.js?v=58"></script>
-  <script src="assets/photos.js?v=58"></script>
-  <script src="assets/gallery.js?v=58"></script>
+  <script src="config.js?v=59"></script>
+  <script src="assets/shared.js?v=59"></script>
+  <script src="assets/places.js?v=59"></script>
+  <script src="assets/places-spb.js?v=59"></script>
+  <script src="assets/places-info.js?v=59"></script>
+  <script src="assets/auto.js?v=59"></script>
+  <script src="assets/photos.js?v=59"></script>
+  <script src="assets/gallery.js?v=59"></script>
   <script>
   /* Места 18+: отдельная страница (noindex), ссылка — только в подвале главной.
      Сначала подтверждение возраста (запоминается до закрытия вкладки), потом список с разделами.
@@ -88,11 +88,11 @@
     }
     setCity(city, qs.get('cat'));
     var plural = function (n, one, few, many) { var a = Math.abs(n) % 100, b = a % 10; return a > 10 && a < 20 ? many : b === 1 ? one : b >= 2 && b <= 4 ? few : many; };
-    var CV = { strip: 'cv-bar', men: 'cv-books', show: 'cv-culture' };
+    var CV = { strip: 'party', men: 'bar', show: 'theatre' };
     var tile = function (p) {
       var ph = K.photo(p);
       return ph ? '<span class="pl-emo ph" aria-hidden="true"><img src="' + esc(ph.t) + '" alt="" loading="lazy" decoding="async"></span>'
-        : '<span class="pl-emo cover ' + (CV[p.a18] || 'cv-bar') + '" aria-hidden="true">' + esc(p.emoji) + '</span>';
+        : '<span class="pl-emo cover" aria-hidden="true">' + K.catIcon(CV[p.a18]) + '</span>';
     };
     var price = function (n) { return '<span class="price" title="' + esc(K.priceHint(n)) + '">' + K.priceText(n) + '</span>'; };
 
@@ -102,7 +102,7 @@
       ALL.forEach(function (p) { var c = cityOf(p); n[c] = (n[c] || 0) + 1; });
       var list = Object.keys(K.CITIES).filter(function (c) { return c === city || n[c]; });
       $('#acity').innerHTML = list.length < 2 ? '' : list.map(function (c) {
-        return '<button type="button" data-city="' + c + '" class="' + (c === city ? 'on' : '') + '" aria-pressed="' + (c === city) + '">📍 ' + esc(K.CITIES[c].name) + ' · ' + (n[c] || 0) + '</button>';
+        return '<button type="button" data-city="' + c + '" class="' + (c === city ? 'on' : '') + '" aria-pressed="' + (c === city) + '">' + esc(K.CITIES[c].name) + '</button>';
       }).join('');
     }
     function render() {
@@ -111,11 +111,11 @@
       $('#acount').textContent = ADULT.length + ' ' + plural(ADULT.length, 'место', 'места', 'мест');
       $('#afilters').innerHTML = cats.map(function (c) {
         var n = ADULT.filter(function (p) { return p.a18 === c; }).length;
-        return '<button type="button" data-ac="' + c + '" class="' + (c === cat ? 'on' : '') + '" aria-pressed="' + (c === cat) + '">' + LABEL[c] + ' · ' + n + '</button>';
+        return '<button type="button" data-ac="' + c + '" class="' + (c === cat ? 'on' : '') + '" aria-pressed="' + (c === cat) + '">' + LABEL[c] + '</button>';
       }).join('');
       $('#alist').innerHTML = list.map(function (p) {
         return '<button type="button" class="pl-item" data-pid="' + esc(p.id) + '">' + tile(p) +
-          '<span class="pl-main"><span class="pl-name"><span class="nm">' + esc(p.name) + '</span></span><span class="pl-sub">' + esc(K.metroText(p.metro)) + ' · ' + esc(String(p.kind).replace(' · 18+', '')) + '</span></span>' +
+          '<span class="pl-main"><span class="pl-name"><span class="nm">' + esc(p.name) + '</span></span><span class="pl-sub">' + esc(String(p.kind).replace(' · 18+', '')) + '</span><span class="facts"><span>' + esc(K.metroText(p.metro)) + '</span></span></span>' +
           price(p.price) + '</button>';
       }).join('') || '<p class="pl-empty">' + (ADULT.length ? 'В этом разделе пока пусто.' : 'Мест 18+ ' + esc(K.CITIES[city].in) + ' пока нет.') + '</p>';
     }
@@ -133,12 +133,11 @@
       var ph = K.photo(p);
       SH.open(
         (ph ? '<figure class="hero-ph"><img src="' + esc(ph.s) + '" alt="' + esc(p.name) + '" decoding="async"><figcaption>' + K.photoCredit(ph) + '</figcaption></figure>'
-          : '<div class="hero-cv cover ' + (CV[p.a18] || 'cv-bar') + '" aria-hidden="true"><span class="cv-e">' + esc(p.emoji) + '</span><span class="cv-k">18+</span></div>') +
-        '<p class="eyebrow">' + esc(String(p.kind).replace(' · 18+', '')) + ' · 18+ · <span title="' + esc(K.priceHint(p.price)) + '">' + K.priceText(p.price) + '</span></p>' +
-        '<div class="ttl-row"><h3>' + esc(p.name) + '</h3></div>' +
+          : '') +
+        '<div class="ttl-row"><h3>' + esc(p.name) + '</h3><p class="ttl-sub">' + esc(String(p.kind).replace(' · 18+', '')) + '</p></div>' +
         '<p class="why">' + esc(p.note) + '</p>' +
-        '<div class="stop solo"><span class="k">' + esc(K.metroText(p.metro)) + '</span><span class="addr">' + esc(p.addr) + '</span>' +
-        '<a class="ya-link" href="' + K.mapUrl(p) + '" target="_blank" rel="noopener"><span class="ya-ic" aria-hidden="true">' + I('photo') + '</span><span><b>Фото, часы и отзывы</b><small>в Яндекс Картах</small></span>' + I('ext') + '</a></div>' +
+        '<dl class="specs"><div><dt>Цена</dt><dd title="' + esc(K.priceHint(p.price)) + '">' + K.priceText(p.price) + '</dd></div><div><dt>Метро</dt><dd>' + esc(p.metro) + '</dd></div><div><dt>Адрес</dt><dd>' + esc(p.addr) + '</dd></div>' +
+        '<div><dt>Отзывы</dt><dd><a class="ya-link" href="' + K.mapUrl(p) + '" target="_blank" rel="noopener">Яндекс Карты</a></dd></div></dl>' +
         '<div class="sheet-actions"><a class="btn primary wide" href="' + K.routeUrl([p]) + '" target="_blank" rel="noopener">' + I('route') + 'Как добраться</a></div>',
         { url: listUrl() + '&place=' + encodeURIComponent(p.id), adopt: !!adopt });
       return true;

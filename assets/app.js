@@ -433,7 +433,7 @@
     try { pl = guestPlans(); } catch (e) { pl = []; }
     if (!pl.length) return '';
     return `<div class="guest-box"><h3>Пока остальные голосуют</h3><p class="sub">Позови своих — на свидание или с друзьями, рядом с этим местом:</p>
-      ${pl.map(x => `<a class="chip-link guest-plan" href="${esc(guestCreateUrl('plan=' + encodeURIComponent(x.id) + '&mode=' + x.mode))}">${esc(x.emoji || '📍')} ${esc(x.title)} <small>· ${esc((K.MODES[x.mode] || {}).label || '')}</small></a>`).join('')}</div>`;
+      ${pl.map(x => `<a class="chip-link guest-plan" href="${esc(guestCreateUrl('plan=' + encodeURIComponent(x.id) + '&mode=' + x.mode))}">${esc(x.title)} <small>${esc((K.MODES[x.mode] || {}).label || '')}</small></a>`).join('')}</div>`;
   }
   /* Ссылка на главную в городе приглашения: получатель из Петербурга попадёт на петербургские планы */
   function hubUrl(q, c) {
@@ -507,7 +507,7 @@
   function evWhen(ev, days) {
     days = days || evDaysAll(ev);
     if (!days.length) return 'Уже прошло';
-    const t = ev.time ? ' · ' + ev.time : '';
+    const t = ev.time ? ', ' + ev.time : '';
     if (days.length === 1) return dayShort(days[0]) + t;
     if (!(Array.isArray(ev.dates) && ev.dates.length) && days.length > 7) return 'до ' + dayMonth(RX_YMD.test(ev.end || '') ? ev.end : days[days.length - 1]) + t;
     return `${days.length} ${plural(days.length, 'дата', 'даты', 'дат')}, ближайшая — ${dayShort(days[0])}${t}`;
@@ -516,7 +516,7 @@
   function evWhenShort(ev, days) {
     days = days || evDaysAll(ev);
     if (days.length <= 1 || (!(Array.isArray(ev.dates) && ev.dates.length) && days.length > 7)) return evWhen(ev, days);
-    return `${dayShort(days[0])}${ev.time ? ' · ' + ev.time : ''} и ещё ${days.length - 1}`;
+    return `${dayShort(days[0])}${ev.time ? ', ' + ev.time : ''} и ещё ${days.length - 1}`;
   }
   function evPrice(ev) {
     const p = Array.isArray(ev.price) ? ev.price : null;
@@ -533,7 +533,7 @@
     const lat = isFinite(ev.lat) && +ev.lat ? +ev.lat : pl ? pl.lat : NaN, lon = isFinite(ev.lon) && +ev.lon ? +ev.lon : pl ? pl.lon : NaN;
     return { name: ev.venue || (pl && pl.name) || '', addr: ev.addr || (pl && pl.addr) || '', metro: ev.metro || (pl && pl.metro) || '', lat, lon, pl };
   }
-  const evPlaceLine = ev => { const v = evVenue(ev); return [v.name, K.metroText(v.metro)].filter(Boolean).join(' · '); };
+  const evPlaceLine = ev => { const v = evVenue(ev); return [v.name, K.metroText(v.metro)].filter(Boolean).join(', '); };
   const evLoc = ev => { const v = evVenue(ev); return [v.name, v.addr, locCity(ev, v.addr)].filter(Boolean).join(', '); };
   /* Яндекс Карты — в регионе города события (Москва или Петербург), а не по умолчанию московском */
   function evRoute(ev) {
@@ -542,7 +542,7 @@
     if (isFinite(v.lat) && isFinite(v.lon)) return K.routeUrl([{ name: v.name, addr: v.addr, lat: v.lat, lon: v.lon, city }]);
     return v.addr ? K.mapUrl({ name: v.name, addr: v.addr, city }) : '';
   }
-  const evPhoto = ev => (ev.place ? K.photo(K.placeById(ev.place)) : null);
+  const evPhoto = K.evPhoto;
   /* Автор фото без приписок про соцсети (shared.js cleanAuthor) */
   const phAuthor = ph => (typeof K.cleanAuthor === 'function' ? K.cleanAuthor(ph.a) : String(ph.a || '')) || 'Wikimedia Commons';
   const evUrl = ev => (/^https:\/\/[^\s"'<>]+$/i.test(ev.url || '') ? ev.url : '');
@@ -627,7 +627,7 @@
     const rows = [];
     const p = S.a.place, ev = p && p.kind === 'event' ? eventById(p.event) : null;
     if (p && p.kind === 'event') {
-      rows.push(['🎫', 'sparkle', 'Событие', placeText(plain)]);
+      rows.push(['🎫', 'ticket', 'Событие', placeText(plain)]);
       if (ev && evPlaceLine(ev)) rows.push(['📍', 'pin', 'Где', evPlaceLine(ev)]);
     } else if (has('place')) rows.push(['📍', 'pin', 'Место', placeText(plain)]);
     // день и время из события подставляются без уровня — показываем их всё равно
@@ -752,7 +752,7 @@
     return names.map(name => ({ name, line: T[name] && T[name][2], n: near.get(name) || 0 }));
   }
   function stationPick() {
-    return stationList().length ? `<div class="st-row"><span>🚇 Откуда поедешь? <small>необязательно</small></span><div class="st-pick"></div></div>` : '';
+    return stationList().length ? `<div class="st-row"><span>Откуда поедешь? <small>необязательно</small></span><div class="st-pick"></div></div>` : '';
   }
   /* «≈ 25 мин в среднем · дольше всех — Петя, 40» у варианта: голоса за него со станцией (от двух) */
   function travelLine(x, t) {
@@ -761,16 +761,16 @@
     const pl = K.planById(x.o.plan), p = pl && K.planStops(pl)[0];
     if (!p) return '';
     const sp = M.spread(invCity() || 'msk', p, t.inV.filter(v => v.o.includes(x.i)));
-    return sp ? ` · 🚇 ≈ ${sp.avg} мин, дольше всех — ${esc(sp.who)} (${sp.max})` : '';
+    return sp ? `, ≈ ${sp.avg} мин на метро, дольше всех — ${esc(sp.who)} (${sp.max})` : '';
   }
   /* «Забронировать»: готовый текст, «Позвонить» (tel:), «Скопировать», сайт или Яндекс Карты; отметка «Забронировано» */
   function bookBox(p, o) {
     if (!p) return '';
     const text = K.bookText(o);
     const done = !!(S.sent && S.sent.booked);
-    return `<div class="book-wrap"><button class="btn btn-soft btn-wide book-open" aria-expanded="false">📞 Забронировать</button>
+    return `<div class="book-wrap"><button class="btn btn-soft btn-wide book-open" aria-expanded="false">${I('phone')} Забронировать</button>
       <div class="book-box hidden" data-text="${esc(text)}" data-day="${esc(o.day || '')}" data-time="${esc(o.time || '')}" data-name="${esc(o.name || '')}">
-        <p class="k">Бронь · ${esc(p.name)}</p>
+        <p class="k">Бронь: ${esc(p.name)}</p>
         <label class="book-n">Сколько человек <input type="number" class="field" min="1" max="99" value="${Math.round(o.n) > 0 ? Math.round(o.n) : ''}" placeholder="?" inputmode="numeric"></label>
         <p class="book-text">${esc(text)}</p>
         <div class="book-acts">
@@ -838,7 +838,7 @@
   }
   async function copyAnswer(text) {
     const ok = await copyText(text);
-    toast(ok ? 'Ответ скопирован! Отправь его в личку 💌' : 'Сделай скриншот билета и отправь его 📸');
+    toast(ok ? 'Ответ скопирован, отправь его в личку' : 'Сделай скриншот билета и отправь его');
   }
 
   const baseUrl = () => location.href.split('#')[0].replace(/[?].*$/, '');
@@ -866,10 +866,10 @@
   function stopsLine(plan) {
     const st = K.planStops(plan);
     if (!st.length) return '';
-    if (st.length === 1) return (st[0].name === plan.title ? '' : st[0].name + ' · ') + K.metroText(st[0].metro);
+    if (st.length === 1) return (st[0].name === plan.title ? '' : st[0].name + ', ') + K.metroText(st[0].metro);
     let walk = 0;
     for (let i = 1; i < st.length; i++) walk += K.walkMin(st[i - 1], st[i]);
-    return st.map(p => p.name).join(' → ') + (st.length > 1 ? ` · ${walk} мин пешком` : '');
+    return st.map(p => p.name).join(' → ') + (st.length > 1 ? `, ${walk} мин пешком` : '');
   }
   /* «Успеть домой»: выбранные день и время + план → до скольки вход в метро, разводка мостов в Петербурге */
   function homeRiskBlock(plan, time, day) {
@@ -971,7 +971,7 @@
         <div class="intro-cat">${K.catSVG('normal', 'waving')}</div>
       </div>
       <div class="actions">
-        ${EV_PAST ? `<p class="hint">Событие «${esc(EV_PAST.title)}» уже прошло — но встретиться можно и без него 😉</p>` : ''}
+        ${EV_PAST ? `<p class="hint">Событие «${esc(EV_PAST.title)}» уже прошло — но встретиться можно и без него</p>` : ''}
         <button class="btn btn-primary btn-xl pulse" id="go">${resume ? 'Продолжить' : 'Начать игру'}${I('arrow')}</button>
         <p class="hint">${I('sound')}Со звуком веселее</p>
       </div>`;
@@ -987,7 +987,7 @@
   function scrIntroGroup(el, next) {
     el.innerHTML = `
       <div>
-        <span class="badge">${esc(MC.label)} · зовёт ${esc(INV.me)}</span>
+        <span class="badge">${esc(MC.label)}, зовёт ${esc(INV.me)}</span>
         <h1 class="title"><span class="hl">${esc(groupTitle())}</span></h1>
       </div>
       <div class="intro-mid">
@@ -1352,7 +1352,7 @@
 
     function eventView() {
       const ev = EVENT, ph = evPhoto(ev), price = evPrice(ev), url = evUrl(ev), alt = placeOpts().length > 0;
-      const cat = [EV_CAT[ev.cat], ev.age].filter(Boolean).join(' · ');
+      const cat = [EV_CAT[ev.cat], ev.age].filter(Boolean).join(', ');
       el.innerHTML = `
         ${head(step, 'Куда пойдём?', `${esc(INV.me)} зовёт тебя сюда`)}
         <article class="ev-card">
@@ -1528,7 +1528,7 @@
       ${cal}
       <div class="pick-line" aria-live="polite"></div>
       ${days.length ? miniCat(multi ? 'Отмечай всё, что подходит — выберем день, когда смогут все' : 'Выбирай любой — я всё запомню 📝') : ''}
-      ${allShut ? `<p class="hint shut-note">⚠ В эти дни «${esc(stops.find(p => days.every(d => K.closedOn(p, d))) ? stops.find(p => days.every(d => K.closedOn(p, d))).name : 'место из плана')}» не работает — выбери день, а место уточните вместе</p>` : ''}
+      ${allShut ? `<p class="hint shut-note">В эти дни «${esc(stops.find(p => days.every(d => K.closedOn(p, d))) ? stops.find(p => days.every(d => K.closedOn(p, d))).name : 'место из плана')}» не работает — выбери день, а место уточните вместе</p>` : ''}
       ${multi ? `<div class="day-acts"><button class="link-btn all">${I('check')}Подходит любой</button><button class="link-btn idk">Пока не знаю</button></div>` : ''}
       ${other ? `<button class="link-btn other ${days.length ? '' : 'hidden'}">Ни один день не подходит</button>
         <div class="other-box ${days.length ? 'hidden' : ''}" style="width:100%"><input class="field" maxlength="80" placeholder="Например: в следующие выходные" aria-label="Когда тебе удобно"></div>` : ''}
@@ -1562,7 +1562,7 @@
       else if (b.classList.contains('maybe')) { setMaybe(b, false); save(); Sfx.click(); }
       else toggle(b, false, true);
       const m = (S.a.maybe || []).length;
-      line.textContent = (S.a.days.length ? `Отмечено: ${S.a.days.length} ${plural(S.a.days.length, 'день', 'дня', 'дней')}` : '') + (m ? `${S.a.days.length ? ' · ' : ''}может быть: ${m}` : '');
+      line.textContent = (S.a.days.length ? `Отмечено: ${S.a.days.length} ${plural(S.a.days.length, 'день', 'дня', 'дней')}` : '') + (m ? `${S.a.days.length ? ', ' : ''}может быть: ${m}` : '');
     }
     function mark(b, quiet) {
       $$('.day.picked', el).forEach(x => { x.classList.remove('picked'); x.setAttribute('aria-pressed', 'false'); const s = $('.stamp', x); if (s) s.remove(); });
@@ -1876,14 +1876,16 @@
     const items = (INV.opts || []).map(o => {
       if (o && o.event) {
         const ev = eventById(o.event);
-        if (!ev) return { emoji: '❓', title: 'Событие недоступно', note: '', stops: '', plan: '' };
+        if (!ev) return { emoji: '❓', title: 'Событие недоступно', note: '', stops: '', plan: '', past: true, closed: true };
         const days = evDaysAll(ev);
         return { emoji: ev.emoji || '🎫', title: ev.title, note: ev.note || '', stops: evPlaceLine(ev), plan: '', event: ev.id, ph: evPhoto(ev), when: evWhen(ev, days), whenShort: evWhenShort(ev, days), past: !days.length };
       }
       const pl = o && o.plan ? K.planById(o.plan) : null;
       if (pl) return { emoji: pl.emoji, title: pl.title, note: pl.why, stops: stopsLine(pl), plan: pl.id, ph: K.planPhoto(pl) };
+      const old = o && o.plan ? K.closedOpt(o.plan) : null;
+      if (old) return { emoji: old.emoji, title: old.title, note: 'Место закрылось', stops: '', plan: '', past: true, closed: true };
       if (o && o.title) return { emoji: o.emoji || '📍', title: o.title, note: o.note || '', stops: '', plan: '' };
-      return { emoji: '❓', title: 'Вариант недоступен', note: '', stops: '', plan: '' };
+      return { emoji: '❓', title: 'Вариант недоступен', note: '', stops: '', plan: '', past: true, closed: true };
     });
     OPT_CACHE = { day, items };
     return items;
@@ -1919,7 +1921,7 @@
     // день встречи прошёл (билет открыли позже) — спрашиваем прямо
     const after = !!day && day < todayYmd();
     return `<div class="rate-box">
-      <p class="hint">${I('sparkle')}${after ? 'Как прошло? Оцени место — так другим будет проще выбрать' : 'Как сходите — оцени место: так другим будет проще выбрать'}</p>
+      <p class="hint">${after ? 'Как прошло? Оцени место — так другим будет проще выбрать' : 'Как сходите — оцени место: так другим будет проще выбрать'}</p>
       <div class="plan-links">${ids.map(id => `<a class="chip-link" href="${esc(hubUrl('place=' + encodeURIComponent(id), cityOf(id)))}#reviews" target="_blank" rel="noopener">${I('heart')}${one ? 'Оценить место' : 'Оценить: ' + esc(K.placeById(id).name)}</a>`).join('')}</div>
     </div>`;
   }
@@ -1932,20 +1934,20 @@
     const view = !!ANSWER;
     const flight = 'LOVE-' + (parseInt(INV_ID, 36) % 900 + 100);
     const d = K.parseYmd(S.a.date);
-    const topInfo = d ? `${d.getDate()} ${MONTHS_SHORT[d.getMonth()]}${S.a.time ? ' · ' + S.a.time : ''}` : (S.a.time || '❤');
+    const topInfo = d ? `${d.getDate()} ${MONTHS_SHORT[d.getMonth()]}${S.a.time ? ', ' + S.a.time : ''}` : (S.a.time || '❤');
     const tgUser = hostTg();
     // 00:30 в окне через полночь — уже следующий день: в календарь иначе попадёт на сутки раньше
     const calDay = meetDay(S.a.date, S.a);
     const calEv = S.a.date ? (ev ? {
-      title: `${ev.title} · ${INV.her} и ${INV.me}`, day: calDay, time: S.a.time || '', minutes: EV_MIN[ev.cat],
+      title: `${ev.title}: ${INV.her} и ${INV.me}`, day: calDay, time: S.a.time || '', minutes: EV_MIN[ev.cat],
       location: evLoc(ev), details: evUrl(ev),
     } : {
-      title: `Свидание · ${INV.her} и ${INV.me}`, day: calDay, time: S.a.time || '',
+      title: `Свидание: ${INV.her} и ${INV.me}`, day: calDay, time: S.a.time || '',
       location: plan ? placeLoc(plan) : (S.a.place && S.a.place.kind !== 'surprise' ? placeText(true) : ''),
       details: plan ? planDetails(plan) : '',
     }) : null;
     const extra = ev
-      ? `<div class="tally"><h3>${esc(ev.emoji || '🎫')} ${esc(ev.title)}</h3>${evPlaceLine(ev) ? `<p class="v-day">${I('pin')}${esc(evLoc(ev))}</p>` : ''}${evLinks(ev)}${calEv ? calBlock(calEv) : ''}</div>`
+      ? `<div class="tally"><h3>${esc(ev.title)}</h3>${evPlaceLine(ev) ? `<p class="v-day">${I('pin')}${esc(evLoc(ev))}</p>` : ''}${evLinks(ev)}${calEv ? calBlock(calEv) : ''}</div>`
       : plan || calEv ? `<div class="tally"><h3>${plan ? esc(plan.title) : 'Не забудь'}</h3>${plan ? planBlock(plan) : ''}${plan ? homeRiskBlock(plan, S.a.time, S.a.date) : ''}${calEv ? calBlock(calEv) : ''}${plan && !view ? (() => { const st = K.planStops(plan), b = K.bookStop(st); const at = K.arriveWhen(st, b, S.a.time, meetDay(S.a.date, S.a)); return bookBox(b, { n: 2, day: at.day, time: at.time }); })() : ''}</div>` : '';
     el.innerHTML = `
       <div class="res-head"><p class="eyebrow">${view ? 'Ответ получен' : 'Готово'}</p>
@@ -1969,15 +1971,15 @@
       <div class="actions${view ? ' hidden' : ''}">
         <button class="btn btn-primary btn-wide share">${I('share')}${tgUser ? 'Отправить ответ в Telegram' : 'Отправить ответ'}</button>
         <button class="btn btn-soft btn-wide note-open">${I('pen')}Написать пару слов</button>
-        <button class="btn btn-soft btn-wide friend">💬 ${GF('Скинуть подруге', 'Скинуть другу')}</button>
-        ${window.KudaShareCard ? `<button class="btn btn-soft btn-wide card-story">🖼️ Картинка для сторис</button>` : ''}
+        <button class="btn btn-soft btn-wide friend">${I('chat')} ${GF('Скинуть подруге', 'Скинуть другу')}</button>
+        ${window.KudaShareCard ? `<button class="btn btn-soft btn-wide card-story">${I('photo')} Картинка для сторис</button>` : ''}
         <div class="note-box hidden">
           <textarea class="field" rows="3" maxlength="500" placeholder="Пожелание, вопрос или просто что-то милое…"></textarea>
           <button class="btn btn-primary note-send">Отправить</button>
         </div>
         <button class="link-btn replay">${I('redo')}Пройти заново</button>
-        <a class="btn btn-soft btn-wide surprise-back" href="${esc(guestCreateUrl('mode=date'))}">${I('sparkle')}Сделай ответный сюрприз</a>
-        <a class="link-btn viral" href="${esc(hubUrl('from=invite' + refQ()))}">${I('sparkle')}Сделать своё приглашение</a>
+        <a class="btn btn-soft btn-wide surprise-back" href="${esc(guestCreateUrl('mode=date'))}">${I('heart')}Сделай ответный сюрприз</a>
+        <a class="link-btn viral" href="${esc(hubUrl('from=invite' + refQ()))}">Сделать своё приглашение</a>
       </div>`;
 
     const ticket = $('.ticket', el), cut = $('.t-cut', el);
@@ -2321,7 +2323,7 @@
     const plus = inV.reduce((n, v) => n + (v.p || 0), 0);
     return { opt, days, inV, dIn, slots, plus, idk: inV.filter(v => !v.d.length && !(v.m || []).length).map(v => v.n), any: inV.filter(v => !v.o.length).map(v => v.n) };
   }
-  const leadersOf = t => { const top = t.opt.length ? t.opt[0].who.length : 0; return t.opt.filter(x => top > 0 && x.who.length === top); };
+  const leadersOf = t => { const L = t.opt.filter(x => !x.o.closed), top = L.length ? L[0].who.length : 0; return L.filter(x => top > 0 && x.who.length === top); };
   const leadSig = L => L.map(x => x.i).sort((a, b) => a - b).join(',');
   /* Итог колеса: с сервера (общий для всех) или из этого браузера — если ничья всё та же */
   let LOCAL_SPIN = null;
@@ -2370,7 +2372,7 @@
   function deadlineHtml() {
     const d = deadline();
     if (!d) return '';
-    if (d.closed) return '<p class="deadline closed">🔒 Голосование закрыто — итог ниже окончательный</p>';
+    if (d.closed) return '<p class="deadline closed">Голосование закрыто, итог ниже окончательный</p>';
     return `<p class="deadline">⏳ Голосуем до ${esc(d.text)} — осталось ${K.leftText(d.left)}</p>`;
   }
   /* Шаг «Во сколько»: можно отметить несколько слотов */
@@ -2445,7 +2447,7 @@
     const evNext = v.ev && !v.day ? evDaysAll(v.ev)[0] || '' : '';
     const calDay = v.day ? K.numDay(v.day.d) : evNext;
     const cal = calDay ? {
-      title: groupTitle() + (v.win ? ' · ' + v.win.o.title : ''), day: calDay, time: (v.ev && v.ev.time) || (v.slot && !v.slot.tie && v.slot.tm) || '', minutes: v.ev ? EV_MIN[v.ev.cat] : undefined,
+      title: groupTitle() + (v.win ? ': ' + v.win.o.title : ''), day: calDay, time: (v.ev && v.ev.time) || (v.slot && !v.slot.tie && v.slot.tm) || '', minutes: v.ev ? EV_MIN[v.ev.cat] : undefined,
       location: v.plan ? placeLoc(v.plan) : v.ev ? evLoc(v.ev) : '', details: v.plan ? planDetails(v.plan) : v.ev ? evUrl(v.ev) : '',
     } : null;
     const title = v.win ? esc(v.win.o.title)
@@ -2457,15 +2459,15 @@
       ${tie && v.leaders.length > 2 ? `<div class="v-tie">${v.leaders.slice(0, 4).map(x => `<span>${esc(x.o.emoji || '📍')} ${esc(x.o.title)}</span>`).join('')}${v.leaders.length > 4 ? `<span class="more">+${v.leaders.length - 4}</span>` : ''}</div>` : ''}
       ${tie ? `<p class="v-day">${v.t.inV.length < 2 ? 'Подожди голоса остальных или крутани колесо ниже' : 'Крутани колесо ниже — оно решит'}</p>` : ''}
       ${v.ev && evPlaceLine(v.ev) ? `<p class="v-day">${I('pin')}${esc(evPlaceLine(v.ev))}</p>` : ''}
-      ${v.day ? `<p class="v-day">${I('calendar')}${esc(shortDay(v.day.d))}${v.ev && v.ev.time ? ' · ' + esc(v.ev.time) : v.slot ? ' · ' + esc(v.slot.tm + (v.slot.tie ? ' или ' + v.slot.tie + ' (поровну)' : '')) : ''} · ${esc(canLine(v))}</p>`
-        : evNext ? `<p class="v-day">${I('calendar')}Ближайший показ: ${esc(dayShort(evNext))}${v.ev.time ? ' · ' + esc(v.ev.time) : ''}</p>` : ''}
-      ${!v.day && v.slot && !(v.ev && v.ev.time) ? `<p class="v-day">${I('clock')}Во сколько: ${esc(v.slot.tm + (v.slot.tie ? ' или ' + v.slot.tie + ' (поровну)' : ''))}${v.slot.who.length ? ' · ' + v.slot.who.length + ' ' + plural(v.slot.who.length, 'голос', 'голоса', 'голосов') : ''}</p>` : ''}
+      ${v.day ? `<p class="v-day">${I('calendar')}${esc(shortDay(v.day.d))}${v.ev && v.ev.time ? ', ' + esc(v.ev.time) : v.slot ? ', ' + esc(v.slot.tm + (v.slot.tie ? ' или ' + v.slot.tie + ' (поровну)' : '')) : ''}, ${esc(canLine(v))}</p>`
+        : evNext ? `<p class="v-day">${I('calendar')}Ближайший показ: ${esc(dayShort(evNext))}${v.ev.time ? ', ' + esc(v.ev.time) : ''}</p>` : ''}
+      ${!v.day && v.slot && !(v.ev && v.ev.time) ? `<p class="v-day">${I('clock')}Во сколько: ${esc(v.slot.tm + (v.slot.tie ? ' или ' + v.slot.tie + ' (поровну)' : ''))}${v.slot.who.length ? ', ' + v.slot.who.length + ' ' + plural(v.slot.who.length, 'голос', 'голоса', 'голосов') : ''}</p>` : ''}
       ${v.t.plus ? `<p class="v-day">${I('users')}Идут ${v.t.inV.length} + ${v.t.plus} ${plural(v.t.plus, 'гость', 'гостя', 'гостей')}</p>` : ''}
       ${v.plan ? planBlock(v.plan) : ''}
       ${v.ev ? evLinks(v.ev) : ''}
       ${cal ? calBlock(cal) : ''}
       ${PREVIEW ? '' : `<button class="btn btn-soft btn-wide verdict-share">${I('send')}Отправить итог в чат</button>`}
-      ${PREVIEW || !window.KudaShareCard || !v.win ? '' : `<button class="btn btn-soft btn-wide verdict-card">🖼️ Картинка с итогом</button>`}
+      ${PREVIEW || !window.KudaShareCard || !v.win ? '' : `<button class="btn btn-soft btn-wide verdict-card">${I('photo')} Картинка с итогом</button>`}
       ${PREVIEW || !v.plan ? '' : (() => {
         const st = K.planStops(v.plan), b = K.bookStop(st);
         // твёрдые «да» на этот день и их гости; только «может» — число не выдумываем, его вписывают сами
@@ -2495,7 +2497,7 @@
         ${votes.length && !PREVIEW ? `<p class="hint">${liveOn ? 'Кого нет в списке — те ещё не отметились.' : 'Здесь голоса из ссылок, которые дошли до тебя.'}</p>` : ''}
       </div>
       ${t.opt.length ? `<div class="tally"><h3>Куда</h3>
-        ${t.opt.map(x => row(leaders.includes(x) ? ' lead' : '', x.o.title, (x.who.length ? esc(x.who.join(', ')) : x.o.when ? esc(x.o.when) : 'пока никто') + travelLine(x, t), x.who.length, ` data-i="${x.i}"`)).join('')}
+        ${t.opt.map(x => row(leaders.includes(x) ? ' lead' : '', x.o.title, (x.o.closed && x.o.note ? 'Место закрылось. ' : '') + (x.who.length ? esc(x.who.join(', ')) : x.o.when ? esc(x.o.when) : 'пока никто') + travelLine(x, t), x.who.length, ` data-i="${x.i}"`)).join('')}
         ${t.any.length ? `<p class="hint">Подойдёт любой вариант: ${esc(t.any.join(', '))}</p>` : ''}
         ${leaders.length > 1 && forced == null ? `<button class="btn btn-soft dashed btn-wide wheel">${I('wheel')}Ничья — крутить колесо</button>` : ''}
       </div>` : ''}
@@ -2641,7 +2643,7 @@
       const known = new Set(PRIOR.map(v => v.id));
       el.innerHTML = `
         <div class="res-head">
-          <p class="eyebrow">${esc(groupTitle())}${justVoted ? '' : ' · зовёт ' + esc(INV.me)}</p>
+          <p class="eyebrow">${esc(groupTitle())}${justVoted ? '' : ', зовёт ' + esc(INV.me)}</p>
           <h2 class="final-title">${justVoted ? 'Голос учтён' : 'Итоги голосования'}</h2>
           ${justVoted ? '' : '<p class="sub res-sub"></p>'}
         </div>
@@ -2786,10 +2788,10 @@
           const v = verdict(PRIOR, FORCED);
           if (!v.win) return;
           const st = v.plan ? K.planStops(v.plan) : [];
-          const when = [v.day ? shortDay(v.day.d) : '', v.ev && v.ev.time ? v.ev.time : v.slot ? v.slot.tm + (v.slot.tie ? ' или ' + v.slot.tie : '') : ''].filter(Boolean).join(' · ');
+          const when = [v.day ? shortDay(v.day.d) : '', v.ev && v.ev.time ? v.ev.time : v.slot ? v.slot.tm + (v.slot.tie ? ' или ' + v.slot.tie : '') : ''].filter(Boolean).join(', ');
           const ppl = v.t.plus ? `идут ${v.t.inV.length} + ${v.t.plus}` : `идут ${v.t.inV.length}`;
           vc.disabled = true;
-          window.KudaShareCard.share({ title: v.win.o.title, sub: [when, ppl].filter(Boolean).join(' · '), mode: MODE, size: 'square', fileName: 'itog',
+          window.KudaShareCard.share({ title: v.win.o.title, sub: [when, ppl].filter(Boolean).join(', '), mode: MODE, size: 'square', fileName: 'itog',
             city: (K.cityConf(K.cityOf(v.plan || v.ev || {})) || {}).name || '', url: shareLink(),
             stops: st.length ? st.map(p => ({ emoji: p.emoji, name: p.name, meta: K.metroText(p.metro), lat: p.lat, lon: p.lon })) : [{ emoji: v.win.o.emoji || '📍', name: v.win.o.title, meta: v.ev ? v.ev.venue || '' : '' }] })
             .then(r => { vc.disabled = false; if (r === 'saved') toast('Картинка сохранена — кидай в общий чат'); else if (r === 'error') toast('Не получилось нарисовать картинку'); });
@@ -3043,6 +3045,7 @@
       const E = Array.isArray(window.KUDA_EVENTS) ? window.KUDA_EVENTS : (window.KUDA_EVENTS = []);
       const seen = new Set(E.map(e => e && e.id));
       before.forEach(e => { if (e && !seen.has(e.id)) { seen.add(e.id); E.push(e); } });
+      if (window.KUDA && window.KUDA.paintPhotos) window.KUDA.paintPhotos();   // фото площадок — и событиям, догруженным после photos.js
     });
   }
 

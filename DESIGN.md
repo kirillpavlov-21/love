@@ -118,7 +118,7 @@ Density is low by doctrine. The home leads with one question, «Куда пой�
 The owner chose this world over replacement directions (2026-11-07) and named two failure modes for future work: «слишком мило» (cartoonish, emoji-heavy) and «скучно-корпоративно» (correct but characterless).
 
 **Key Characteristics:**
-- Near-black violet ground, tonal surfaces stepped in three levels, hairline borders instead of shadows on content.
+- Near-black violet ground, tonal surfaces stepped in three levels, spacing instead of borders and shadows on content.
 - One accent per screen, re-tinted by mode; never two accents competing.
 - Unbounded for the display voice, Onest for everything people read or tap.
 - Real place photography, credited on the image itself, no faces.
@@ -163,10 +163,10 @@ A dark, slightly violet night palette with exactly one luminous accent that foll
 - **Headline** (500, 19px, 1.2, -0.01em): section titles such as «Куда пойти сегодня», «Выбор недели», «Готовые планы».
 - **Title** (Onest 700, 15–16px, 1.3): card and row titles inside lists.
 - **Body** (Onest 400, 15px, 1.45): descriptions and sheet text; 14px on dense rows.
-- **Label** (Onest 600, 12–13px): chips, mini buttons, metadata lines; uppercase only for the small section labels inside sheets, tracked 0.05em.
+- **Label** (Onest 600, 12–13px): chips, mini buttons, metadata lines; never uppercase.
 
 ### Named Rules
-**The One Line Rule.** Under a name there is at most one line of facts (type · metro · price, or day · time · venue). A second explanatory caption is a defect.
+**The One Line Rule.** Under a name there is at most one line of facts (type, metro, price; or day, time, venue), set as separate items with a gap. A second explanatory caption is a defect.
 
 ## Layout
 
@@ -198,13 +198,20 @@ Soft, generous corners that grow with the object: 12px for small controls, 16px 
 
 ### Chips
 - **Style:** Surface Raised pill, Muted Strong text, 6px 10px padding, optional 16px line icon.
-- **State:** selected search chips take the accent; at most one hint chip per plan card.
+- **State:** selected chips turn light (ink on ground), the accent stays for the primary action. No chips on cards: facts are plain text.
 
 ### Cards / Containers
 - **Corner Style:** 22px.
-- **Background:** Surface with a hairline border.
+- **Background:** none in lists and feeds: photo, title and one line of facts sit straight on the ground. Surface fill only for a block that is tapped as a whole or opened over the page (sheet, menu).
 - **Shadow Strategy:** none at rest (see Elevation & Depth).
-- **Internal Padding:** 18px; the photo strip runs to the card's inner edge.
+- **Internal Padding:** 18px where there is a fill; without a fill, photo and text align to the page edge.
+
+### Place, Plan and Event Sheets
+- **One reading text:** the description, 16px Ink. Everything else is a label, a value or a button.
+- **Head:** photo, name (Display), kind in Muted right under it, «Сохранить» as a 44px icon.
+- **Facts block:** one Surface Raised block (18px radius, no border). A place uses label and value pairs: «Часы», «Метро», «Адрес», «Отзывы»; an event uses one line icon per row and puts the block above the description, because the date decides first. Labels Muted, values Ink, green only for «открыто».
+- **Never repeat a fact:** the price lives in the pinned bar, the district is clear from the metro, moods («живописно», «недорого») stay in filters.
+- **Pinned bar:** the sum in 17px bold, «на двоих» under it, one primary button.
 
 ### Inputs / Fields
 - **Style:** Night Ground fill inside Surface panels, strong hairline, 16px radius, 54px tall, leading 18px search icon in Muted.
@@ -216,7 +223,7 @@ Soft, generous corners that grow with the object: 12px for small controls, 16px 
 - **Section tabs:** small pills under the header that jump to «Планы», «Афиша», «Места».
 
 ### Card Game «Куда пойдём?»
-The signature interaction, in two parts. On the home, a Surface panel (24px radius, soft accent glow top-right) holds the title in Display, a fan of three tilted photo thumbnails, two rows of pill chips (with whom; when), one full-width primary «Листать 10 карточек» and a quiet underlined «Хочу сходить · N». The button opens a full-screen game over the page: ✕, a 6px accent progress bar and «3 из 10» on top; one full-bleed photo card with a dark gradient foot, a «место / маршрут / событие» pill, the photo credit in 10px, the name in Display and one fact line; round ✕ (Surface, hairline) and ♥ (accent) below. Dragging right shows a green «Хочу» stamp, left a pink «Не то»; past 90px the card flies off. After ten cards a result screen shows «Сегодня — сюда»: one large pick and two spares, «Ещё 10 карточек» and «Всё сохранённое». Back closes the game.
+The signature interaction, in two parts. On the home, a Surface panel (24px radius, soft accent glow top-right) holds the title in Display, a fan of three tilted photo thumbnails, two rows of pill chips (with whom; when), one full-width primary «Листать 10 карточек». The button opens a full-screen game over the page: ✕, a 6px accent progress bar and «3 из 10» on top; one full-bleed photo card with a dark gradient foot, the photo credit in 10px, the name in Display and one fact line; round ✕ (Surface, hairline) and ♥ (accent) below. Dragging right shows a green «Хочу» stamp, left a pink «Не то»; past 90px the card flies off. After ten cards a result screen shows «Сегодня — сюда»: one large pick and two spares, «Ещё 10 карточек» and «Всё сохранённое». Back closes the game.
 
 ## Do's and Don'ts
 
@@ -228,8 +235,11 @@ The signature interaction, in two parts. On the home, a Surface panel (24px radi
 - **Do** keep placeholders and secondary text at Muted (#A39EAE) or brighter.
 
 ### Don't:
-- **Don't** use emoji as interface icons; use the line icon set (one stroke weight, 16–18px).
 - **Don't** add a second accent hue, gradient text, or a coloured glow around controls.
 - **Don't** put a small uppercase label (eyebrow) above a heading.
+- **Don't** join facts with a dot or a slash («Бар · м. Арбат · ₽₽»). Put them in a row with a gap (`.af-f`, `.meta`), always in the same order: type, metro, price, time.
+- **Don't** use emoji as interface icons or as a stand-in for a missing photo; use the line icon set (one stroke weight, 16–18px) and `K.catIcon(cat)`. Emoji the user picks for an invitation card stay.
+- **Don't** draw a border around something that spacing already groups. Borders are for inputs and secondary buttons.
+- **Don't** show counters nobody can act on (tab counts, chip counts). A chip that leads to nothing is dimmed instead.
 - **Don't** add decorative grid or line-field backgrounds to panels.
 - **Don't** go cute (cartoon characters in the product chrome, hearts and sparkles as decoration) or corporate (light grey forms, stock icons, no character).

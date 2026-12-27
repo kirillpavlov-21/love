@@ -249,7 +249,7 @@
     if (st.open) return st.allDay ? 'Открыто круглосуточно' : `Открыто до ${st.until === '00:00' ? '00:00' : st.until}`;
     if (!st.opens) return 'Закрыто';
     const when = st.inDays === 0 ? `в ${st.opens}` : st.inDays === 1 ? `завтра в ${st.opens}` : `через ${st.inDays} дн. в ${st.opens}`;
-    return (st.dayOff ? 'Сегодня выходной' : 'Закрыто') + ' · откроется ' + when;
+    return (st.dayOff ? 'Сегодня выходной' : 'Закрыто') + ', откроется ' + when;
   }
 
   /* ---------- бронь (A8) ---------- */
@@ -448,6 +448,17 @@
     const p = typeof id === 'string' && P && Object.prototype.hasOwnProperty.call(P, id) ? P[id] : null;
     return p && typeof p === 'object' && !p.closed ? p : null;
   };
+  /* Закрывшийся вариант в старом приглашении: название из каталога есть, а звать туда уже некуда */
+  const closedOpt = id => {
+    const { closedPlans: C = {}, places: P } = kuda();   // closedPlans складывает auto.js, когда убирает план с закрытым местом
+    if (typeof id === 'string' && Object.prototype.hasOwnProperty.call(C, id)) return C[id];
+    const k = typeof id === 'string' && id.startsWith('p-') ? id.slice(2) : '', p = k && Object.prototype.hasOwnProperty.call(P, k) ? P[k] : null;
+    return p && p.closed && !p.adult ? { emoji: p.emoji, title: p.name } : null;
+  };
+  /* «бесплатно» — только парк, набережная, бульвар: в усадьбах, оранжереях и ботсадах вход платный.
+     Исключения помечены у места: free: 1 — вход свободный, free: 0 — билет (обзорные площадки, дворцовые парки) */
+  const PAID_WALK = /усадьб|огород|ботаническ|оранжере|дворец|музе[йя]|зоопарк|заповедн|станци|парадн/i;
+  const freeWalk = p => (p.free != null ? !!p.free : catOf(p) === 'walk' && !(p.price > 1) && !PAID_WALK.test((p.kind || '') + ' ' + (p.name || '')));
   /* Готовый план из подборки или «план» из одного места каталога: p-<id места> */
   const planById = id => {
     const s = kuda().scenarios.find(x => x.id === id);
@@ -464,7 +475,7 @@
     msk: { id: 'msk', name: 'Москва', full: 'Москва', in: 'в Москве', gen: 'Москвы', center: [55.751, 37.618], zoom: 11, maxKm: 70,
       ya: { id: 213, slug: 'moscow' }, addr: 'Москва', seo: 'moskva', all: 'Вся Москва',
       okrs: [['center', 'Центр'], ['north', 'Север'], ['ne', 'Северо-Восток'], ['east', 'Восток'], ['se', 'Юго-Восток'], ['south', 'Юг'],
-        ['sw', 'Юго-Запад'], ['west', 'Запад'], ['nw', 'Северо-Запад'], ['khimki', 'Химки · Левобережный'], ['zel', 'Зеленоград'], ['new', 'Новая Москва'], ['mo', 'Подмосковье']] },
+        ['sw', 'Юго-Запад'], ['west', 'Запад'], ['nw', 'Северо-Запад'], ['khimki', 'Химки и Левобережный'], ['zel', 'Зеленоград'], ['new', 'Новая Москва'], ['mo', 'Подмосковье']] },
     spb: { id: 'spb', name: 'Петербург', full: 'Санкт-Петербург', in: 'в Петербурге', gen: 'Петербурга', center: [59.939167, 30.315833], zoom: 11, maxKm: 60,
       ya: { id: 2, slug: 'saint-petersburg' }, addr: 'Санкт-Петербург', seo: 'spb', all: 'Весь Петербург',
       okrs: [['center', 'Центр'], ['petrograd', 'Петроградка'], ['vo', 'Васильевский'], ['north', 'Север'], ['nw', 'Приморский'], ['south', 'Юг'],
@@ -597,7 +608,7 @@
   /* Сезонные подсказки, которые сейчас в сроке (их поднимаем наверх): 'halloween', 'newyear', 'autumn' */
   const seasonHints = d => Object.keys(HINT_WHEN).filter(k => hintLive(k, d));
   /* form: 'icon' — только эмодзи, 'short' — короткая подпись, по умолчанию — полная */
-  const hintChip = (k, form) => HINTS[k] ? `<span class="hchip h-${k}" title="${HINTS[k][1]}">${HINTS[k][0]}${form === 'icon' ? '' : ' ' + HINTS[k][form === 'short' ? 2 : 1]}</span>` : '';
+  /* Эмодзи в HINTS — для бота; на сайте подсказка — только слова (эмодзи не иконки, DESIGN.md) */
 
   /* ---------- афиша: события из assets/events.js и assets/auto.js (window.KUDA_EVENTS) ----------
      Даты — строки 'YYYY-MM-DD' по Москве. Прошедшие события (end раньше сегодняшнего дня) в списки не попадают,
@@ -657,9 +668,10 @@
   const photoCredit = ph => {
     if (!ph) return '';
     // источник: Commons (без src), Flickr или «сайт места» — тогда автор = домен сайта, ссылка — на сам сайт
+    // ссылка уже ведёт на страницу файла или сайт места — словами источник не повторяем
     const src = esc(ph.src || 'Wikimedia Commons');
     const who = esc(cleanAuthor(ph.a) || 'автор на ' + (ph.src ? ph.src : 'Commons'));
-    return `Фото${ph.b ? ' здания' : ''}: ${/^https:\/\//i.test(ph.u || '') ? `<a href="${esc(ph.u)}" target="_blank" rel="noopener">${who}</a>` : who}${ph.l ? ', ' + esc(ph.l) : ''} · ${src}`;
+    return `Фото${ph.b ? ' здания' : ''}: ${/^https:\/\//i.test(ph.u || '') ? `<a href="${esc(ph.u)}" target="_blank" rel="noopener">${who}</a>` : who}${ph.l ? `, <span style="white-space:nowrap">${esc(ph.l)}</span>` : ''}${/^https:/i.test(ph.u || '') && (!ph.src || ph.src === 'сайт места' || ph.src === ph.a) ? '' : ', ' + src}`;
   };
   function distM(a, b) {
     const R = 6371000, toR = x => x * Math.PI / 180;
@@ -1030,13 +1042,12 @@
   };
   function catVars(name) {
     const c = CATS[name] || CATS.ginger;
-    return `--fur:${c.fur};--belly:${c.belly};--line:${c.line};--inner:${c.inner};--stripe:${c.stripe};--eye:${c.eye};--hi:${c.hi || '#fff'};--sh:${c.sh || '#1c1b29'}`;
+    return `--fur:${c.fur};--belly:${c.belly};--cat-line:${c.line};--inner:${c.inner};--stripe:${c.stripe};--eye:${c.eye};--hi:${c.hi || '#fff'};--sh:${c.sh || '#1c1b29'}`;
   }
   /* Линейные иконки интерфейса (24×24, цвет — currentColor) */
   const ICONS = {
     heart: '<path d="M12 20s-7-4.35-7-10a4 4 0 0 1 7-2.65A4 4 0 0 1 19 10c0 5.65-7 10-7 10z"/>',
     mug: '<path d="M6 5h10v13a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z"/><path d="M16 9h2a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-2"/><path d="M6 9h10"/>',
-    sparkle: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 3v4"/><path d="M17 5h4"/>',
     pin: '<path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/>',
     arrow: '<path d="M5 12h14"/><path d="M13 6l6 6-6 6"/>',
     ext: '<path d="M7 17L17 7"/><path d="M8 7h9v9"/>',
@@ -1045,6 +1056,7 @@
     sound: '<path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/>',
     mute: '<path d="M11 5L6 9H3v6h3l5 4z"/><path d="M22 9l-6 6"/><path d="M16 9l6 6"/>',
     check: '<path d="M5 12l5 5L20 7"/>',
+    plus: '<path d="M12 5v14"/><path d="M5 12h14"/>',
     x: '<path d="M6 6l12 12"/><path d="M18 6L6 18"/>',
     chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.7A8 8 0 1 1 21 12z"/>',
     link: '<path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/>',
@@ -1069,9 +1081,33 @@
     inbox: '<path d="M3 13l2.6-7.2A2 2 0 0 1 7.5 4.5h9a2 2 0 0 1 1.9 1.3L21 13"/><path d="M3 13v5a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5h-5l-1.5 2.5h-5L8 13z"/>',
     wallet: '<path d="M4 7.5V7a3 3 0 0 1 3-3h10"/><rect x="3" y="7.5" width="18" height="12.5" rx="3"/><path d="M16 13.75h2"/>',
     bolt: '<path d="M13 2.5L4.5 13.5H11l-1 8 8.5-11H12z"/>',
+    phone: '<path d="M6.5 3.5h3l1.5 4-2 1.5a12 12 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2.2 2A17 17 0 0 1 4.5 5.7a2 2 0 0 1 2-2.2z"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.8 2.6 4 5.6 4 9s-1.2 6.4-4 9c-2.8-2.6-4-5.6-4-9s1.2-6.4 4-9z"/>',
+    vote: '<path d="M4 12h16v8H4z"/><path d="M7 12V4h10v8"/><path d="M10 7.5l1.6 1.6L14.5 6"/>',
+    ticket: '<path d="M4 7h16v3.5a1.5 1.5 0 0 0 0 3V17H4v-3.5a1.5 1.5 0 0 0 0-3z"/><path d="M14 7v10"/>',
+    /* разделы мест и жанры событий: плитка без фото — спокойный фон и одна такая иконка */
+    tree: '<path d="M12 21v-6"/><path d="M12 3a5 5 0 0 0-4.6 7A3.8 3.8 0 0 0 8.5 15h7a3.8 3.8 0 0 0 1.1-5A5 5 0 0 0 12 3z"/>',
+    museum: '<path d="M4 9.5L12 4l8 5.5"/><path d="M4 20h16"/><path d="M6.5 10v7"/><path d="M12 10v7"/><path d="M17.5 10v7"/>',
+    cup: '<path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8.5 3v2.5"/><path d="M12.5 3v2.5"/>',
+    glass: '<path d="M7 3h10l-.7 5.6a4.3 4.3 0 0 1-8.6 0z"/><path d="M12 13v7"/><path d="M8.5 20.5h7"/>',
+    game: '<path d="M8 8h8a5 5 0 0 1 5 5.5 3 3 0 0 1-5.4 1.9L15 15H9l-.6.4A3 3 0 0 1 3 13.5 5 5 0 0 1 8 8z"/><path d="M8.5 10.5v3"/><path d="M7 12h3"/><path d="M15.5 12h.01"/>',
+    drop: '<path d="M12 3.5c3.5 4 5.5 6.8 5.5 9.7a5.5 5.5 0 0 1-11 0c0-2.9 2-5.7 5.5-9.7z"/>',
+    book: '<path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5z"/><path d="M12 6.5v13"/>',
+    mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/><path d="M12 18v3"/>',
+    music: '<circle cx="7" cy="17.5" r="2.5"/><circle cx="17" cy="15.5" r="2.5"/><path d="M9.5 17.5V6l10-2v11.5"/>',
+    mask: '<path d="M5 5c4.5 1.5 9.5 1.5 14 0v6.5c0 4.5-3 8-7 9-4-1-7-4.5-7-9z"/><path d="M8.5 10.5h2"/><path d="M13.5 10.5h2"/><path d="M9 14.5c1.8 1.5 4.2 1.5 6 0"/>',
+    frame: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 16l4.5-4.5 4 4 2.5-2.5 5 5"/><circle cx="15.5" cy="8.5" r="1.2"/>',
+    tent: '<path d="M12 3v3"/><path d="M12 6c-2 3-5 4.5-8 5v9h16v-9c-3-.5-6-2-8-5z"/><path d="M9.5 20c.3-3 1.2-5 2.5-7 1.3 2 2.2 4 2.5 7"/>',
+    ball: '<circle cx="12" cy="12" r="9"/><path d="M12 8l3.8 2.8-1.5 4.4H9.7l-1.5-4.4z"/><path d="M12 3v5"/><path d="M20.5 9.5l-4.7 1.3"/><path d="M17.3 19.3l-3-4.1"/><path d="M6.7 19.3l3-4.1"/><path d="M3.5 9.5l4.7 1.3"/>',
+    disc: '<circle cx="12" cy="13" r="7.5"/><path d="M12 2.5v3"/><path d="M4.8 11h14.4"/><path d="M4.8 15h14.4"/><path d="M12 5.5c-2.5 4.8-2.5 10.2 0 15"/><path d="M12 5.5c2.5 4.8 2.5 10.2 0 15"/>',
+    balloon: '<ellipse cx="12" cy="9" rx="5.5" ry="6.5"/><path d="M10.5 17.5l1.5-2 1.5 2z"/><path d="M12 17.5c0 2-1.5 2-1.5 4"/>',
   };
+  /* Иконка раздела места (catOf) или жанра события (cat в events*.js) */
+  const CAT_ICON = { walk: 'tree', culture: 'museum', food: 'food', coffee: 'cup', bar: 'glass', fun: 'dice', pc: 'game', spa: 'drop', books: 'book',
+    concert: 'music', theatre: 'mask', exhibition: 'frame', standup: 'mic', festival: 'tent', sport: 'ball', football: 'ball', show: 'disc', party: 'disc', lecture: 'book', kids: 'balloon' };
+  const catIcon = (cat, cls) => icon(CAT_ICON[cat] || 'pin', cls);
   const icon = (name, cls) => `<svg class="ic${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ''}</svg>`;
-  const MODE_ICON = { date: 'heart', guys: 'mug', girls: 'sparkle' };
+  const MODE_ICON = { date: 'heart', guys: 'mug', girls: 'glass' };
 
   /* Значок режима: у пацанов вместо сердечек — звезда */
   const STAR_D = 'M12 2.4l2.95 6.2 6.8.85-5 4.7 1.3 6.75L12 17.6l-6.05 3.3 1.3-6.75-5-4.7 6.8-.85z';
@@ -1082,21 +1118,21 @@
     return `<svg class="cat ${extra || ''}" data-mood="${mood || 'normal'}" viewBox="0 0 200 200" aria-hidden="true">
   <g class="cat-bob">
     <g class="cat-tail">
-      <path d="M138 176 C176 176 190 140 176 112" fill="none" stroke="var(--line)" stroke-width="19" stroke-linecap="round"/>
+      <path d="M138 176 C176 176 190 140 176 112" fill="none" stroke="var(--cat-line)" stroke-width="19" stroke-linecap="round"/>
       <path d="M138 176 C176 176 190 140 176 112" fill="none" stroke="var(--fur)" stroke-width="11" stroke-linecap="round"/>
     </g>
-    <ellipse cx="100" cy="158" rx="48" ry="34" fill="var(--fur)" stroke="var(--line)" stroke-width="4"/>
+    <ellipse cx="100" cy="158" rx="48" ry="34" fill="var(--fur)" stroke="var(--cat-line)" stroke-width="4"/>
     <ellipse cx="100" cy="164" rx="27" ry="21" fill="var(--belly)"/>
-    <ellipse cx="80" cy="189" rx="13" ry="8.5" fill="var(--fur)" stroke="var(--line)" stroke-width="4"/>
-    <ellipse cx="120" cy="189" rx="13" ry="8.5" fill="var(--fur)" stroke="var(--line)" stroke-width="4"/>
-    <g class="cat-wave"><ellipse cx="172" cy="122" rx="12" ry="14" fill="var(--fur)" stroke="var(--line)" stroke-width="4"/>
-      <path d="M166 116 v5 M172 114 v6 M178 116 v5" stroke="var(--line)" stroke-width="2.5" stroke-linecap="round"/></g>
+    <ellipse cx="80" cy="189" rx="13" ry="8.5" fill="var(--fur)" stroke="var(--cat-line)" stroke-width="4"/>
+    <ellipse cx="120" cy="189" rx="13" ry="8.5" fill="var(--fur)" stroke="var(--cat-line)" stroke-width="4"/>
+    <g class="cat-wave"><ellipse cx="172" cy="122" rx="12" ry="14" fill="var(--fur)" stroke="var(--cat-line)" stroke-width="4"/>
+      <path d="M166 116 v5 M172 114 v6 M178 116 v5" stroke="var(--cat-line)" stroke-width="2.5" stroke-linecap="round"/></g>
     <g class="cat-head">
-      <g class="ear ear-l"><path d="M46 68 L50 18 L92 44 Z" fill="var(--fur)" stroke="var(--line)" stroke-width="4" stroke-linejoin="round"/>
+      <g class="ear ear-l"><path d="M46 68 L50 18 L92 44 Z" fill="var(--fur)" stroke="var(--cat-line)" stroke-width="4" stroke-linejoin="round"/>
         <path d="M57 56 L59 32 L80 46 Z" fill="var(--inner)"/></g>
-      <g class="ear ear-r"><path d="M154 68 L150 18 L108 44 Z" fill="var(--fur)" stroke="var(--line)" stroke-width="4" stroke-linejoin="round"/>
+      <g class="ear ear-r"><path d="M154 68 L150 18 L108 44 Z" fill="var(--fur)" stroke="var(--cat-line)" stroke-width="4" stroke-linejoin="round"/>
         <path d="M143 56 L141 32 L120 46 Z" fill="var(--inner)"/></g>
-      <ellipse cx="100" cy="92" rx="64" ry="54" fill="var(--fur)" stroke="var(--line)" stroke-width="4"/>
+      <ellipse cx="100" cy="92" rx="64" ry="54" fill="var(--fur)" stroke="var(--cat-line)" stroke-width="4"/>
       <g stroke="var(--stripe)" stroke-width="4.5" stroke-linecap="round"><path d="M100 41 v12"/><path d="M87 44 l3 10"/><path d="M113 44 l-3 10"/></g>
       <ellipse cx="60" cy="112" rx="12" ry="7.5" fill="var(--inner)" opacity=".7"/>
       <ellipse cx="140" cy="112" rx="12" ry="7.5" fill="var(--inner)" opacity=".7"/>
@@ -1109,26 +1145,26 @@
         <circle cx="80" cy="86" r="4.5" fill="var(--hi, #fff)"/><circle cx="128" cy="86" r="4.5" fill="var(--hi, #fff)"/>
         <circle cx="72" cy="96" r="2" fill="var(--hi, #fff)"/><circle cx="120" cy="96" r="2" fill="var(--hi, #fff)"/>
       </g>
-      <g class="m m-happy" fill="none" stroke="var(--line)" stroke-width="4.5" stroke-linecap="round">
+      <g class="m m-happy" fill="none" stroke="var(--cat-line)" stroke-width="4.5" stroke-linecap="round">
         <path d="M67 95 Q76 82 85 95"/><path d="M115 95 Q124 82 133 95"/>
       </g>
       <g class="m m-love">
-        <g transform="translate(63 79) scale(1.1)"><path class="love-eye" d="${HEART_D}" fill="#ff4d7e" stroke="var(--line)" stroke-width="1.6"/></g>
-        <g transform="translate(111 79) scale(1.1)"><path class="love-eye" d="${HEART_D}" fill="#ff4d7e" stroke="var(--line)" stroke-width="1.6"/></g>
+        <g transform="translate(63 79) scale(1.1)"><path class="love-eye" d="${HEART_D}" fill="#ff4d7e" stroke="var(--cat-line)" stroke-width="1.6"/></g>
+        <g transform="translate(111 79) scale(1.1)"><path class="love-eye" d="${HEART_D}" fill="#ff4d7e" stroke="var(--cat-line)" stroke-width="1.6"/></g>
       </g>
       <g class="m m-sad">
         <ellipse cx="76" cy="95" rx="7" ry="8" fill="var(--eye)"/><ellipse cx="124" cy="95" rx="7" ry="8" fill="var(--eye)"/>
         <circle cx="78" cy="92" r="2.5" fill="var(--hi, #fff)"/><circle cx="126" cy="92" r="2.5" fill="var(--hi, #fff)"/>
-        <path d="M64 80 L84 85 M136 80 L116 85" stroke="var(--line)" stroke-width="4" stroke-linecap="round"/>
+        <path d="M64 80 L84 85 M136 80 L116 85" stroke="var(--cat-line)" stroke-width="4" stroke-linecap="round"/>
         <path class="tear" d="M70 106 q-4 7 0 10 q4 -3 0 -10z" fill="#7cc7ff"/>
       </g>
-      <path d="M95 103 h10 l-5 6 z" fill="var(--inner)" stroke="var(--line)" stroke-width="2.5" stroke-linejoin="round"/>
-      <path class="m m-normal m-wow-no" d="M90 112 q5 6 10 0 q5 6 10 0" fill="none" stroke="var(--line)" stroke-width="3.2" stroke-linecap="round"/>
-      <g class="m m-happy m-love"><path d="M88 111 Q100 130 112 111 Z" fill="#b83a52" stroke="var(--line)" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M95 103 h10 l-5 6 z" fill="var(--inner)" stroke="var(--cat-line)" stroke-width="2.5" stroke-linejoin="round"/>
+      <path class="m m-normal m-wow-no" d="M90 112 q5 6 10 0 q5 6 10 0" fill="none" stroke="var(--cat-line)" stroke-width="3.2" stroke-linecap="round"/>
+      <g class="m m-happy m-love"><path d="M88 111 Q100 130 112 111 Z" fill="#b83a52" stroke="var(--cat-line)" stroke-width="3" stroke-linejoin="round"/>
         <path d="M94 120 Q100 116 106 120 Q100 127 94 120Z" fill="#ff8fa6"/></g>
-      <path class="m m-sad" d="M91 119 Q100 111 109 119" fill="none" stroke="var(--line)" stroke-width="3.2" stroke-linecap="round"/>
-      <ellipse class="m m-wow" cx="100" cy="117" rx="5" ry="6" fill="#b83a52" stroke="var(--line)" stroke-width="2.5"/>
-      <g stroke="var(--line)" stroke-width="2.4" stroke-linecap="round" opacity=".75">
+      <path class="m m-sad" d="M91 119 Q100 111 109 119" fill="none" stroke="var(--cat-line)" stroke-width="3.2" stroke-linecap="round"/>
+      <ellipse class="m m-wow" cx="100" cy="117" rx="5" ry="6" fill="#b83a52" stroke="var(--cat-line)" stroke-width="2.5"/>
+      <g stroke="var(--cat-line)" stroke-width="2.4" stroke-linecap="round" opacity=".75">
         <path d="M30 100 l20 3"/><path d="M31 112 l19 -2"/><path d="M170 100 l-20 3"/><path d="M169 112 l-19 -2"/>
       </g>
       <g class="acc acc-shades">
@@ -1138,9 +1174,9 @@
         <path d="M63 87 l9 0 M111 87 l9 0" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".55"/>
       </g>
       <g class="acc acc-bow" transform="translate(140 38) rotate(18)">
-        <path d="M0 0 L-19 -12 Q-25 0 -19 12 Z" fill="#ff5c9a" stroke="var(--line)" stroke-width="2.5" stroke-linejoin="round"/>
-        <path d="M0 0 L19 -12 Q25 0 19 12 Z" fill="#ff5c9a" stroke="var(--line)" stroke-width="2.5" stroke-linejoin="round"/>
-        <circle r="5.5" fill="#ff8fbf" stroke="var(--line)" stroke-width="2.5"/>
+        <path d="M0 0 L-19 -12 Q-25 0 -19 12 Z" fill="#ff5c9a" stroke="var(--cat-line)" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M0 0 L19 -12 Q25 0 19 12 Z" fill="#ff5c9a" stroke="var(--cat-line)" stroke-width="2.5" stroke-linejoin="round"/>
+        <circle r="5.5" fill="#ff8fbf" stroke="var(--cat-line)" stroke-width="2.5"/>
       </g>
     </g>
   </g>
@@ -1194,8 +1230,8 @@
   window.DateKit = {
     BASE, merge, defaults, diffInvite, encodeInvite, decodeInvite, encodeData, decodeData, readHash, esc, fill, hash,
     leftText, bookStop, bookText, arriveAt, arriveWhen, telHref, telText, ohDays, openState, closedOn, openText, ymd, parseYmd, addDays, listDates, fmtDay, dayNum, numDay, toMin, fromMin, relaySend, relayRegister, relayTest, shortLink, goRoute, sitePath, toB64url,
-    CATS, catVars, catSVG, HEART_D, STAR_D, markD, ICONS, icon, MODE_ICON, tgUser, tgLink, calendarLinks,
-    MODES, modeOf, kuda, placeById, planById, planStops, catOf, photo, photos, planPhoto, evPhoto, photoCredit, cleanAuthor, HINTS, placeHints, planHints, hintChip, seasonHints,
+    CATS, catVars, catSVG, HEART_D, STAR_D, markD, ICONS, icon, catIcon, MODE_ICON, tgUser, tgLink, calendarLinks,
+    MODES, modeOf, kuda, placeById, planById, closedOpt, freeWalk, planStops, catOf, photo, photos, planPhoto, evPhoto, photoCredit, cleanAuthor, HINTS, placeHints, planHints, seasonHints,
     todayMsk, seasonNow, seasonOk, eventById, events, eventDays, sheet, homeRisk, bridgesToday, BRIDGES, LAST_METRO,
     distM, walkMin, priceText, priceHint, isMetro, metroText, mapUrl, routeUrl, stationPicker,
     CITIES, city, setCity, cityOf, cityConf, inCity, cityByPoint,

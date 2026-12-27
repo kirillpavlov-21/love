@@ -35,16 +35,16 @@
 
   const LEVELS = {
     date: [
-      ['hearts', '❤️ Поймай сердечки', 'мини-игра: котик ловит сердечки в корзинку'],
-      ['letter', '💌 Письмо с вопросом', '«Пойдёшь со мной на свидание?» и кнопки Да/Нет'],
-      ['place', '🎈 Шарики с местами', 'лопает шарик и выбирает место'],
-      ['date', '📅 Календарь', 'ставит сердечко на удобный день'],
-      ['time', '🌇 Время', 'слайдер с небом: утро → ночь'],
-      ['food', '🍕 Свайпы еды', 'вправо — хочу, влево — нет'],
+      ['hearts', 'Поймай сердечки', 'мини-игра: котик ловит сердечки в корзинку'],
+      ['letter', 'Письмо с вопросом', '«Пойдёшь со мной на свидание?» и кнопки Да/Нет'],
+      ['place', 'Шарики с местами', 'лопает шарик и выбирает место'],
+      ['date', 'Календарь', 'ставит сердечко на удобный день'],
+      ['time', 'Время', 'слайдер с небом: утро → ночь'],
+      ['food', 'Свайпы еды', 'вправо — хочу, влево — нет'],
     ],
     group: [
-      ['hearts', '🎮 Мини-игра', 'разминка: котик ловит предметы'],
-      ['date', '📅 Выбор дней', 'каждый отмечает все удобные дни'],
+      ['hearts', 'Мини-игра', 'разминка: котик ловит предметы'],
+      ['date', 'Выбор дней', 'каждый отмечает все удобные дни'],
     ],
   };
   const CAT_NAMES = { line: 'Контурный', ginger: 'Рыжий', grey: 'Серый', white: 'Белый', black: 'Чёрный' };
@@ -238,7 +238,7 @@
     if (p[1] == null || +p[1] === +p[0]) return 'от ' + rub(p[0]);
     return `${Number(p[0]).toLocaleString('ru-RU')}–${rub(p[1])}`;
   }
-  const evPhoto = ev => { const p = ev && ev.place ? K.placeById(ev.place) : null; return p ? K.photo(p) : null; };
+  const evPhoto = K.evPhoto;
   const evText = ev => norm([ev.title, ev.venue, ev.metro, ev.addr, EV_CATS[ev.cat] || ''].join(' '));
 
   /* ---------- оценки мест (assets/reviews.js; без сервера — пусто) ---------- */
@@ -261,7 +261,7 @@
       <div class="li-main">
         <input class="ti" value="${esc(it.title || (pl && pl.title) || '')}" maxlength="40" placeholder="${kind === 'food' ? 'Блюдо' : 'Название места'}" aria-label="${kind === 'food' ? 'Блюдо' : 'Название'}">
         <input class="no" value="${esc(it.note || (pl && pl.why) || '')}" maxlength="90" placeholder="Подпись (необязательно)" aria-label="Подпись">
-        ${pl && st.length ? `<span class="plan-tag">${pl.single ? '📍 Место из каталога: ' + esc([st[0].kind, metro(st[0].metro)].filter(Boolean).join(' · ')) : '📋 Готовый план: ' + esc(st.map(p => p.name).join(' → '))}</span>` : ''}
+        ${pl && st.length ? `<span class="plan-tag">${pl.single ? esc([st[0].kind, metro(st[0].metro)].filter(Boolean).join(', ')) : ''+ esc(st.map(p => p.name).join(' → '))}</span>` : ''}
       </div>
       <button class="del" type="button" title="Удалить" aria-label="Удалить">${K.icon('x')}</button>
     </div>`;
@@ -330,25 +330,24 @@
     const season = s => (s.tags || []).some(t => SEASON.includes(t)) ? 0 : 1;
     return list.map((s, i) => [s, i]).sort((a, b) => season(a[0]) - season(b[0]) || a[1] - b[1]).map(x => x[0]);
   }
-  const ck = on => `<span class="pk-ck" aria-hidden="true">${on ? '✓' : '+'}</span>`;
+  const ck = on => `<span class="pk-ck" aria-hidden="true">${K.icon(on ? 'check' : 'plus')}</span>`;
   function pkItem(it, on) {
     const st = K.planStops(it), ph = it.single ? K.photo(st[0]) : K.planPhoto(it);
     if (!st.length) return '';
-    const sub = it.single ? [st[0].kind, metro(st[0].metro)].filter(Boolean).join(' · ') : st.map(x => x.name).join(' → ');
-    const hints = pkHints(it).filter(h => !(h === 'first' && isGroup())).slice(0, 3);
+    const sub = it.single ? [st[0].kind, metro(st[0].metro)].filter(Boolean).join(', ') : st.map(x => x.name).join(' → ');
     const rb = rateBadge(it);
     return `<button type="button" class="pk-it${on ? ' on' : ''}" data-pk="${esc(it.id)}" aria-pressed="${on}">
-      <span class="pk-im">${ph ? `<img src="${esc(ph.t)}" alt="" loading="lazy">` : esc(it.emoji)}</span>
-      <span class="pk-tx"><b>${ph ? esc(it.emoji) + ' ' : ''}${esc(it.title)}</b><small>${rb ? rb + ' · ' : ''}${esc(sub)}</small>${hints.length ? `<span class="hints">${hints.map(h => K.hintChip(h, 'short')).join('')}</span>` : ''}</span>
+      <span class="pk-im">${ph ? `<img src="${esc(ph.t)}" alt="" loading="lazy">` : K.catIcon(st[0] ? K.catOf(st[0]) : '')}</span>
+      <span class="pk-tx"><b>${esc(it.title)}</b><small>${esc(sub)}</small>${rb}</span>
       ${ck(on)}
     </button>`;
   }
   function evItem(ev, on) {
-    const ph = evPhoto(ev), rb = rateBadge(ev), price = evPrice(ev);
-    const when = [evWhen(ev), ev.time].filter(Boolean).join(' · ');
+    const ph = evPhoto(ev), price = evPrice(ev);
+    const when = [evWhen(ev), ev.time].filter(Boolean).join(', ');
     return `<button type="button" class="pk-it pk-ev${on ? ' on' : ''}" data-pk="${esc(ev.id)}" aria-pressed="${on}">
-      <span class="pk-im">${ph ? `<img src="${esc(ph.t)}" alt="" loading="lazy">` : esc(ev.emoji || '🎫')}</span>
-      <span class="pk-tx"><b>${ph ? esc(ev.emoji || '') + ' ' : ''}${esc(ev.title)}</b><small>${[`<span class="pk-when">${esc(when)}</span>`, rb].concat([ev.venue, price].filter(Boolean).map(esc)).filter(Boolean).join(' · ')}</small></span>
+      <span class="pk-im">${ph ? `<img src="${esc(ph.t)}" alt="" loading="lazy">` : K.catIcon(ev.cat)}</span>
+      <span class="pk-tx"><b>${esc(ev.title)}</b><small>${esc(ev.venue || '')}</small><span class="pk-f">${[when, price].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join('')}</span></span>
       ${ck(on)}
     </button>`;
   }
@@ -388,12 +387,12 @@
     const sel = pkSelected();
     const plans = pkPlans(), places = pkPlaces(), events = evList(state.mode);
     if (pk.tab === 'events' && !events.length) pk.tab = 'plans';
-    const tabs = { plans: ['Планы', plans.length], places: ['Все места', places.length], events: ['События', events.length] };
+    const tabs = { plans: 'Планы', places: 'Места', events: 'События' };
     $$('[data-pktab]', box).forEach(b => {
       const on = b.dataset.pktab === pk.tab;
       b.classList.toggle('on', on);
       b.setAttribute('aria-pressed', String(on));
-      b.innerHTML = `${tabs[b.dataset.pktab][0]}<i>${tabs[b.dataset.pktab][1]}</i>`;
+      b.textContent = tabs[b.dataset.pktab];
       b.classList.toggle('hidden', b.dataset.pktab === 'events' && !events.length);
     });
     box.querySelector('.pk-tabs').classList.toggle('two', !events.length);
@@ -406,7 +405,7 @@
       const cats = Object.keys(EV_CATS).filter(c => counts[c]);
       if (pk.ecat && !cats.includes(pk.ecat)) cats.unshift(pk.ecat);
       chipsHtml = `<button type="button" data-pke="" class="${pk.ecat ? '' : 'on'}" aria-pressed="${!pk.ecat}">Все</button>` +
-        cats.map(c => `<button type="button" data-pke="${c}" class="${pk.ecat === c ? 'on' : ''}" aria-pressed="${pk.ecat === c}">${EV_CHIPS[c]}<i>${counts[c] || 0}</i></button>`).join('');
+        cats.map(c => `<button type="button" data-pke="${c}" class="${pk.ecat === c ? 'on' : ''}" aria-pressed="${pk.ecat === c}">${EV_CHIPS[c]}</button>`).join('');
       found = pk.ecat ? byQ.filter(ev => ev.cat === pk.ecat) : byQ;
     } else {
       const all = pk.tab === 'places' ? places : plans;
@@ -416,7 +415,7 @@
       const chips = PK_HINTS.filter(h => counts[h] && !(h === 'first' && isGroup()));
       if (pk.hint && !chips.includes(pk.hint)) chips.unshift(pk.hint);
       chipsHtml = `<button type="button" data-pkh="" class="${pk.hint ? '' : 'on'}" aria-pressed="${!pk.hint}">Все</button>` +
-        chips.map(h => `<button type="button" data-pkh="${h}" class="${pk.hint === h ? 'on' : ''}" aria-pressed="${pk.hint === h}">${K.HINTS[h][0]} ${K.HINTS[h][2]}<i>${counts[h] || 0}</i></button>`).join('');
+        chips.map(h => `<button type="button" data-pkh="${h}" class="${pk.hint === h ? 'on' : ''}" aria-pressed="${pk.hint === h}">${K.HINTS[h][2]}</button>`).join('');
       found = pk.hint ? byQ.filter(it => pkHints(it).includes(pk.hint)) : byQ;
     }
     $('.pk-hints', box).innerHTML = chipsHtml;
@@ -526,13 +525,6 @@
     });
     return n;
   }
-  /* Число мест каталога в подсказке «любое из 960+ мест Москвы» — для города каталога */
-  function placeCount() {
-    const n = pkPlaces().length;
-    const el = $('#placeCount'), cityEl = $('#placeCity');
-    if (el) el.textContent = n >= 20 ? Math.floor(n / 10) * 10 + '+' : String(n);
-    if (cityEl) cityEl.textContent = K.CITIES[state.city].gen;
-  }
   /* o.save — запомнить город и для главной (выбрал сам или пришёл по ссылке на план или событие), o.quiet — без подсказки */
   function switchCity(c, o) {
     o = o || {};
@@ -549,13 +541,12 @@
     }
     // поиск и фильтры прежнего города («Арбат») в новом обычно пусты — начинаем с чистого листа
     Object.assign(pk, { q: '', hint: '', ecat: '', limit: PK_STEP });
-    placeCount();
     pinNow();
     renderPicker();
     renderEventUi();
     if (!o.quiet) {
       toast(gone ? `Выбранное ${K.CITIES[was].in} отложил: в приглашении — один город${back ? '. Вернул выбранное ' + K.CITIES[c].in : ''}`
-        : back ? `Вернул выбранное ${K.CITIES[c].in} ✓` : `Каталог: ${K.CITIES[c].name}`);
+        : back ? `Вернул выбранное ${K.CITIES[c].in}` : `Каталог: ${K.CITIES[c].name}`);
     }
     changed();
     return true;
@@ -563,7 +554,7 @@
   function renderCitySeg(box) {
     const el = $('.pk-city', box), list = pkCities();
     el.classList.toggle('hidden', list.length < 2);
-    el.innerHTML = list.length < 2 ? '' : '<span class="pk-city-l" aria-hidden="true">📍</span>' + list.map(c =>
+    el.innerHTML = list.length < 2 ? '' : list.map(c =>
       `<button type="button" data-pkcity="${c}" class="${c === state.city ? 'on' : ''}" aria-pressed="${c === state.city}">${esc(K.CITIES[c].name)}</button>`).join('');
   }
 
@@ -586,24 +577,23 @@
       if (!swap) state.evOther = false;
       const lv = $('#lv-place');
       if (lv) lv.checked = true;
-      if (announce) toast(`Зовём на «${ev.title}» ✓`);
+      if (announce) toast(`Зовём на «${ev.title}»`);
     }
     pinNow();
     renderEventUi();
   }
   function evCard(ev) {
     const ph = evPhoto(ev), price = evPrice(ev), rb = rateBadge(ev);
-    const line1 = [evWhen(ev), ev.time].filter(Boolean).join(' · ');
-    const line2 = [ev.venue, metro(ev.metro)].filter(Boolean).join(' · ');
-    const line3 = [price, ev.age].filter(Boolean).join(' · ');
+    const line1 = [evWhen(ev), ev.time].filter(Boolean).join(', ');
+    const line2 = [ev.venue, metro(ev.metro)].filter(Boolean).join(', ');
+    const line3 = [price, ev.age].filter(Boolean).join(', ');
     return `<div class="ev-card">
-      <span class="pk-im ev-im">${ph ? `<img src="${esc(ph.t)}" alt="" loading="lazy">` : esc(ev.emoji || '🎫')}</span>
+      <span class="pk-im ev-im">${ph ? `<img src="${esc(ph.t)}" alt="" loading="lazy">` : K.catIcon(ev.cat)}</span>
       <div class="ev-tx">
-        <p class="ev-eye">${esc(EV_CATS[ev.cat] || 'Событие')} из афиши</p>
         <b>${esc(ev.title)}</b>
         <small>${esc(line1)}</small>
         ${line2 ? `<small>${esc(line2)}</small>` : ''}
-        ${line3 || rb ? `<small>${rb ? rb + (line3 ? ' · ' : '') : ''}${esc(line3)}</small>` : ''}
+        ${line3 || rb ? `<small>${rb ? rb + ' ' : ''}${esc(line3)}</small>` : ''}
       </div>
       <button class="del" type="button" data-ev-del title="Убрать событие" aria-label="Убрать событие «${esc(ev.title)}»">${K.icon('x')}</button>
     </div>`;
@@ -624,13 +614,13 @@
     $('#evDates').classList.toggle('hidden', !ev);
     if (ev) {
       const shown = days.slice(0, 4).map(dayShort).join(', ') + (days.length > 4 ? ` и ещё ${days.length - 4}` : '');
-      $('#evDates').textContent = days.length === 1 ? `📅 День по афише: ${shown} — спрашивать день не будем.` : `📅 Дни по афише: ${shown}. В календаре будут только они.`;
+      $('#evDates').textContent = days.length === 1 ? `День по афише: ${shown} — спрашивать день не будем.` : `Дни по афише: ${shown}. В календаре будут только они.`;
     }
     $('#dateEd').classList.toggle('hidden', !!ev && !state.evOther);
     $('#dateCap').classList.toggle('hidden', !ev);
     const timed = !!(ev && ev.time);
     $('#evTime').classList.toggle('hidden', !timed);
-    if (timed) $('#evTime').textContent = `🕐 Начало события — ${ev.time}. Время спрашивать не будем.`;
+    if (timed) $('#evTime').textContent = `Начало события — ${ev.time}. Время спрашивать не будем.`;
     $('#timeEd').classList.toggle('hidden', timed && !state.evOther);
     $('#timeCap').classList.toggle('hidden', !timed);
     // один день по афише — день не спрашиваем, и кнопка «Ни один день не подходит» не нужна
@@ -658,11 +648,8 @@
     renderModeSeg();
     $('#resTitle').textContent = isGroup() ? 'Ссылка для общего чата' : 'Ссылка-приглашение';
     $('#open').innerHTML = K.icon('ext') + 'Открыть как получатель';
-    $('#answerHint').textContent = isGroup()
-      ? '«Превью без отправки» — посмотреть игру, ничего не сохраняя. Итоги голосования — в «Моих приглашениях».'
-      : (API() ? 'Ответ появится в «Моих приглашениях», как только человек дойдёт до конца игры.'
-        : 'В конце игры человек отправит тебе ответ ссылкой-билетом.') +
-        ' «Открыть как получатель» — пройти всю игру самому: в этом браузере твои ответы не сохраняются и никуда не уходят.';
+    $('#answerHint').textContent = isGroup() ? 'Итоги голосования — в «Моих приглашениях».'
+      : API() ? 'Ответ появится в «Моих приглашениях».' : 'В конце игры человек отправит тебе ответ ссылкой-билетом.';
   }
   /* Сценарии режима по умолчанию — три первые подборки города каталога */
   function defaultGroupSel(mode) {
@@ -810,7 +797,6 @@
     // Выбор по умолчанию другого города заменяем подборками этого
     dropForeign();
     if (isGroup() && state.autoSel && !state.gsel.size && !readList('opts').length) state.gsel = new Set(defaultGroupSel(state.mode));
-    placeCount();
     syncDateMode();
     applyModeUi();
     pinNow();
@@ -907,7 +893,7 @@
     setUMode('hour');
     pickUntil('hour');
     changed();
-    toast('Сегодня, решаем за час ✓');
+    toast('Сегодня, решаем за час');
   }
   /* «Собрать снова»: тот же состав, даты на неделю позже, старый срок не переносим */
   function shiftWeek(inv) {
@@ -1125,24 +1111,25 @@
   }
   const previewLink = step => bareLink() + '&p=1' + (step ? '&s=' + step : '');
 
+  const PV_NAME = { hearts: 'Игра', letter: 'Письмо', place: 'Места', date: 'Дата', time: 'Время', food: 'Еда' };
   function pvSteps(inv) {
     const on = inv.levels || {};
     let lv;
     if (isGroup()) {
       lv = [];
-      if (on.hearts !== false) lv.push('🎮');
-      lv.push(state.mode === 'guys' ? '✉️' : '💌');
-      if ((inv.opts || []).length) lv.push('🗳');
-      if (on.date !== false) lv.push('📅');
+      if (on.hearts !== false) lv.push('Игра');
+      lv.push('Письмо');
+      if ((inv.opts || []).length) lv.push('Варианты');
+      if (on.date !== false) lv.push('Дни');
     } else {
       const ev = inv.event ? evById(inv.event) : null;
       lv = LEVELS.date.filter(([id]) => on[id] !== false &&
         !(id === 'food' && !(inv.food || []).length) &&
         !(id === 'place' && !ev && !(inv.places || []).length && !inv.placeCustom && !inv.placeSurprise) &&
         !(id === 'date' && ev && evDays(ev).length === 1) &&
-        !(id === 'time' && ev && ev.time)).map(l => l[1].split(' ')[0]);
+        !(id === 'time' && ev && ev.time)).map(l => PV_NAME[l[0]] || l[1]);
     }
-    const items = [['Старт', 0]].concat(lv.map((e, i) => [String(i + 1) + ' ' + e, i + 1]), [[isGroup() ? '📊 Финал' : '🎫 Финал', lv.length + 1]]);
+    const items = [['Старт', 0]].concat(lv.map((e, i) => [e, i + 1]), [['Финал', lv.length + 1]]);
     if (pvStep > lv.length + 1) pvStep = 0;
     $('#pvSteps').innerHTML = items.map(([t, s]) => `<button type="button" data-step="${s}" class="${s === pvStep ? 'on' : ''}" aria-pressed="${s === pvStep}">${t}</button>`).join('');
   }
@@ -1199,7 +1186,7 @@
   function linkInfo(long) {
     const short = shortOf[long];
     $('#linkLen').textContent = short ? (short !== long ? 'Короткая ссылка готова — её удобно кинуть в чат'
-      : long.length > 100 ? `Длина ссылки: ${long.length} символов — сервис коротких ссылок сейчас недоступен` : `Длина ссылки: ${long.length} символов`)
+      : long.length > 100 ? 'Ссылка длинная: сервис коротких ссылок сейчас недоступен' : '')
       : shortP[long] ? 'Сокращаем ссылку…' : 'Ссылку сократим, когда нажмёшь «Скопировать» или «Поделиться»';
   }
   /* Пока блок со ссылкой на экране, сокращаем после паузы подольше: не плодим короткие ссылки на каждую букву */
@@ -1255,7 +1242,7 @@
       }
       const stale = !voted && last && last.code !== L.code && last.mode === state.mode;
       $('#svText').textContent = voted
-        ? (st.mine.y ? `✓ Твой голос уже в ссылке: ${n ? `за ${n} ${plural(n, 'вариант', 'варианта', 'вариантов')}` : 'подойдёт любой вариант'}. Друзья увидят его сразу.` : '✓ В ссылке отмечено, что ты не сможешь.') +
+        ? (st.mine.y ? `Твой голос уже в ссылке: ${n ? `за ${n} ${plural(n, 'вариант', 'варианта', 'вариантов')}` : 'подойдёт любой вариант'}. Друзья увидят его сразу.` : 'В ссылке отмечено, что ты не сможешь.') +
           (others ? ` Ещё голосов в ссылке: ${others}.` : '')
         : (stale ? 'Приглашение изменилось после твоего голоса — это уже новая ссылка. Отметься в ней ещё раз, чтобы друзья видели твой выбор.'
           : `Сначала отметься ${selfWord()}: пройди игру и проголосуй — твой голос попадёт в ссылку, и друзья сразу увидят, куда ты хочешь.`) +
@@ -1268,6 +1255,7 @@
     $('#copy').classList.toggle('primary', !group || voted);
     $('#mbVote').classList.toggle('hidden', !group || voted);
     $('#mbPv').classList.toggle('hidden', group && !voted);
+    $('#openPv').classList.toggle('keep', group && !voted);   // внизу кнопки «Превью» пока нет — оставляем её в блоке ссылки
     $('#mbCopy').classList.toggle('primary', !group || voted);
     $('#mbCopy span').textContent = group && !voted ? 'Копировать' : 'Скопировать ссылку';
   }
@@ -1360,7 +1348,7 @@
     const fmt = t => new Date(t).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
     // город подписываем, если приглашения в разных городах или город не Москва
     const cities = new Set(list.map(x => (okCity(x.city) ? x.city : 'msk')));
-    const cityLabel = x => (okCity(x.city) && (x.city !== 'msk' || cities.size > 1) ? ' · ' + K.CITIES[x.city].name : '');
+    const cityLabel = x => (okCity(x.city) && (x.city !== 'msk' || cities.size > 1) ? ', ' + K.CITIES[x.city].name : '');
     $('#hist').innerHTML = list.length ? list.slice(0, HIST_SHOW).map((x, i) => {
       const name = x.title || x.label || x.her || 'Приглашение';
       const shown = x.mode ? `${K.MODES[okMode(x.mode) ? x.mode : 'date'].emoji} ${x.title || x.label || 'Приглашение'}` : (x.label || x.her || 'Приглашение');
@@ -1372,7 +1360,8 @@
         <button class="btn" type="button" data-h="del" data-i="${i}" aria-label="Удалить «${esc(name)}» из списка">${K.icon('x')}</button>
       </div>`;
     }).join('') + (list.length > HIST_SHOW ? `<a class="hist-more" href="invites.html">Ещё ${list.length - HIST_SHOW} — в «Моих приглашениях»</a>` : '')
-      : '<p class="hint">Пока пусто.</p>';
+      : '';
+    $('#histCard').classList.toggle('hidden', !list.length);
     $('#hist')._list = list;
   }
 
@@ -1420,7 +1409,7 @@
     if (!key || !relayUrl()) return Promise.resolve();
     return registerHistory().then(j => {
       if (ownerKey() !== key) return;
-      if (j.ok) { ls.set(OWNER_OK, key); if (!quiet) toast('Ключ подошёл ✓ Уведомления будут приходить на приглашения, которые ты отправишь отсюда'); }
+      if (j.ok) { ls.set(OWNER_OK, key); if (!quiet) toast('Ключ подошёл. Уведомления будут приходить на приглашения, которые ты отправишь отсюда'); }
       else if (j.error === 'key' || j.error === 'secret') { ls.del(OWNER); ls.del(OWNER_OK); if (!quiet) toast(relayError(j)); tgError = true; }
       else if (!quiet) toast(relayError(j) + ' — проверим ключ ещё раз позже');
       tgStatus();
@@ -1433,7 +1422,7 @@
     $('#relayBox').classList.toggle('hidden', !url);
     const el = $('#tgStatus');
     el.className = 'status' + (keyOk() ? ' ok' : tgError ? ' err' : '');
-    el.textContent = keyOk() ? '✓ Ключ подошёл. Уведомления будут приходить в Telegram на приглашения, которые ты скопируешь или отправишь отсюда.'
+    el.textContent = keyOk() ? 'Ключ подошёл. Уведомления будут приходить в Telegram на приглашения, которые ты скопируешь или отправишь отсюда.'
       : key ? 'Ключ ещё не проверен — проверим, как только бот ответит.'
         : tgError ? 'Ключ не подошёл, мы его не сохранили. Проверь его в сообщении от бота.'
           : 'Получи ключ у нашего бота — и уведомления о твоих приглашениях будут приходить в Telegram.';
@@ -1450,7 +1439,7 @@
   }
   async function tgTest() {
     const j = await K.relayTest(relayUrl(), ownerKey());
-    toast(j.ok ? 'Отправлено — проверь Telegram ✓' : relayError(j));
+    toast(j.ok ? 'Отправлено — проверь Telegram' : relayError(j));
   }
 
   /* ---------- эмодзи-панель ---------- */
@@ -1517,15 +1506,15 @@
         const lvp = $('#lv-place');
         if (lvp) lvp.checked = true;
         n = pl.length;
-      } else {
-        const ev = rows.find(r => r.kind === 'event');
-        if (ev) { setEvent(ev.id); n = 1; }
       }
+      // событие — главное, места при нём — запасные
+      const ev = rows.find(r => r.kind === 'event' && evAlive(evById(r.id)));
+      if (ev) { setEvent(ev.id); state.evOther = n > 0; renderEventUi(); n++; }
     }
     pinNow();
     renderPicker();
     changed();
-    toast(n ? `Подставил ${n} из подборки «${title || 'список'}» ✓` : 'Из подборки ничего не подошло — выбери места сам');
+    toast(n ? `Подставил ${n} из подборки «${title || 'список'}»` : 'Из подборки ничего не подошло — выбери места сам');
     return true;
   }
   function applyUrlParams() {
@@ -1543,7 +1532,7 @@
     if (evId) {
       const ev = evById(evId);
       if (!evAlive(ev)) { toast(ev ? 'Это событие уже прошло — выбери другое во вкладке «События»' : 'Такого события нет в афише — выбери другое во вкладке «События»'); pk.tab = 'events'; renderPicker(); return; }
-      if (!isGroup()) { setEvent(ev.id); toast(`Зовём на «${ev.title}» ✓`); }
+      if (!isGroup()) { setEvent(ev.id); toast(`Зовём на «${ev.title}»`); }
       else {
         // свежая форма — голосуем только за событие (дни игра возьмёт из афиши); есть свой выбор — добавляем к нему
         const sel = state.autoSel ? new Set() : new Set(state.gsel);
@@ -1551,7 +1540,7 @@
         sel.add(ev.id);
         state.gsel = sel; state.autoSel = false;
         pk.tab = 'events';
-        toast(`Добавил «${ev.title}» в голосование ✓`);
+        toast(`Добавил «${ev.title}» в голосование`);
       }
       pinNow();
       renderPicker();
@@ -1575,7 +1564,7 @@
     }
     pinNow();
     renderPicker();
-    toast(pl.single ? `Добавил место «${pl.title}» ✓` : `Добавил план «${pl.title}» ✓`);
+    toast(pl.single ? `Добавил место «${pl.title}»` : `Добавил план «${pl.title}»`);
     changed();
   }
   /* «В конструктор» из «Мои приглашения»: create.html#from=<код> — копия приглашения в форме */
@@ -1587,7 +1576,7 @@
       const inv = await K.decodeInvite(m[2]);
       const again = m[1] === 'again';
       const r = fillForm(again ? shiftWeek(inv) : inv);
-      toast(r.pastEvent ? 'Загрузил в форму. Событие уже прошло — выбери другое' : again ? 'Тот же состав, даты на неделю позже ✓' : 'Загрузил приглашение в форму ✓');
+      toast(r.pastEvent ? 'Загрузил в форму. Событие уже прошло — выбери другое' : again ? 'Тот же состав, даты на неделю позже' : 'Загрузил приглашение в форму');
       changed();
       return true;
     } catch (e) { toast('Не удалось прочитать приглашение'); return false; }
@@ -1631,8 +1620,8 @@
     const group = isGroup();
     const voted = !!(myVote() || {}).mine;
     copyCurrent().then(ok => (!ok ? showLink() : toast(group
-      ? (voted ? 'Ссылка скопирована — кидай в общий чат 💬' : `Ссылка скопирована 💬 Не забудь отметиться ${selfWord()}`)
-      : 'Ссылка скопирована 💌 Отправь её!')));
+      ? (voted ? 'Ссылка скопирована — кидай в общий чат' : `Ссылка скопирована. Не забудь отметиться ${selfWord()}`)
+      : 'Ссылка скопирована')));
     freshLink().then(() => { remember(); trackInvite(); });
     if (!shortOf[realLink()]) toast('Сокращаем ссылку…');
   }
@@ -1812,7 +1801,7 @@
       if (mode !== 'date') { state.gsel = new Set(defaultGroupSel(mode)); state.autoSel = true; pinNow(); renderPicker(); }
       $('#her').value = ''; $('#me').value = '';
       changed();
-      toast('Форма сброшена ✓');
+      toast('Форма сброшена');
     };
 
     $('#foodDefaults').onclick = () => {
@@ -1824,7 +1813,7 @@
       const lv = $('#lv-food');
       if (lv) lv.checked = true;
       changed();
-      toast('Вернул стандартные блюда ✓');
+      toast('Вернул стандартные блюда');
     };
 
     $('#tgTest').onclick = tgTest;
@@ -1840,7 +1829,7 @@
           const r = fillForm(await K.decodeInvite(histCode(x)));
           changed();
           window.scrollTo({ top: 0, behavior: 'smooth' });
-          toast(r.pastEvent ? 'Загрузил в форму. Событие уже прошло — выбери другое' : 'Загрузил в форму ✓');
+          toast(r.pastEvent ? 'Загрузил в форму. Событие уже прошло — выбери другое' : 'Загрузил в форму');
         } catch (err) { toast('Не удалось прочитать ссылку'); }
       }
       if (b.dataset.h === 'del') {

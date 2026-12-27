@@ -224,7 +224,7 @@
       if (want && !got) s -= 3;
       if (q.romantic && (hasTag(p, 'view') || hints.includes('view') || hints.includes('scenic'))) { s += 1.5; add('✨', 'красиво', 2); }
       if (q.fresh) { if (st.some(x => isNew(x, today)) || isNew(p, today)) { s += 3; add('✨', 'новое', 3); } else s -= 1; }
-      if (q.free) { if (st.every(x => (x.price || 1) <= 1)) s += 2; else s -= 2.5; }
+      if (q.free) s += st.every(k.freeWalk) ? 5 : -2.5;
       // «надоели рестораны», «не хочу в бар»: план с таким местом — ниже
       (q.not || []).forEach(c => {
         const has = c === 'kino' ? st.some(x => /кино/i.test(x.kind || '')) : c === 'party' ? st.some(x => GENRE_KIND.party[0].test(x.kind || '')) : c === 'pc' ? hasTag(p, 'pc') : st.some(x => k.catOf(x) === c);
@@ -279,7 +279,7 @@
       if (ctx.seen && ctx.seen.has(p.id)) s -= 1.5;
       if (q.random) s += (Math.random() - 0.5) * 5;
       if (!why.length || (bud === 0 && why.length < 2)) add(...priceWhy(price, priceMode), 0.5);
-      return { plan: p, score: s, why: tidy(why), closed: oa.closed ? oa.closed.p.name : '', match: matched && (!want || got > 0) && (!specWant || specGot > 0), i: idx, min };
+      return { plan: p, score: s, why: tidy(why), closed: oa.closed ? oa.closed.p.name : '', match: matched && (!want || got > 0) && (!specWant || specGot > 0) && !(bud && price > bud) && !(q.free && !st.every(k.freeWalk)), i: idx, min };
     }).filter(Boolean).sort((a, b) => (b.score - a.score) || a.i - b.i);
     const asked = !!(q.station || q.near);
     const close = asked ? scored.filter(x => x.min == null || x.min <= NEAR_MIN) : scored;

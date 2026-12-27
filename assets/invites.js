@@ -160,7 +160,7 @@
   function optTitle(it, i) {
     const o = ((it.inv && it.inv.opts) || [])[i];
     if (!o) return `вариант ${i + 1}`;
-    if (o.plan) { const pl = K.planById(o.plan); if (pl) return pl.title; }
+    if (o.plan) { const pl = K.planById(o.plan) || K.closedOpt(o.plan); if (pl) return pl.title; }
     if (o.event) { const ev = evById(o.event); if (ev) return ev.title; }
     return o.title || `вариант ${i + 1}`;
   }
@@ -277,9 +277,11 @@
     const cnt = new Map(), days = new Map(), firm = new Map();
     const today = K.dayNum(K.todayMsk ? K.todayMsk() : K.ymd(new Date()));   // прошедшие дни не считаем — как в игре
     // варианты — только те, что есть в приглашении (как в игре), иначе набор лидеров разойдётся с колесом
-    const nOpt = it.inv && Array.isArray(it.inv.opts) ? it.inv.opts.length : 100;
+    const opts = it.inv && Array.isArray(it.inv.opts) ? it.inv.opts : null, nOpt = opts ? opts.length : 100;
+    // закрывшееся место и пропавшее событие в лидеры не идут — тоже как в игре
+    const gone = i => { const o = opts && opts[i]; return !!o && (o.event ? !evById(o.event) : !!o.plan && !K.planById(o.plan) && !!(K.closedOpt(o.plan) || !o.title)); };
     yes.forEach(v => {
-      new Set(Array.isArray(v.o) ? v.o : []).forEach(i => { if (Number.isInteger(i) && i >= 0 && i < nOpt) cnt.set(i, (cnt.get(i) || 0) + 1); });
+      new Set(Array.isArray(v.o) ? v.o : []).forEach(i => { if (Number.isInteger(i) && i >= 0 && i < nOpt && !gone(i)) cnt.set(i, (cnt.get(i) || 0) + 1); });
       const dd = new Set(Array.isArray(v.d) ? v.d : []);
       dd.forEach(d => { if (d >= today) { days.set(d, (days.get(d) || 0) + 1); firm.set(d, (firm.get(d) || 0) + 1); } });
       // «может быть» — полголоса, как в игре
@@ -317,15 +319,15 @@
     const u = untilOf(it);
     if (!u) return '';
     const left = u * 60000 - Date.now();
-    if (left <= 0) return '<span class="pill">🔒 Голосование закрыто</span>';
-    return `<span class="pill acc">⏳ До ${esc(untilText(u))} · осталось ${K.leftText ? K.leftText(left) : Math.ceil(left / 60000) + ' мин'}</span>`;
+    if (left <= 0) return '<span class="pill">Голосование закрыто</span>';
+    return `<span class="pill acc">До ${esc(untilText(u))}, осталось ${K.leftText ? K.leftText(left) : Math.ceil(left / 60000) + ' мин'}</span>`;
   }
   /* «Закрыть сейчас» — организатору, пока голосование открыто (сервер сам проверит ключ владельца) */
   const canClose = it => !!(it.group && API() && S[it.code]) && (!untilOf(it) || untilOf(it) * 60000 > Date.now());
   function statusHtml(it) {
     if (!API()) {
       if (!it.group) return '';
-      return deadlinePill(it) + (myVote(it.code) ? '<span class="pill ok">✓ Твой голос в ссылке</span>'
+      return deadlinePill(it) + (myVote(it.code) ? '<span class="pill ok">Твой голос в ссылке</span>'
         : '<span class="pill warn">Твоего голоса ещё нет</span><p>Нажми «Открыть» и отметься — твой голос попадёт в ссылку. Потом скопируй её здесь и отправь в чат заново, иначе друзья его не увидят.</p>');
     }
     const s = S[it.code];
@@ -334,12 +336,12 @@
       : '<span class="pill">Статус появится чуть позже</span>';
     const out = FRESH.has(it.code) ? ['<span class="pill new">Новое</span>'] : [];
     const opened = +s.opened || 0;
-    if (it.group) out.push(opened ? `<span class="pill ok">Открыли ✓${opened > 1 ? ` · ${opened} ${plural(opened, 'человек', 'человека', 'человек')}` : ''}</span>` : '<span class="pill">Ещё не открыли</span>');
-    else if (!s.answer) out.push(opened ? `<span class="pill ok">${GF(it, 'Открыла', 'Открыл')} ✓${s.firstOpen ? ' · ' + esc(whenText(s.firstOpen)) : ''}</span>` : '<span class="pill">Ещё не открыли</span>');
+    if (it.group) out.push(opened ? `<span class="pill ok">Открыли${opened > 1 ? `: ${opened} ${plural(opened, 'человек', 'человека', 'человек')}` : ''}</span>` : '<span class="pill">Ещё не открыли</span>');
+    else if (!s.answer) out.push(opened ? `<span class="pill ok">${GF(it, 'Открыла', 'Открыл')}${s.firstOpen ? ' ' + esc(whenText(s.firstOpen)) : ''}</span>` : '<span class="pill">Ещё не открыли</span>');
     if (it.group) {
       const dl = deadlinePill(it);
       if (dl) out.push(dl);
-      if (canClose(it)) out.push('<button class="btn sm inv-close" type="button" data-a="close">🔒 Закрыть сейчас</button>');
+      if (canClose(it)) out.push('<button class="btn sm inv-close" type="button" data-a="close">Закрыть сейчас</button>');
       const n = +s.votes || 0;
       if (!n) out.push('<span class="pill">Пока никто не проголосовал</span>');
       else {
@@ -355,7 +357,7 @@
       const a = answerOf(it, s.answer);
       if (a && !a.yes) out.push(`<div class="inv-ans no"><b>${esc(a.line)}</b></div>`);
       else if (a) {
-        out.push(`<div class="inv-ans"><b>${esc(a.line)}</b>${a.loc ? `<span>📍 ${esc(a.loc)}</span>` : ''}${a.food ? `<span>Еда: ${esc(a.food)}</span>` : ''}${a.note ? `<span>P.S. ${esc(a.note)}</span>` : ''}${a.day ? `<div class="inv-cal">
+        out.push(`<div class="inv-ans"><b>${esc(a.line)}</b>${a.loc ? `<span>${esc(a.loc)}</span>` : ''}${a.food ? `<span>Еда: ${esc(a.food)}</span>` : ''}${a.note ? `<span>P.S. ${esc(a.note)}</span>` : ''}${a.day ? `<div class="inv-cal">
           <button class="btn" type="button" data-a="ics">${K.icon('calendar')}Добавить в календарь</button>
           <button class="btn" type="button" data-a="gcal">Google Календарь</button></div>` : ''}</div>`);
       }
@@ -372,13 +374,13 @@
     const opts = it.group && it.inv ? (it.inv.opts || []).length : 0;
     // город подписываем, если приглашения в разных городах или город не Москва
     const city = okCity(it.city) && (it.city !== 'msk' || multiCity()) ? K.CITIES[it.city].name : '';
-    const sub = [it.group ? MC.label : 'Свидание', city, created(it.x.at)].filter(Boolean).join(' · ') +
-      (opts ? ` · ${opts} ${plural(opts, 'вариант', 'варианта', 'вариантов')}` : '');
+    const sub = [it.group ? MC.label : 'Свидание', city, created(it.x.at)].filter(Boolean).join(', ') +
+      (opts ? `, ${opts} ${plural(opts, 'вариант', 'варианта', 'вариантов')}` : '');
     const id = cardId(it.code);
     return `<article class="inv" data-mode="${esc(it.mode)}" data-code="${esc(it.code)}" id="${id}" aria-labelledby="${id}-t">
       <div class="inv-h">
         <span class="inv-ic" aria-hidden="true">${esc(MC.emoji)}</span>
-        <div class="inv-tt"><h2 id="${id}-t">${esc(it.title)}</h2><p>${esc(sub)}</p>${ev ? `<p class="inv-ev">${esc(ev.emoji || '🎫')} ${esc(ev.title)}</p>` : ''}</div>
+        <div class="inv-tt"><h2 id="${id}-t">${esc(it.title)}</h2><p>${esc(sub)}</p>${ev ? `<p class="inv-ev">${esc(ev.title)}</p>` : ''}</div>
         <button class="btn icon inv-del" type="button" data-a="del" aria-label="Убрать «${esc(it.title)}» из списка" title="Убрать из списка">${K.icon('x')}</button>
       </div>
       <div class="inv-st" aria-live="polite">${statusHtml(it)}</div>
@@ -403,8 +405,8 @@
     if ('Notification' in window) {
       const perm = Notification.permission;
       if (perm === 'denied') html += '<p>Уведомления запрещены в настройках браузера — разреши их для этого сайта, если хочешь узнавать о голосах и ответах сразу.</p>';
-      else if (notifyOn()) html += '<p>🔔 Уведомления включены: пока эта страница открыта, сообщим о новых голосах и ответах.</p><button class="btn sm" type="button" data-a="notify-off">Выключить уведомления</button>';
-      else html += '<button class="btn sm" type="button" data-a="notify">🔔 Уведомлять, пока страница открыта</button>';
+      else if (notifyOn()) html += '<p>Уведомления включены: пока эта страница открыта, сообщим о новых голосах и ответах.</p><button class="btn sm" type="button" data-a="notify-off">Выключить уведомления</button>';
+      else html += '<button class="btn sm" type="button" data-a="notify">Уведомлять, пока страница открыта</button>';
     }
     if (box._html !== html) {
       // кнопку «Уведомлять» / «Выключить» перерисовали — фокус с клавиатуры не должен улететь на <body>
@@ -456,7 +458,7 @@
     if (!canNotify()) return;
     let p = Notification.permission;
     if (p === 'default') p = await ask();
-    if (p === 'granted') { ls.set(NOTIFY, '1'); toast('Уведомления включены 🔔'); }
+    if (p === 'granted') { ls.set(NOTIFY, '1'); toast('Уведомления включены'); }
     else toast('Без разрешения браузера уведомления не придут');
     renderSrv();
     schedule(POLL);
@@ -484,15 +486,15 @@
     const out = [];
     if (cur.a && cur.a !== prev.a) {
       const a = answerOf(it, S[it.code].answer);
-      out.push({ code: it.code, rank: 0, push: true, title: `💌 ${it.title} ${GF(it, 'ответила', 'ответил')}`, body: a ? a.line : 'Есть ответ' });
+      out.push({ code: it.code, rank: 0, push: true, title: `${it.title} ${GF(it, 'ответила', 'ответил')}`, body: a ? a.line : 'Есть ответ' });
     }
     if (cur.v > prev.v) {
       const d = cur.v - prev.v;
-      out.push({ code: it.code, rank: 1, push: true, title: `🗳 «${it.title}»: ${d > 1 ? `+${d} ${plural(d, 'голос', 'голоса', 'голосов')}` : 'новый голос'}`,
+      out.push({ code: it.code, rank: 1, push: true, title: `«${it.title}»: ${d > 1 ? `+${d} ${plural(d, 'голос', 'голоса', 'голосов')}` : 'новый голос'}`,
         body: `Всего ${cur.v} ${plural(cur.v, 'голос', 'голоса', 'голосов')}` });
     }
     if (!prev.o && cur.o && !cur.a) {
-      out.push({ code: it.code, rank: 2, push: false, title: it.group ? `👀 «${it.title}» открыли` : `👀 ${it.title} ${GF(it, 'открыла', 'открыл')} приглашение`, body: '' });
+      out.push({ code: it.code, rank: 2, push: false, title: it.group ? `«${it.title}» открыли` : `${it.title} ${GF(it, 'открыла', 'открыл')} приглашение`, body: '' });
     }
     return out;
   }
@@ -575,7 +577,7 @@
   function calendar(it, kind) {
     const a = answerOf(it, (S[it.code] || {}).answer);
     if (!a || !a.yes || !a.day) return;
-    const title = (a.ev ? a.ev.title : 'Свидание' + (a.place ? ': ' + a.place : '')) + ' · ' + it.title;
+    const title = (a.ev ? a.ev.title : 'Свидание' + (a.place ? ': ' + a.place : '')) + ', ' + it.title;
     const links = K.calendarLinks({ title, day: a.calDay || a.day, time: a.time || '', minutes: 180, location: a.loc, details: 'Договорились в «' + ((CFG.site && CFG.site.name) || 'Куда идём?') + '»' });
     if (kind === 'gcal') { window.open(links.google, '_blank', 'noopener'); URL.revokeObjectURL(links.ics); return; }
     const link = document.createElement('a');
@@ -593,7 +595,7 @@
     if (!it) return;
     if (a === 'copy') {
       const q = quickOf(it);
-      (q ? copyText(q) : copyLater(shortOf(it))).then(ok => toast(ok ? (it.group ? 'Ссылка скопирована — кидай в общий чат 💬' : 'Ссылка скопирована 💌') : 'Не получилось скопировать'));
+      (q ? copyText(q) : copyLater(shortOf(it))).then(ok => toast(ok ? (it.group ? 'Ссылка скопирована — кидай в общий чат' : 'Ссылка скопирована') : 'Не получилось скопировать'));
     } else if (a === 'share') {
       const url = quickOf(it) || longOf(it);
       const text = it.group ? `${(K.MODES[it.mode] || {}).emoji || ''} ${it.title} — голосуем, куда и когда идём!`.trim() : 'У меня для тебя кое-что есть 💌';
@@ -608,7 +610,7 @@
         if (r && Number.isInteger(r.until)) {
           S[it.code] = Object.assign({}, S[it.code], { until: r.until });
           patchHist(it.code, { until: r.until }); it.x.until = r.until;
-          paint(it); toast('Голосование закрыто — итог окончательный 🔒');
+          paint(it); toast('Голосование закрыто — итог окончательный');
         } else { b.disabled = false; toast('Не получилось закрыть — попробуй ещё раз'); }
       });
     }

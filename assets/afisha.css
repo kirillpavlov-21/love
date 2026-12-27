@@ -1,4 +1,4 @@
-/* Афиша: вкладка, лента «Ближайшие события», карточка события.
+/* Афиша: вкладка, карточка события, «Где смотреть».
    Цвета и шрифты — токены «Ночного города» из hub.css; запасные значения — для страниц без них. */
 .af {
   --af-s1: var(--surface, #1A1920); --af-s2: var(--surface-2, #22212A); --af-s3: var(--surface-3, #2A2932);
@@ -16,32 +16,16 @@
 .af-dim { display: block; margin-top: 3px; color: var(--af-mu); font-size: 13px; font-weight: 400; line-height: 1.45; }
 .af ul { margin: 0; padding: 0; list-style: none; }
 
-/* обложка: эмодзи на подложке цвета жанра (картинок у событий нет) */
-.afc-concert { background: linear-gradient(135deg, #4B2479, #D9416B); }
-.afc-theatre { background: linear-gradient(135deg, #5E1624, #C4543C); }
-.afc-exhibition { background: linear-gradient(135deg, #17505B, #3FA197); }
-.afc-standup { background: linear-gradient(135deg, #6E4500, #E39A1B); }
-.afc-festival { background: linear-gradient(135deg, #9A3550, #EE8A3A); }
-.afc-sport { background: linear-gradient(135deg, #17552F, #4CB36A); }
-.afc-show { background: linear-gradient(135deg, #30237A, #9566E8); }
-.afc-party { background: linear-gradient(135deg, #34196C, #E2449A); }
-.afc-lecture { background: linear-gradient(135deg, #1B3779, #4A85E8); }
-.afc-kids { background: linear-gradient(135deg, #7A5A12, #E6BD45); }
-.afc-other { background: linear-gradient(135deg, #2A2932, #45434F); }
+/* без фото — спокойная плитка с иконкой жанра */
+.af-noph { background: var(--af-s2); color: var(--af-mu); }
+.af-noph .ic { width: 28px; height: 28px; stroke-width: 1.6; }
 
-/* метки: цена, возраст, «скоро закроется» */
-.af-tags { display: flex; flex-wrap: wrap; gap: 6px; }
-.af-tags:empty { display: none; }
-.af-tag { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 99px; background: var(--af-s2); color: #DCD8E3; font: 600 12px/1 var(--af-body); white-space: nowrap; }
-.af-tag.af-free { background: rgba(155, 227, 180, .14); color: #9BE3B4; }
-.af-tag.af-age { background: transparent; border: 1px solid var(--af-l2); color: var(--af-mu2); }
-.af-tag.af-a18 { background: #3A1420; border-color: transparent; color: #FFB3C4; }
-.af-tag.af-soon { background: rgba(245, 196, 81, .16); color: #F5C451; }
+/* факты в строку: разделяет отступ, а не знаки */
+.af-f { display: flex; flex-wrap: wrap; gap: 2px 14px; min-width: 0; color: var(--af-mu2); font-size: 14px; line-height: 1.4; }
+.af-soon { color: #F5C451; }
 
-.af-mini { display: inline-flex; align-items: center; gap: 6px; flex: none; min-height: 36px; padding: 0 12px; border-radius: 99px; border: 1px solid var(--af-l2); background: transparent; color: var(--af-tx); font: 600 13px var(--af-body); cursor: pointer; white-space: nowrap; }
-.af-mini .ic { width: 16px; height: 16px; color: var(--af-ac); }
-.af-mini:active { transform: scale(.96); }
-.af-link { padding: 0; margin-top: 6px; border: 0; background: none; color: var(--af-ac); font: 600 13px var(--af-body); text-align: left; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.af-all { flex: none; min-height: 40px; padding: 0; border: 0; background: none; color: var(--af-mu); font: 500 14px var(--af-body); text-decoration: underline; text-decoration-color: var(--af-l2); text-underline-offset: 4px; cursor: pointer; }
+.af-link { padding: 0; margin-top: 6px; border: 0; background: none; color: var(--af-mu2); font: 500 14px var(--af-body); text-align: left; cursor: pointer; text-decoration: underline; text-decoration-color: var(--af-l2); text-underline-offset: 3px; }
 
 /* кнопки карточки */
 .af-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; min-height: 52px; padding: 0 18px; border-radius: 16px; border: 0; font: 700 16px var(--af-body); text-decoration: none; cursor: pointer; transition: transform .15s; }
@@ -51,8 +35,8 @@
 .af-btn.af-ghost { background: transparent; color: var(--af-tx); border: 1px solid var(--af-l2); font-weight: 600; }
 .af-btn.af-sm { min-height: 44px; font-size: 14px; }
 
-.af-chip, .af-item, .af-card, .af-btn, .af-mini, .af-more, .af-link, .af-x, .af-np-name, .af-np-go, .af-venue, .af-mbody, .af-mb { -webkit-tap-highlight-color: transparent; }
-.af-chip:focus-visible, .af-item:focus-visible, .af-card:focus-visible, .af-btn:focus-visible, .af-mini:focus-visible, .af-more:focus-visible,
+.af-chip, .af-item, .af-card, .af-btn, .af-more, .af-link, .af-x, .af-np-name, .af-np-go, .af-venue, .af-mbody, .af-mb { -webkit-tap-highlight-color: transparent; }
+.af-chip:focus-visible, .af-item:focus-visible, .af-card:focus-visible, .af-btn:focus-visible, .af-more:focus-visible,
 .af-link:focus-visible, .af-x:focus-visible, .af-np-name:focus-visible, .af-np-go:focus-visible, .af-venue:focus-visible, .af-pick input:focus-visible,
 .af-mbody:focus-visible, .af-mb:focus-visible {
   outline: 2px solid var(--af-ac); outline-offset: 2px;
@@ -61,115 +45,89 @@
 
 /* ---------- вкладка «Афиша» ---------- */
 .af-tab { display: flex; flex-direction: column; }
-.af-chips { display: flex; gap: 8px; height: 42px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; margin: 0 -20px 8px; padding: 2px 20px; -webkit-overflow-scrolling: touch; scroll-padding: 0 20px; }
+.af-chips { display: flex; gap: 8px; height: 44px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; margin: 0 -20px 8px; padding: 2px 20px; -webkit-overflow-scrolling: touch; scroll-padding: 0 20px; }
 .af-chips::-webkit-scrollbar { display: none; }
 .af-chips::after { content: ''; flex: 0 0 4px; }
-.af-chip { flex: 0 0 auto; display: inline-flex; align-items: center; height: 38px; padding: 0 14px; border-radius: 99px; border: 1px solid var(--af-l2); background: transparent; color: var(--af-mu2); font: 600 14px var(--af-body); white-space: nowrap; cursor: pointer; transition: background .2s, color .2s; }
-.af-chip .af-n { margin-left: 6px; font-weight: 500; opacity: .6; }
+.af-chip { flex: 0 0 auto; display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border-radius: 99px; border: 0; background: var(--af-s1); color: var(--af-mu2); font: 500 14px var(--af-body); white-space: nowrap; cursor: pointer; transition: background .2s, color .2s; }
+.af-chip.af-zero { opacity: .45; }
 .af-chip[aria-pressed="true"] { background: var(--af-tx); color: var(--bg, #0F0E13); border-color: transparent; }
-.af-chip.af-free:not([aria-pressed="true"]) { border-color: rgba(155, 227, 180, .45); color: #C8F0D5; }
 .af-chip.af-sm { height: 34px; padding: 0 12px; font-size: 13px; }
-/* подборки: эмодзи перед названием */
-.af-ce { margin-right: 6px; font-size: 15px; line-height: 1; }
-/* «Для пацанов 21 · Все 42»: две половины, выбранная — число в списке и в заголовке */
-.af-seg { display: inline-flex; align-self: flex-start; max-width: 100%; gap: 2px; margin: 2px 0 14px; padding: 3px; border-radius: 99px; background: var(--af-s1); border: 1px solid var(--af-l1); }
+/* «Для свидания | Все» */
+.af-seg { display: inline-flex; align-self: flex-start; max-width: 100%; gap: 2px; margin: 2px 0 14px; padding: 3px; border-radius: 99px; background: var(--af-s1); }
 .af-sg { display: inline-flex; align-items: center; min-width: 0; height: 34px; padding: 0 14px; border-radius: 99px; border: 0; background: transparent; color: var(--af-mu2); font: 600 13px var(--af-body); white-space: nowrap; cursor: pointer; transition: background .2s, color .2s; -webkit-tap-highlight-color: transparent; }
-.af-sg .af-n { margin-left: 6px; font-weight: 500; opacity: .6; }
 .af-sg[aria-pressed="true"] { background: var(--af-s3); color: var(--af-tx); }
-.af-sg[aria-pressed="true"] .af-n { opacity: .75; }
 .af-sg:focus-visible { outline: 2px solid var(--af-ac); outline-offset: 1px; }
 .af-none .af-chips, .af-none .af-seg { display: none; }
-.af-list { display: flex; flex-direction: column; gap: 18px; }
-.af-day-h { display: flex; align-items: baseline; gap: 8px; margin: 0 0 10px; font: 500 16px/1.25 var(--af-disp); letter-spacing: -.01em; }
+.af-list { display: flex; flex-direction: column; gap: 32px; }
+.af-day-h { display: flex; align-items: baseline; gap: 8px; margin: 0 0 14px; font: 500 17px/1.25 var(--af-disp); letter-spacing: -.01em; }
 .af-day-h small { color: var(--af-mu); font: 500 13px var(--af-body); letter-spacing: 0; }
-.af-items { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.af-items { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
 @media (min-width: 620px) { .af-tab .af-items { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.af-item { display: flex; align-items: flex-start; gap: 12px; width: 100%; height: 100%; min-width: 0; padding: 12px; border-radius: 16px; border: 1px solid var(--af-l1); background: var(--af-s1); color: var(--af-tx); font: inherit; text-align: left; cursor: pointer; transition: border-color .2s, transform .15s; }
-.af-item:hover { border-color: var(--af-l2); }
+.af-item { display: flex; align-items: flex-start; gap: 14px; width: 100%; min-width: 0; padding: 0; border: 0; background: none; color: var(--af-tx); font: inherit; text-align: left; cursor: pointer; transition: transform .15s; }
 .af-item:active { transform: scale(.99); }
-.af-cov { display: grid; place-items: center; flex: 0 0 56px; width: 56px; height: 56px; border-radius: 14px; overflow: hidden; font-size: 26px; line-height: 1; }
+.af-cov { display: grid; place-items: center; flex: 0 0 72px; width: 72px; height: 72px; border-radius: 14px; overflow: hidden; }
 .af-cov.af-phc, .af-ccov.af-phc, .af-np-e.af-phc { background: var(--af-s3); }
 .af-cov img, .af-ccov img, .af-np-e img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.af-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-.af-name { font-weight: 600; font-size: 15px; line-height: 1.3; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
-.af-sub { font-size: 13px; line-height: 1.35; color: var(--af-mu); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.af-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.af-name { font-weight: 600; font-size: 16px; line-height: 1.3; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+.af-sub { font-size: 14px; line-height: 1.35; color: var(--af-mu); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .af-more { width: 100%; min-height: 52px; margin-top: 14px; border-radius: 16px; border: 1px solid var(--af-l2); background: transparent; color: var(--af-tx); font: 600 16px var(--af-body); cursor: pointer; }
 
 /* обзор подборок: ленты одна под другой, у каждой «Все →» */
-.af-shs { display: flex; flex-direction: column; gap: 22px; }
-.af-tsh .af-shelf-head { margin-bottom: 10px; }
-.af-tsh .af-shelf-h { display: flex; align-items: center; font-size: 16px; }
-.af-tsh .af-shelf-h .af-ce { margin-right: 8px; font-size: 18px; }
-.af-shn { margin-left: 8px; color: var(--af-mu); font: 500 13px var(--af-body); letter-spacing: 0; }
+.af-shs, .af-shs-more { display: flex; flex-direction: column; gap: 32px; }
 
-/* карточки матчей: лига и тур, хозяева — гости, когда, стадион и три кнопки — «Позвать», «Билеты», «Где смотреть» */
-.af .af-rail.af-mrail { grid-auto-columns: 248px; }
-.af-mcard { display: flex; flex-direction: column; height: 100%; min-width: 0; border-radius: 18px; border: 1px solid var(--af-l1); background: var(--af-s1); overflow: hidden; }
-.af-mcard:hover { border-color: var(--af-l2); }
-.af-mbody { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 0; padding: 12px 12px 10px; border: 0; background: linear-gradient(160deg, rgba(76, 179, 106, .16), rgba(76, 179, 106, 0) 60%); color: var(--af-tx); font: inherit; text-align: left; cursor: pointer; }
+/* карточки матчей: хозяева — гости, лига и стадион, когда; ниже — «Позвать», «Билеты», «Где смотреть» */
+.af .af-rail.af-mrail { grid-auto-columns: 264px; }
+.af-mcard { display: flex; flex-direction: column; height: 100%; min-width: 0; padding: 16px; border-radius: 18px; background: var(--af-s1); }
+.af-mbody { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; padding: 0 0 14px; border: 0; background: none; color: var(--af-tx); font: inherit; text-align: left; cursor: pointer; }
 .af-mbody:active { transform: scale(.99); }
-.af-mbody > .af-cwhen, .af-mbody > .af-cv { padding: 0; }
-.af-mlg { display: block; color: #9BE3B4; font: 700 11px/1.3 var(--af-body); letter-spacing: .08em; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.af-mteams { min-height: 2.5em; font: 700 16px/1.25 var(--af-body); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+.af-mteams { font: 600 16px/1.3 var(--af-body); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
 /* кнопки по ширине текста; не влезают в строку — переносятся (в карточке ленты «Позвать» — во всю ширину) */
-.af-mact { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 12px 12px; }
-.af-mact.af-mact2 { padding: 0 10px 10px; }
+.af-mact { display: flex; flex-wrap: wrap; gap: 8px; }
 .af-mact2 .af-mb-go { flex-basis: 100%; }
 .af-mact2 .af-mb-tk .ic { display: none; }   /* «Билеты» и «Где смотреть» — в одну строку */
-.af-mb { flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; min-height: 44px; padding: 0 10px; border-radius: 12px; border: 1px solid var(--af-l2); background: transparent; color: var(--af-tx); font: 600 13px var(--af-body); text-decoration: none; white-space: nowrap; cursor: pointer; transition: transform .15s; }
+.af-mb { flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; min-height: 44px; padding: 0 10px; border-radius: 12px; border: 0; background: var(--af-s2); color: var(--af-tx); font: 600 13px var(--af-body); text-decoration: none; white-space: nowrap; cursor: pointer; transition: transform .15s; }
 .af-mb > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.af-mb .ic { width: 16px; height: 16px; color: var(--af-ac); }
+.af-mb .ic { width: 16px; height: 16px; color: var(--af-mu); }
 .af-mb:active { transform: scale(.97); }
-.af-mb.af-mb-go { background: var(--af-ac); border-color: transparent; color: var(--af-on); }
-.af-mb.af-mb-go .ic { color: currentColor; }
-/* строка матча в списке: та же строка события, под ней кнопки */
-.af-mrow { display: flex; flex-direction: column; height: 100%; min-width: 0; border-radius: 16px; border: 1px solid var(--af-l1); background: var(--af-s1); }
-.af-mrow:hover { border-color: var(--af-l2); }
-.af-mrow > .af-item { height: auto; flex: 1; border: 0; background: transparent; padding-bottom: 10px; }
-.af-mrow .af-mlg { margin-bottom: -2px; }
+/* строка матча в списке: под ней кнопки */
+.af-mrow { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 
 /* пусто: объяснение и одна понятная кнопка */
-.af-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 22px 18px; border-radius: 20px; border: 1px dashed var(--af-l2); text-align: center; }
-.af-empty-e { font-size: 30px; line-height: 1; }
+.af-empty { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 .af-empty b { font: 600 16px var(--af-disp); }
 .af-empty p { margin: 0; max-width: 420px; color: var(--af-mu2); font-size: 14px; line-height: 1.5; }
-.af-empty-act { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 6px; }
+.af-empty-act { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
 .af-empty-act .af-btn { min-height: 46px; font-size: 15px; }
 
-/* ---------- лента «Ближайшие события» ---------- */
-.af-shelf { margin: 0 0 14px; }
+/* ---------- ленты подборок ---------- */
 .af-shelf-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
-.af-shelf-h { min-width: 0; margin: 0; font: 500 15px/1.25 var(--af-disp); letter-spacing: -.02em; }
+.af-shelf-h { min-width: 0; margin: 0; font: 500 18px/1.25 var(--af-disp); letter-spacing: -.02em; }
 /* .af .af-rail — сильнее, чем «.af ul»: лента выходит к краям экрана */
-.af .af-rail { display: grid; grid-auto-flow: column; grid-auto-columns: 196px; gap: 10px; overflow-x: auto; margin: 0 -20px; padding: 0 20px 6px; scroll-padding: 0 20px; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.af .af-rail { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(150px, 44%); gap: 14px; overflow-x: auto; margin: 0 -20px; padding: 0 20px 6px; scroll-padding: 0 20px; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .af-rail::-webkit-scrollbar { display: none; }
 .af-cell { scroll-snap-align: start; min-width: 0; }
-.af-card { display: flex; flex-direction: column; gap: 6px; width: 100%; height: 100%; min-width: 0; padding: 8px 8px 12px; border-radius: 18px; border: 1px solid var(--af-l1); background: var(--af-s1); color: var(--af-tx); font: inherit; text-align: left; cursor: pointer; }
-.af-card:hover { border-color: var(--af-l2); }
+.af-card { display: flex; flex-direction: column; gap: 2px; width: 100%; height: 100%; min-width: 0; padding: 0; border: 0; background: none; color: var(--af-tx); font: inherit; text-align: left; cursor: pointer; }
 .af-card:active { transform: scale(.98); }
-.af-ccov { display: grid; place-items: center; height: 92px; margin-bottom: 4px; border-radius: 12px; overflow: hidden; font-size: 36px; line-height: 1; }
-.af-cwhen { padding: 0 4px; color: var(--af-ac); font: 700 12px/1.3 var(--af-body); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.af-ct { padding: 0 4px; height: 2.6em; font: 600 14px/1.3 var(--af-body); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
-.af-cv { padding: 0 4px; color: var(--af-mu); font-size: 12px; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.af-card .af-tags { min-height: 22px; padding: 0 4px; margin-top: auto; }
-.af-card .af-tags:empty { display: flex; }
+.af-ccov { display: grid; place-items: center; aspect-ratio: 7 / 6; margin-bottom: 8px; border-radius: 16px; overflow: hidden; }
+.af-ct { font: 600 15px/1.35 var(--af-body); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+.af-cv { color: var(--af-mu); font-size: 14px; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ---------- карточка события ---------- */
 .af-sheet { position: relative; display: flex; flex-direction: column; gap: 16px; }
 .af-sheet > .af-x { position: absolute; top: 8px; right: 8px; z-index: 1; }
-.af-hero { display: grid; place-items: center; height: 132px; border-radius: 20px; font-size: 60px; line-height: 1; }
+.af-hero { display: grid; place-items: center; height: 132px; border-radius: 20px; }
+.af-hero .ic { width: 40px; height: 40px; }
 .af-ph { margin: 0; }
 .af-ph img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 20px; background: var(--af-s2); }
 .af-ph figcaption { margin-top: 6px; font-size: 11px; line-height: 1.35; color: var(--af-mu); }
 .af-ph figcaption a { color: inherit; text-decoration: underline; text-decoration-color: rgba(163, 158, 174, .4); }
-.af-eyebrow { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--af-ac); font: 700 12px var(--af-body); letter-spacing: .14em; text-transform: uppercase; }
-.af-eyebrow .af-tag { letter-spacing: 0; }
-.af-eyebrow .af-lg { letter-spacing: .08em; }
 /* .af .af-title — сильнее, чем «.psheet h3» шторки главной */
-.af .af-title { margin: -6px 0 0; font: 700 clamp(21px, 6.4vw, 26px)/1.15 var(--af-disp); letter-spacing: -.02em; overflow-wrap: anywhere; }
-.af .af-facts { display: grid; gap: 12px; padding: 14px 16px; border-radius: 18px; background: var(--af-s2); }
+.af .af-title { margin: 0; font: 700 clamp(21px, 6.4vw, 26px)/1.15 var(--af-disp); letter-spacing: -.02em; overflow-wrap: anywhere; }
+.af .af-kind { margin-top: -8px; color: var(--af-mu); }
+.af .af-facts { display: grid; gap: 14px; padding: 15px 16px; border-radius: 18px; background: var(--surface-2, #22212a); }
 .af-facts li { display: flex; align-items: flex-start; gap: 12px; min-width: 0; font-size: 15px; line-height: 1.4; }
-.af-facts li > .ic { margin-top: 1px; color: var(--af-ac); }
+.af-facts li > .ic { margin-top: 1px; color: var(--af-mu); }
 .af-facts li > span { min-width: 0; flex: 1; }
 .af-facts b { font-weight: 600; }
 .af-venue { color: var(--af-tx); text-decoration: underline; text-decoration-color: var(--af-l2); text-underline-offset: 3px; }
@@ -180,7 +138,7 @@
 .af-days .af-dim { flex: none; margin: 0 0 0 4px; white-space: nowrap; }
 .af-pick { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 10px; color: var(--af-mu2); font-size: 13px; }
 .af-pick input { min-height: 38px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--af-l2); background: var(--af-s1); color: var(--af-tx); font: 500 14px var(--af-body); color-scheme: dark; }
-.af-note { margin: 0; font-size: 15px; line-height: 1.5; color: #B3AEBE; }
+.af-note { margin: 0; font-size: 16px; line-height: 1.5; color: var(--text, #f4f1ea); }
 .af-actions { display: grid; gap: 10px; }
 .af-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .af-row.af-one { grid-template-columns: 1fr; }
@@ -192,25 +150,22 @@
 .af-cal { display: grid; gap: 8px; padding: 10px; border-radius: 16px; background: var(--af-s2); }
 .af-live { margin: 0; min-height: 1em; color: var(--af-mu2); font-size: 13px; text-align: center; }
 .af-live:empty { min-height: 0; margin-top: -10px; }
-.af-near { display: flex; flex-direction: column; gap: 4px; }
+.af-near { display: flex; flex-direction: column; gap: 14px; margin-top: 12px; }
 .af-near h4 { margin: 0; font: 600 17px var(--af-disp); letter-spacing: -.01em; }
-.af-near > .af-dim { margin: 0 0 8px; }
-.af-near .af-dim a { color: var(--af-ac); }
-.af-near-list { display: grid; gap: 8px; }
-.af-np { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 10px 10px 10px 12px; border-radius: 16px; background: var(--af-s2); }
-.af-np-e { display: grid; place-items: center; flex: 0 0 44px; width: 44px; height: 44px; border-radius: 12px; overflow: hidden; background: var(--af-s3); font-size: 22px; line-height: 1; }
+.af-near .af-dim a { color: inherit; }
+.af-near-list { display: grid; gap: 16px; }
+.af-np { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.af-np-e { display: grid; place-items: center; flex: 0 0 56px; width: 56px; height: 56px; border-radius: 12px; overflow: hidden; background: var(--af-s2); color: var(--af-mu); }
 .af-np-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .af-np-name { display: block; max-width: 100%; padding: 0; border: 0; background: none; color: var(--af-tx); font: 600 15px/1.3 var(--af-body); text-align: left; text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
-.af-np-sub { color: var(--af-mu); font-size: 13px; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.af-np-go { display: grid; place-items: center; flex: 0 0 44px; width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--af-l2); color: var(--af-ac); }
-.af-disc { margin: 0; color: var(--af-mu); font-size: 12px; line-height: 1.45; text-align: center; }
+.af-np-sub { color: var(--af-mu); }
+.af-np-go { display: grid; place-items: center; flex: 0 0 44px; width: 44px; height: 44px; border-radius: 12px; background: var(--af-s2); color: var(--af-mu2); }
+.af-disc { margin: 0; color: var(--af-mu); font-size: 13px; line-height: 1.45; }
 .af-gone { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
 /* «Где смотреть»: бары с трансляциями */
-.af .af-wsub { margin: -10px 0 0; }
 .af-watch { display: flex; flex-direction: column; gap: 8px; }
 .af-watch > .af-dim { margin: 0; }
-.af-watch .af-dim a { color: var(--af-ac); }
-.af-sheet .af-items { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.af-watch .af-dim a { color: inherit; }
 .af-x { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border-radius: 50%; border: 0; background: rgba(23, 22, 29, .78); color: var(--af-tx); cursor: pointer; }
 .af-x .ic { width: 18px; height: 18px; }
 
@@ -229,13 +184,12 @@
 @media (max-width: 360px) {
   .af-row .af-btn .ic { display: none; }
   .af-row .af-btn { font-size: 14px; padding: 0 8px; }
-  .af .af-rail { grid-auto-columns: 180px; }
-  .af .af-rail.af-mrail { grid-auto-columns: 232px; }
-  .af-mb:not(.af-mb-go) .ic { display: none; }
+  .af .af-rail.af-mrail { grid-auto-columns: 244px; }
+  .af-mb .ic { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .af-ov, .af-dlg { animation: none; }
-  .af-item, .af-card, .af-btn, .af-chip, .af-sg, .af-mb { transition: none; }
+  .af-item, .af-btn, .af-chip, .af-sg { transition: none; }
 }
 
 .af-remind { margin-top: 6px; display: inline-flex; }
@@ -243,3 +197,9 @@
 /* iOS: ленивое фото в контейнере с place-items: center остаётся сдвинутым вниз — растягиваем абсолютно (как в hub.css) */
 .af-cov, .af-ccov, .af-np-e { position: relative; }
 .af-cov img, .af-ccov img, .af-np-e img { position: absolute; inset: 0; }
+
+/* липкая полоса «цена + действие» в своём окне; на главной её рисует hub.css */
+.af-dlg:has(.sheet-cta) { scroll-padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+.af-dlg .sheet-cta { position: sticky; bottom: calc(-22px - env(safe-area-inset-bottom)); display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: 0 -20px calc(-22px - env(safe-area-inset-bottom)); padding: 12px 20px calc(16px + env(safe-area-inset-bottom)); background: #17161D; border-top: 1px solid var(--af-l1); }
+.sheet-cta .af-btn { flex: 0 1 auto; }
+.sheet-cta .af-btn:only-child { flex: 1; }

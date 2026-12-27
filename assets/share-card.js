@@ -94,18 +94,14 @@
     const g = c.getContext('2d');
     const accent = ACCENT[o.mode] || ACCENT.date;
     try { if (document.fonts && document.fonts.ready) await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 800))]); } catch (e) { /* шрифт по умолчанию */ }
-    // фон: ночной город с мягким свечением цвета повода
     g.fillStyle = BG; g.fillRect(0, 0, W, H);
-    const glow = g.createRadialGradient(W * 0.85, H * 0.08, 0, W * 0.85, H * 0.08, W * 0.9);
-    glow.addColorStop(0, accent + '55'); glow.addColorStop(1, accent + '00');
-    g.fillStyle = glow; g.fillRect(0, 0, W, H);
     const M = 84;
     let y = story ? 150 : 96;
     // знак сайта и город
     g.save(); g.translate(M, y - 46); g.scale(2.4, 2.4); g.fillStyle = accent; g.fill(new Path2D(K ? K.markD(o.mode) : 'M12 2L22 22H2z')); g.restore();
     g.fillStyle = TEXT; g.font = `700 40px ${DISPLAY}`; g.textBaseline = 'alphabetic'; g.textAlign = 'left';
     g.fillText('Куда идём?', M + 76, y);
-    if (o.city) { g.font = `600 30px ${BODY}`; g.fillStyle = MUTED; g.textAlign = 'right'; g.fillText(String(o.city).toUpperCase(), W - M, y); g.textAlign = 'left'; }
+    if (o.city) { g.font = `600 30px ${BODY}`; g.fillStyle = MUTED; g.textAlign = 'right'; g.fillText(String(o.city), W - M, y); g.textAlign = 'left'; }
     y += story ? 150 : 110;
     // заголовок и строка «когда»
     const tSize = story ? 92 : 74;
@@ -116,12 +112,12 @@
     // остановки
     const stops = (o.stops || []).slice(0, story ? 4 : 3);
     const qrSize = story ? 300 : 230;
-    const rowW = story ? W - M * 2 : W - M * 2 - qrSize - 40;
+    const rowW = story ? W - M * 2 : W - M * 2 - qrSize - 40, num = stops.length > 1 ? 72 : 0;   // колонка номера: только в маршруте
     stops.forEach((s, i) => {
-      g.font = `56px ${BODY}`; g.fillText(s.emoji || '📍', M, y + 48);
+      if (num) { g.font = `700 ${story ? 46 : 40}px ${DISPLAY}`; g.fillStyle = accent; g.fillText(String(i + 1), M, y + 30); }
       g.font = `700 ${story ? 46 : 40}px ${BODY}`; g.fillStyle = TEXT;
-      g.fillText(lines(g, (stops.length > 1 ? (i + 1) + '. ' : '') + s.name, rowW - 96, 1)[0] || '', M + 96, y + 30);
-      if (s.meta) { g.font = `500 ${story ? 32 : 28}px ${BODY}`; g.fillStyle = MUTED; g.fillText(lines(g, s.meta, rowW - 96, 1)[0] || '', M + 96, y + 76); }
+      g.fillText(lines(g, s.name, rowW - num, 1)[0] || '', M + num, y + 30);
+      if (s.meta) { g.font = `500 ${story ? 32 : 28}px ${BODY}`; g.fillStyle = MUTED; g.fillText(lines(g, s.meta, rowW - num, 1)[0] || '', M + num, y + 76); }
       g.fillStyle = TEXT;
       y += story ? 128 : 108;
     });

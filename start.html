@@ -20,7 +20,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preload" href="assets/hub.css?v=58" as="style">
+  <link rel="preload" href="assets/hub.css?v=59" as="style">
   <!-- Какие скрипты нужны этой странице. Каталог и афиша — только своего города: Москва — places.js, places-info.js, events.js;
        Петербург — places-spb.js, events-spb.js (так первый план появляется на 1–2 секунды раньше). Город — как у hub.js:
        карточка из ссылки (?plan=, ?place=, ?event=, ?col=, ?list=) → ?city= → выбранный раньше (localStorage 'kuda-city') → Москва;
@@ -65,11 +65,11 @@
   <!-- шрифты не держат первый показ: сначала текст системным шрифтом, Unbounded и Onest подменят его, когда загрузятся -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Onest:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Onest:wght@400;500;600;700&display=swap"></noscript>
-  <link rel="stylesheet" href="assets/hub.css?v=58">
-  <link rel="stylesheet" href="assets/afisha.css?v=58">
-  <link rel="stylesheet" href="assets/reviews.css?v=58">
-  <!-- без JavaScript карточек планов не будет — место под них и под их число (hub.css) не держим -->
-  <noscript><style>.cards:empty { min-height: 0; } #count:empty::before { content: none; }</style></noscript>
+  <link rel="stylesheet" href="assets/hub.css?v=59">
+  <link rel="stylesheet" href="assets/afisha.css?v=59">
+  <link rel="stylesheet" href="assets/reviews.css?v=59">
+  <!-- без JavaScript карточек планов не будет — место под них (hub.css) не держим -->
+  <noscript><style>.cards:empty { min-height: 0; }</style></noscript>
 </head>
 <body>
   <a class="skip" href="#plansBlock">К готовым планам</a>
@@ -77,7 +77,7 @@
     <a class="logo" href="start.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg>Куда идём?</a>
     <span class="top-r">
       <!-- переключатель города: hub.js рисует ту же разметку (renderCityUi) и меню Москва / Петербург -->
-      <div class="city-sw" id="citySw"><button type="button" class="city" id="cityBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="cityMenu" aria-label="Город: Москва. Сменить город" title="Сменить город"><span class="city-pin" aria-hidden="true">📍</span><span class="l-long">Москва</span><span class="l-short">МСК</span><svg class="ic chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
+      <div class="city-sw" id="citySw"><button type="button" class="city" id="cityBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="cityMenu" aria-label="Город: Москва. Сменить город" title="Сменить город"><span class="l-long">Москва</span><span class="l-short">МСК</span><svg class="ic chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
       <a class="icon-btn" href="invites.html" aria-label="Мои приглашения" title="Мои приглашения"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l2.6-7.2A2 2 0 0 1 7.5 4.5h9a2 2 0 0 1 1.9 1.3L21 13"/><path d="M3 13v5a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5h-5l-1.5 2.5h-5L8 13z"/></svg></a>
       <!-- «Войти» показываем, только когда в config.js задан auth.yandexClientId -->
       <button type="button" class="login hidden" id="login"></button>
@@ -90,25 +90,17 @@
     <a href="#promoBlock" data-tab="promo" class="hidden" id="tabPromo">Промокоды</a>
   </nav>
 
-  <!-- Режимы и блок героя «Свидание» — та же разметка, что рисует hub.js (renderModes, renderHero): страница не прыгает, когда он загрузится -->
-  <nav class="modes" id="modes" aria-label="Повод">
-    <button type="button" data-m="date" class="on" aria-pressed="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.35-7-10a4 4 0 0 1 7-2.65A4 4 0 0 1 19 10c0 5.65-7 10-7 10z"/></svg>Свидание</button>
-    <button type="button" data-m="guys" class="" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5h10v13a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z"/><path d="M16 9h2a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-2"/><path d="M6 9h10"/></svg>Друзья</button>
-    <button type="button" data-m="girls" class="" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 3v4"/><path d="M17 5h4"/></svg>Подружки</button>
-  </nav>
-
   <main id="main">
   <!-- «Куда пойдём?»: с кем, когда и «Листать 10 карточек» (игра на весь экран) — рисует assets/deck.js; место под панель держим, чтобы страница не прыгала -->
   <section class="block deck-blk" id="deckBlock" aria-labelledby="deckTitle"><div class="dk" id="deck"></div></section>
   <section class="hero" id="hero" aria-labelledby="heroTitle">
-    <div class="cat-slot" id="heroCat" aria-hidden="true"></div>
     <h1 id="heroTitle">Куда идём? Решим за&nbsp;пару минут</h1>
     <!-- Тексты здесь — для сайта без своего сервера (config.js → api.url пустой); с сервером hub.js (applyLiveCopy) меняет их на «живые» -->
     <p class="hero-sub" id="heroSub"><span id="planCount">450+ готовых планов</span> на вечер <span id="heroCity">в Москве</span>: место, ужин рядом и маршрут. <span id="heroSubEnd">Кинь ссылку в чат — каждый отметит, что ему подходит.</span></p>
     <!-- «Что хочется?»: запрос обычными словами (assets/intent.js → assets/pick.js) и быстрые чипы; ту же разметку чипов рисует hub.js (renderAsk) -->
     <form class="ask" id="ask" role="search" action="start.html">
-      <label class="ask-f"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="askQ" name="q" type="search" enterkeyhint="search" autocomplete="off" maxlength="120" placeholder="Опиши вечер словами" aria-label="Что хочется? Напиши обычными словами"></label>
-      <button class="btn primary ask-go" type="submit" aria-label="Подобрать"><span class="l">Подобрать</span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></button>
+      <label class="ask-f"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="askQ" name="q" type="search" enterkeyhint="search" autocomplete="off" maxlength="120" placeholder="Ужин на двоих вечером" aria-label="Что хочется? Напиши обычными словами"></label>
+      <button class="btn ask-go" type="submit" aria-label="Подобрать"><span class="l">Подобрать</span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></button>
     </form>
     <div class="ask-chips" id="askChips" role="group" aria-label="Быстрый подбор">
       
@@ -117,19 +109,18 @@
   </section>
   <!-- «Сейчас для тебя» и ответ на запрос: три плана с «почему», события и места — рисует hub.js (renderNow) -->
   <section class="block now" id="nowBlock" aria-labelledby="nowTitle">
-    <div id="now" aria-live="polite"><div class="now-head"><h2 id="nowTitle">Куда пойти сегодня</h2></div><div class="now-wait" aria-hidden="true"><i></i><i></i><i></i></div></div>
+    <div id="now" aria-live="polite"><div class="now-head"><h2 id="nowTitle">Куда пойти сегодня</h2></div><div class="now-wait" aria-hidden="true"><i></i><i></i></div></div>
   </section>
-  <!-- «🔥 Топ дня» и «📅 Топ недели»: один главный вариант и семь на неделю — рисует hub.js (renderTop, KudaPick.top) -->
+  <!-- «Выбор недели» — рисует hub.js (renderTop, KudaPick.top) -->
   <section class="block top-blk hidden" id="topBlock" aria-labelledby="topTitle"><div id="top"></div></section>
   <section class="block invite" aria-label="Позвать игрой">
     <div class="hero-mode" id="heroMode">
-      <p class="hero-hook"><b>Не пиши «го?». Позови игрой</b>Ссылка-игра: сердечки, письмо, выбор места, дня и времени из твоих вариантов. Ответ вернётся к тебе с готовым маршрутом.</p>
+      <p class="hero-hook"><b>Приглашение с выбором</b>Отправь ссылку: место, день и время человек выберет сам из твоих вариантов.</p>
       <div class="hero-actions">
-        <a class="btn primary" href="create.html?mode=date">Создать приглашение<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></a>
-        <a class="btn ghost demo" aria-disabled="true" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span class="l-long">Посмотреть пример</span><span class="l-short">Пример</span></a>
+        <a class="btn primary" href="create.html?mode=date">Создать приглашение</a>
+        <a class="btn ghost demo" aria-disabled="true" target="_blank" rel="noopener">Пример</a>
       </div>
     </div>
-    <p class="usp"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Бесплатно</span><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Без регистрации</span><span id="uspPlaces"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>960+ мест по Москве</span></p>
   </section>
 
   <section class="block foryou hidden" id="foryouBlock" aria-labelledby="fyTitle">
@@ -143,41 +134,37 @@
 
   <section class="block" id="plansBlock" aria-labelledby="plansTitle">
     <div class="block-head">
-      <h2 id="plansTitle">Готовые планы <span class="count" id="count"></span></h2>
+      <h2 id="plansTitle">Готовые планы</h2>
       <div class="head-actions" id="plansActions">
         <button class="mini" id="quiz" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2.5L4.5 13.5H11l-1 8 8.5-11H12z"/></svg>Подобрать за 10 секунд</button>
-        <button class="mini hidden" id="midway" type="button">👥 Нас несколько</button>
+        <button class="mini hidden" id="midway" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M21 20a6 6 0 0 0-4-5.6"/></svg>Нас несколько</button>
         <button class="mini" id="random" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="9" cy="9" r="1.3" fill="currentColor" stroke="none"/><circle cx="15" cy="15" r="1.3" fill="currentColor" stroke="none"/><circle cx="15" cy="9" r="1.3" fill="currentColor" stroke="none"/><circle cx="9" cy="15" r="1.3" fill="currentColor" stroke="none"/></svg>Удиви меня</button>
       </div>
     </div>
     <!-- результат «Подобрать за 10 секунд» -->
     <div class="qres hidden" id="quizRes" role="region" aria-labelledby="qrTitle"></div>
-    <!-- погода: «Сегодня +3° и дождь — вот планы под крышей» -->
     <p class="bridges-line hidden" id="bridges" role="note"></p>
-    <div class="wx hidden" id="wx"></div>
-    <!-- полка над планами: ближайшие события -->
-    <div class="shelf hidden" id="shelf"></div>
-    <div class="season hidden" id="season" role="group" aria-label="Подборки"></div>
+    <!-- подборки: сезонные и редакционные -->
+    <div class="rail season hidden" id="season" role="group" aria-label="Подборки"></div>
     <div class="filters" id="filters" role="group" aria-label="Фильтр планов"></div>
     <div class="tools" id="budget"></div>
     <div class="cards" id="cards"></div>
-    <noscript><p class="pl-empty">Планы, места и карта работают на JavaScript — включи его в настройках браузера.</p></noscript>
+    <noscript><p class="pl-empty">Планы и места работают на JavaScript — включи его в настройках браузера.</p></noscript>
     <button class="btn ghost wide hidden" id="cmore" type="button"></button>
   </section>
 
   <!-- Афиша: вкладка и раздел включаются, когда на странице подключена афиша -->
   <section class="block hidden" id="eventsBlock" aria-labelledby="eventsTitle">
     <div class="block-head">
-      <h2 id="eventsTitle">Афиша <span class="count" id="ecount"></span></h2>
+      <h2 id="eventsTitle">Афиша</h2>
     </div>
     <div id="afisha"></div>
   </section>
 
   <section class="block" id="placesBlock" aria-labelledby="placesTitle">
     <div class="block-head">
-      <h2 id="placesTitle">Все места <span class="count" id="pcount"></span></h2>
+      <h2 id="placesTitle">Все места</h2>
     </div>
-    <p class="block-note" id="placesNote">Места по всей Москве и ближнему Подмосковью — от парков до ресторанов из гида Michelin (2021). Часы работы и адреса лучше уточнить перед выходом.</p>
     <label class="psearch"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="psearch" type="search" placeholder="Название, метро или тип места" aria-label="Поиск по местам" autocomplete="off"></label>
     <div class="filters" id="pfilters" role="group" aria-label="Категории мест"></div>
     <div class="filters okrs" id="pokrs" role="group" aria-label="Округа"></div>
@@ -189,18 +176,9 @@
   <!-- Промокоды: раздел и вкладка появляются, когда партнёров 5 и больше -->
   <section class="block promo hidden" id="promoBlock" aria-labelledby="promoTitle">
     <div class="block-head">
-      <h2 id="promoTitle">Промокоды <span class="count" id="promoCount"></span></h2>
+      <h2 id="promoTitle">Промокоды</h2>
     </div>
     <div id="promoList"></div>
-  </section>
-
-  <section class="block how" aria-labelledby="howTitle">
-    <h2 id="howTitle">Как это работает</h2>
-    <ol>
-      <li><span><b>Выбери план</b> или собери свои варианты в конструкторе.</span></li>
-      <li><span><b>Отправь ссылку</b> — откроется мини-игра с голосованием.</span></li>
-      <li><span id="how3"><b>Смотри итоги</b> — кто идёт, куда и в какой день удобнее всем.</span></li>
-    </ol>
   </section>
 
   <section class="block faq" aria-labelledby="faqTitle">
@@ -209,7 +187,7 @@
     <details><summary>Нужна регистрация или приложение?</summary><p>Нет. Собираешь приглашение в конструкторе и отправляешь ссылку в любой мессенджер. Получатель открывает её в обычном браузере.</p></details>
     <details><summary>Как я узнаю ответ?</summary><p id="faqAnswer">В конце игры получатель нажимает «Отправить ответ» — тебе придёт ссылка-билет с местом, днём и временем в любом мессенджере. Свои приглашения ищи в <a href="invites.html">«Моих приглашениях»</a> (значок в шапке).</p></details>
     <details><summary>Как собрать компанию?</summary><p id="faqGroup">Выбери «Друзья» или «Подружки», отметь подходящие планы и кинь ссылку в общий чат. Каждый отметит, куда и в какие дни может, и перешлёт обновлённую ссылку в чат — так голоса складываются. При ничьей поможет колесо.</p></details>
-    <details><summary>Где найти комп рядом?</summary><p>В разделе «Все места» выбери «🎮 Компы» и нажми «📍 Рядом со мной» — клубы встанут по расстоянию. Цены и свободные места лучше уточнить у клуба: у сетей бывают ночные пакеты и скидки по будням.</p></details>
+    <details><summary>Где найти комп рядом?</summary><p>В разделе «Все места» выбери «Компы» и нажми «Рядом со мной» — клубы встанут по расстоянию. Цены и свободные места лучше уточнить у клуба: у сетей бывают ночные пакеты и скидки по будням.</p></details>
     <details><summary>Где хранятся имена и ответы?</summary><p id="faqStore">В самой ссылке и в твоём браузере — аккаунтов и базы с приглашениями нет. Чтобы ссылка была короткой, она может пройти через сервис коротких ссылок. Подробнее — в <a href="privacy.html">политике конфиденциальности</a>.</p></details>
     <details><summary>В каких городах есть места?</summary><p>В Москве с ближним Подмосковьем и в Петербурге с пригородами — <span id="faqPlaces">1340+</span> мест: от парков, усадеб и музеев до ресторанов, баров, бань и компьютерных клубов. Город переключается в шапке страницы. В конструкторе можно добавить любые свои варианты, в том числе в другом городе.</p></details>
   </section>
@@ -228,7 +206,7 @@
     </nav>
     <p class="foot-app" id="pwaSlot"></p>
     Часы работы и адреса лучше уточнить в Яндекс Картах перед выходом.<br>
-    Координаты © участники OpenStreetMap. Фото — Wikimedia Commons, автор и лицензия указаны под каждым снимком.
+    Координаты © участники OpenStreetMap. Фото — Wikimedia Commons и Flickr под свободными лицензиями, а также с сайтов и страниц самих мест; автор или источник указаны под снимком.
   </footer>
 
   <div class="sheet-bg hidden" id="sheetBg"><div class="psheet" id="sheet" role="dialog" aria-modal="true" aria-label="Карточка"></div></div>
@@ -238,7 +216,7 @@
     <div class="row"><button class="btn ghost" id="consentNo" type="button">Только нужное</button><button class="btn primary" id="consentYes" type="button">Разрешить</button></div>
   </div>
 
-  <script src="config.js?v=58"></script>
+  <script src="config.js?v=59"></script>
   <!-- Загрузчик: те же скрипты и в том же порядке, что раньше стояли тегами, но каталог и афиша — только города из KUDA_BOOT (см. <head>),
        а сервер и отзывы (api.js, reviews.js) — только когда сервер включён в config.js (api.url).
        Нет KUDA_BOOT (страница из старого кэша) — подключаем всё, как раньше. Петербург без Москвы: каталог начинается пустым

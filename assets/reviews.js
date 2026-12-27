@@ -225,7 +225,7 @@
     if (r.count < SOLID) return fresh('Оценок пока мало', r.count);
     const short = !!(opts && opts.short);
     return pill(`Оценка ${num(r.avg)} из 5, ${r.count} ${rw(r.count)}`,
-      `<span class="rv-bt">${num(r.avg)}</span>${short ? '' : `<span class="rv-bn"> · ${r.count}</span>`}`);
+      `<span class="rv-bt">${num(r.avg)}</span>${short ? '' : `<span class="rv-bn"> (${r.count})</span>`}`);
   }
   /* Оценка плана — среднее по остановкам, у которых уже есть 3+ отзыва */
   function planBadge(plan, opts) {
@@ -237,7 +237,7 @@
     const avg = solid.reduce((s, r) => s + r.avg, 0) / solid.length, n = solid.reduce((s, r) => s + r.count, 0);
     const short = !!(opts && opts.short);
     return pill(`Средняя оценка мест плана ${num(avg)} из 5, ${n} ${rw(n)}`,
-      `<span class="rv-bt">${num(avg)}</span>${short ? '' : `<span class="rv-bn"> · ${n}</span>`}`);
+      `<span class="rv-bt">${num(avg)}</span>${short ? '' : `<span class="rv-bn"> (${n})</span>`}`);
   }
 
   /* ---------- блок «Отзывы» ---------- */
@@ -317,7 +317,7 @@
       return `<li><span class="rv-bl" aria-hidden="true">${s}</span><span class="rv-bar" aria-hidden="true"><i style="width:${w}%"></i></span><span class="rv-bc" aria-hidden="true">${c}</span><span class="rv-sr">${s} ${plural(s, 'звезда', 'звезды', 'звёзд')}: ${c}</span></li>`;
     }).join('')}</ul>` : '';
     const subs = SUBS.map(([k, l]) => a[k] != null ? `<span>${l} <b>${num(a[k])}</b></span>` : '').filter(Boolean);
-    const subHtml = subs.length ? `<p class="rv-subs">${subs.join('<span aria-hidden="true"> · </span>')}</p>` : '';
+    const subHtml = subs.length ? `<p class="rv-subs">${subs.map(x => `<span>${x}</span>`).join('')}</p>` : '';
     const cloud = a.tags.length ? `<ul class="rv-cloud" aria-label="Что отмечают гости">${a.tags.map(([, l, c]) =>
       `<li class="rv-tag">${esc(l)}${a.tagsExact ? ` <b>${c}</b>` : ''}</li>`).join('')}</ul>` : '';
     return `<div class="rv-sum">${line}${bars}</div>${subHtml}${cloud}`;

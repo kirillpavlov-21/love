@@ -13,8 +13,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Onest:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="assets/create.css?v=58">
-  <link rel="stylesheet" href="assets/reviews.css?v=58">
+  <link rel="stylesheet" href="assets/create.css?v=59">
+  <link rel="stylesheet" href="assets/reviews.css?v=59">
 </head>
 <body data-mode="date" class="quick">
   <header class="top">
@@ -23,8 +23,7 @@
         <a class="back" href="start.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg><span>Куда идём?</span></a>
         <a class="back mine-link" href="invites.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l2.6-7.2A2 2 0 0 1 7.5 4.5h9a2 2 0 0 1 1.9 1.3L21 13"/><path d="M3 13v5a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5h-5l-1.5 2.5h-5L8 13z"/></svg>Мои приглашения</a>
       </div>
-      <h1>Приглашение за минуту</h1>
-      <p>Впиши имена — ссылка готова сразу, без регистрации.</p>
+      <h1>Новое приглашение</h1>
     </div>
     <div class="modeseg" id="modeSeg" role="group" aria-label="Повод"></div>
   </header>
@@ -73,32 +72,32 @@
 
       <section class="card only-group">
         <h2>Варианты для голосования</h2>
-        <p class="hint">Отметь готовые планы, места каталога или события из афиши и/или добавь свои варианты — друзья свайпнут «за» или «против». Лучше 3–8 вариантов, максимум 20.</p>
+        <p class="hint">Лучше 3–8 вариантов, максимум 20.</p>
         <div class="plan-pick" id="planPick"></div>
         <div class="list" id="opts"></div>
         <button class="btn-add" type="button" data-add="opts">+ Свой вариант</button>
       </section>
 
       <section class="card only-date" id="placesCard">
-        <h2>Места <small>(свайпы)</small></h2>
+        <h2>Места</h2>
         <div id="evBox" class="ev-box hidden"></div>
         <div id="placesEd">
           <div class="list" id="places"></div>
           <button class="btn-more pick-more" type="button" data-more="pick">Выбрать другие места</button>
           <div class="pick-box">
-            <p class="hint">Выбери готовый план, любое из <span id="placeCount">960+</span> мест <span id="placeCity">Москвы</span> или событие из афиши — каждое место станет карточкой для свайпа. Подсказки помогут: 🍂 красиво осенью, 💘 для первого свидания, ☔ если дождь.</p>
+            <p class="hint">Готовый план, место или событие станет карточкой для свайпа.</p>
             <div class="plan-pick" id="datePlans"></div>
           </div>
           <button class="btn-add" type="button" data-add="places">+ Добавить место</button>
           <div class="toggles compact adv">
-            <label class="tg"><input type="checkbox" id="placeSurprise"><span></span><b>Карточка «🎁 Сюрприз»</b><i>выбираешь ты</i></label>
-            <label class="tg"><input type="checkbox" id="placeCustom"><span></span><b>Карточка «✍️ Свой вариант»</b><i>свой вариант текстом</i></label>
+            <label class="tg"><input type="checkbox" id="placeSurprise"><span></span><b>Карточка «Сюрприз»</b><i>выбираешь ты</i></label>
+            <label class="tg"><input type="checkbox" id="placeCustom"><span></span><b>Карточка «Свой вариант»</b><i>свой вариант текстом</i></label>
           </div>
         </div>
       </section>
 
       <section class="card adv">
-        <h2>Даты <small>(календарь)</small></h2>
+        <h2>Даты</h2>
         <p class="ev-note hidden" id="evDates"></p>
         <div id="dateEd">
           <p class="ev-cap hidden" id="dateCap">Если выберет другое место:</p>
@@ -127,7 +126,7 @@
 
       <section class="card only-group adv">
         <h2>Во сколько и до когда решаем</h2>
-        <button class="btn-add preset-now" type="button" id="presetNow">⚡ Сегодня, решаем за час</button>
+        <button class="btn-add preset-now" type="button" id="presetNow">Сегодня, решаем за час</button>
         <div class="toggles compact">
           <label class="tg"><input type="checkbox" id="slotAsk" checked><span></span><b>Спросить, во сколько</b><i>до 4 вариантов; один — время уже решено</i></label>
         </div>
@@ -164,16 +163,16 @@
       </section>
 
       <section class="card only-date adv">
-        <h2>Еда <small>(свайпы)</small></h2>
+        <h2>Еда</h2>
         <div class="list" id="food"></div>
         <p class="hint hidden" id="foodInfo">Список пуст — уровень с едой пропустим.</p>
         <button class="btn-add" type="button" data-add="food">+ Добавить блюдо</button>
-        <button class="btn-reset" id="foodDefaults" type="button">↺ Вернуть стандартные блюда</button>
+        <button class="btn-reset" id="foodDefaults" type="button">Вернуть стандартные блюда</button>
       </section>
 
       <div class="emoji-bar hidden" id="emojiBar" role="toolbar" aria-label="Эмодзи"></div>
 
-      <button class="btn-more all-more" type="button" data-more="all"><span class="only-date">Настроить всё: котик, тексты, уровни, даты, время, еда</span><span class="only-group">Настроить всё: тексты, уровни, дни, время и срок</span></button>
+      <button class="btn-more all-more" type="button" data-more="all"><span class="only-date">Настроить тексты, даты и игру</span><span class="only-group">Настроить тексты, дни и срок</span></button>
 
       <section class="card result" id="result">
         <h2 id="resTitle">Ссылка-приглашение</h2>
@@ -188,7 +187,7 @@
         <div class="row">
           <button class="btn" type="button" id="share"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>Поделиться</button>
           <button class="btn only-date" type="button" id="open">Открыть как получатель</button>
-          <button class="btn" type="button" id="openPv">Превью без отправки</button>
+          <button class="btn" type="button" id="openPv">Превью</button>
         </div>
         <p class="hint" id="linkLen" aria-live="polite"></p>
         <p class="hint" id="answerHint"></p>
@@ -197,10 +196,10 @@
       <section class="card" id="histCard">
         <div class="card-head">
           <h2>Мои приглашения</h2>
-          <a class="more-link" href="invites.html">Все и статусы →</a>
+          <a class="more-link" href="invites.html">Все</a>
         </div>
         <div id="hist" class="hist"></div>
-        <p class="hint">Сохраняются в этом браузере, когда копируешь, отправляешь или открываешь ссылку.</p>
+        <p class="hint">Хранятся в этом браузере.</p>
       </section>
 
       <details class="card tgbox adv" id="tg">
@@ -245,25 +244,25 @@
   </div>
   <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="config.js?v=58"></script>
-  <script src="assets/shared.js?v=58"></script>
-  <script src="assets/places.js?v=58"></script>
-  <script src="assets/places-spb.js?v=58"></script>
-  <script src="assets/places-info.js?v=58"></script>
-  <script src="assets/events.js?v=58"></script>
-  <script src="assets/events-spb.js?v=58"></script>
-  <script src="assets/sport.js?v=58"></script>
-  <script src="assets/auto.js?v=58"></script>
-  <script src="assets/photos.js?v=58"></script>
-  <script src="assets/gallery.js?v=58"></script>
-  <script src="assets/collections.js?v=58"></script>
-  <script src="assets/collections-auto.js?v=58"></script>
-  <script src="assets/cols.js?v=58"></script>
-  <script src="assets/api.js?v=58"></script>
-  <script src="assets/reviews.js?v=58"></script>
-  <script src="assets/track.js?v=58"></script>
-  <script src="assets/auth.js?v=58"></script>
-  <script src="assets/create.js?v=58"></script>
-  <script src="assets/pwa.js?v=58"></script>
+  <script src="config.js?v=59"></script>
+  <script src="assets/shared.js?v=59"></script>
+  <script src="assets/places.js?v=59"></script>
+  <script src="assets/places-spb.js?v=59"></script>
+  <script src="assets/places-info.js?v=59"></script>
+  <script src="assets/events.js?v=59"></script>
+  <script src="assets/events-spb.js?v=59"></script>
+  <script src="assets/sport.js?v=59"></script>
+  <script src="assets/auto.js?v=59"></script>
+  <script src="assets/photos.js?v=59"></script>
+  <script src="assets/gallery.js?v=59"></script>
+  <script src="assets/collections.js?v=59"></script>
+  <script src="assets/collections-auto.js?v=59"></script>
+  <script src="assets/cols.js?v=59"></script>
+  <script src="assets/api.js?v=59"></script>
+  <script src="assets/reviews.js?v=59"></script>
+  <script src="assets/track.js?v=59"></script>
+  <script src="assets/auth.js?v=59"></script>
+  <script src="assets/create.js?v=59"></script>
+  <script src="assets/pwa.js?v=59"></script>
 </body>
 </html>

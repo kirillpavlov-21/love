@@ -27,7 +27,7 @@ test('часы: каждый день, через полночь, круглос
   const mon = K.openState({ oh: 'Mo off; Tu-Su 11:00-20:00' }, at('2026-10-19', '12:00'));
   assert.equal(mon.open, false);
   assert.equal(mon.dayOff, true);
-  assert.equal(K.openText(mon), 'Сегодня выходной · откроется завтра в 11:00');
+  assert.equal(K.openText(mon), 'Сегодня выходной, откроется завтра в 11:00');
   assert.equal(K.closedOn({ oh: 'Tu-Su 10:00-18:00' }, '2026-10-19'), true);
   assert.equal(K.closedOn({ oh: 'Tu-Su 10:00-18:00' }, '2026-10-20'), false);
 });

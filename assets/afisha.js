@@ -1,5 +1,4 @@
 /* Афиша «Куда идём?»: события города на ближайшие дни (Москва или Петербург — город интерфейса K.city()).
-   ─ shelf()  — лента «Ближайшие события» над готовыми планами;
    ─ mount()  — вкладка «Афиша»: подборки (Футбол, Концерты, Театр, …, «На выходных», «Бесплатно») лентами,
                 чипы подборок — они же фильтр (ссылка ?tab=events&col=football), даты, «Бесплатно», повод, список по дням;
    ─ open()   — карточка события: когда, где, цена, билеты, календарь, «Позвать», план вокруг;
@@ -9,7 +8,7 @@
    Данные — window.KUDA_EVENTS (assets/events.js, events-spb.js, sport.js и auto.js). Город события — поле city,
    иначе по id (ev-spb-…), площадке или координатам (K.cityOf); во всех списках и числах — только город интерфейса.
    Даты и время — московские (Europe/Moscow, в Петербурге то же время), прошедшие события не показываем.
-   Афиш-картинок нет: эмодзи на цветной подложке, а у площадки из каталога — её фото с Wikimedia Commons с автором и лицензией. */
+   Афиш-картинок нет: у события — фото площадки с источником, без фото — спокойная плитка с иконкой жанра. */
 (function () {
   'use strict';
 
@@ -53,11 +52,11 @@
      Подборка — жанр события, но футбол отдельно от остального спорта (матчи из assets/sport.js: cat 'sport', sub 'football').
      «На выходных» и «Бесплатно» — умные ленты: это не подборки, а фильтры дат и цены, их «Все →» включает фильтр. */
   const COLS = {
-    football: ['Футбол', '⚽'], concert: ['Концерты', '🎤'], theatre: ['Театр', '🎭'], standup: ['Стендап', '🎙️'],
-    exhibition: ['Выставки', '🖼️'], festival: ['Фестивали', '🎪'], party: ['Вечеринки', '🪩'], show: ['Шоу', '✨'],
-    sport: ['Спорт', '🏟️'], lecture: ['Лекции', '📚'], kids: ['Детям', '🧸'],
+    football: 'Футбол', concert: 'Концерты', theatre: 'Театр', standup: 'Стендап',
+    exhibition: 'Выставки', festival: 'Фестивали', party: 'Вечеринки', show: 'Шоу',
+    sport: 'Спорт', lecture: 'Лекции', kids: 'Детям',
   };
-  const SMART = { weekend: ['На выходных', '🗓️'], free: ['Бесплатно', '🆓'] };
+  const SMART = { weekend: 'На выходных', free: 'Бесплатно' };
   /* Порядок лент обзора под повод: пацанам первым — футбол, подружкам — театр и концерты */
   const OVERVIEW = {
     guys: ['football', 'weekend', 'sport', 'concert', 'standup', 'party', 'free', 'festival', 'show', 'theatre', 'exhibition', 'lecture', 'kids'],
@@ -73,9 +72,6 @@
   const WATCH_STRONG = /спорт-?бар|трансляц|футбол/i;
   const WATCH_CATS = ['bar', 'food', 'fun', 'coffee'];
   const WATCH_NOT = /стадион|арена|спорткомплекс/i;
-  /* «…сотни проверенных мест по всей Москве» — у каждого города свой падеж */
-  const CITY_ALL = { msk: 'по всей Москве', spb: 'по всему Петербургу' };
-
   const plural = (n, one, few, many) => { const a = Math.abs(n) % 100, b = a % 10; return a > 10 && a < 20 ? many : b === 1 ? one : b >= 2 && b <= 4 ? few : many; };
   const evWord = n => n + ' ' + plural(n, 'событие', 'события', 'событий');
   const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
@@ -256,8 +252,8 @@
   /* «Спартак — Зенит»; без пары команд — название как есть */
   const matchTitle = ev => (ev.teams && ev.teams.length === 2 ? ev.teams[0] + ' — ' + ev.teams[1] : ev.title);
   const evTitle = ev => (isFootball(ev) ? matchTitle(ev) : ev.title);
-  /* «РПЛ · 13-й тур» */
-  const leagueLine = ev => [ev.league, ev.tour].filter(Boolean).join(' · ');
+  /* «РПЛ, 13-й тур» */
+  const leagueLine = ev => [ev.league, ev.tour].filter(Boolean).join(', ');
 
   /* ---------- когда идёт событие ---------- */
   const over = (ev, d, ctx) => d === ctx.today && !!ev.time && ctx.nowMin >= toMin(ev.time) + (isFootball(ev) ? GRACE_FB : GRACE_MIN);
@@ -356,7 +352,7 @@
     return groups;
   }
 
-  /* «Сегодня, 19:00 · ещё 2 даты», «Сб, 18 окт, 20:00», «до 12 января», «с 1 ноября до 12 января».
+  /* «Сегодня, 19:00, ещё 2 даты», «Сб, 18 окт, 20:00», «до 12 января», «с 1 ноября до 12 января».
      o.day — какой показ подписать, o.row — без дня (он в заголовке группы), o.noMore — без «ещё N дат» */
   function formatWhen(ev, ctx, o) {
     o = o || {};
@@ -370,14 +366,13 @@
     const d = o.day || nextDay(ev, ctx);
     if (!d) return '';
     const parts = [];
-    if (!o.row) parts.push(dayLabel(d, t) + (ev.time ? ', ' + ev.time : ev.tbc ? ', время уточняется' : ''));
-    else if (ev.time) parts.push(ev.time);
-    else if (ev.tbc) parts.push('время уточняется');
+    if (!o.row) parts.push(dayLabel(d, t) + ', ' + (ev.time || (ev.tbc ? 'время уточняется' : 'время уточни')));
+    else parts.push(ev.time || (ev.tbc ? 'время уточняется' : 'время уточни'));
     if (!o.noMore) {
       const more = upcomingDays(ev, ctx).filter(x => x > d).length;
       if (more) parts.push(`ещё ${more} ${plural(more, 'дата', 'даты', 'дат')}`);
     }
-    return parts.join(' · ');
+    return parts.join(', ');
   }
 
   /* Цена: «Бесплатно», «от 1 500 ₽»; full — «от 1 500 до 4 000 ₽».
@@ -532,36 +527,31 @@
   }
 
   /* ---------- разметка ---------- */
+  const facts = (list, cls) => { const xs = list.filter(Boolean); return xs.length ? `<span class="af-f${cls ? ' ' + cls : ''}">${xs.map(x => `<span>${x}</span>`).join('')}</span>` : ''; };
+  const tile = (cls, cat) => `<span class="${cls} af-noph" aria-hidden="true">${K.catIcon ? K.catIcon(cat) : ''}</span>`;
   const catName = ev => (isFootball(ev) ? 'Футбол' : CATS[ev.cat] ? CATS[ev.cat][1] : 'Событие');
-  const ageTag = ev => (ev.age ? `<span class="af-tag af-age${ev.age === '18+' ? ' af-a18' : ''}">${esc(ev.age)}</span>` : '');
+  const evCat = ev => (isFootball(ev) ? 'football' : ev.cat);
   function cover(ev, cls) {
     const ph = photoOf(ev);
     return ph && ph.t
       ? `<span class="${cls} af-phc" aria-hidden="true"><img src="${esc(ph.t)}" width="240" height="240" alt="" loading="lazy" decoding="async"></span>`
-      : `<span class="${cls} afc-${ev.cat || 'other'}" aria-hidden="true">${esc(ev.emoji)}</span>`;
+      : tile(cls, evCat(ev));
   }
-  function tagsHtml(ev, ctx) {
-    const pr = priceText(ev);
-    return (pr ? `<span class="af-tag${isFree(ev) ? ' af-free' : ''}">${esc(pr)}</span>` : '') + ageTag(ev) +
-      (closingSoon(ev, ctx) ? '<span class="af-tag af-soon">скоро закроется</span>' : '');
-  }
+  /* Когда — цена — возраст 18+; «скоро закроется» — только у выставок в последние дни */
+  const evFacts = (ev, ctx, o) => [esc(formatWhen(ev, ctx, o)), esc(priceText(ev)), ev.age === '18+' ? '18+' : '', closingSoon(ev, ctx) ? '<span class="af-soon">скоро закроется</span>' : ''];
   /* Строка списка; o.withDay — с днём (вне группы по дням); o.match — у матча кнопки «Билеты · Позвать · Где смотреть» */
   function itemHtml(it, ctx, o) {
     const ev = it.ev;
     if (o && o.match && isFootball(ev)) return matchItemHtml(it, ctx, o);
-    const when = formatWhen(ev, ctx, { day: it.day, row: !(o && o.withDay) });
-    const sub = [when, ev.venue, metroText(ev.metro)].filter(Boolean).join(' · ');
     return `<li><button type="button" class="af-item" data-af-ev="${esc(ev.id)}">${cover(ev, 'af-cov')}` +
       `<span class="af-main"><span class="af-vh">${esc(catName(ev))}. </span><span class="af-name">${esc(evTitle(ev))}</span>` +
-      `<span class="af-sub">${esc(sub)}</span><span class="af-tags">${tagsHtml(ev, ctx)}</span></span></button></li>`;
+      `<span class="af-sub">${esc(ev.venue)}</span>${facts(evFacts(ev, ctx, { day: it.day, row: !(o && o.withDay) }))}</span></button></li>`;
   }
   function cardHtml(it, ctx) {
-    const ev = it.ev, pr = priceText(ev);
+    const ev = it.ev;
     return `<li class="af-cell"><button type="button" class="af-card" data-af-ev="${esc(ev.id)}">${cover(ev, 'af-ccov')}` +
-      `<span class="af-cwhen">${esc(formatWhen(ev, ctx, { day: it.day, noMore: true }))}</span>` +
       `<span class="af-vh">${esc(catName(ev))}. </span><span class="af-ct">${esc(evTitle(ev))}</span>` +
-      `<span class="af-cv">${esc(ev.venue)}</span>` +
-      `<span class="af-tags">${pr ? `<span class="af-tag${isFree(ev) ? ' af-free' : ''}">${esc(pr)}</span>` : ''}${ageTag(ev)}</span></button></li>`;
+      `<span class="af-cv">${esc(ev.venue)}</span>${facts(evFacts(ev, ctx, { day: it.day, noMore: true }))}</button></li>`;
   }
 
   /* ---------- карточки матчей: хозяева — гости, лига и тур, когда, стадион и три действия ---------- */
@@ -576,79 +566,16 @@
   }
   function matchItemHtml(it, ctx, o) {
     const ev = it.ev, lg = leagueLine(ev);
-    const when = formatWhen(ev, ctx, { day: it.day, row: !(o && o.withDay) });
-    const sub = [when, ev.venue, metroText(ev.metro)].filter(Boolean).join(' · ');
     return `<li class="af-mli"><div class="af-mrow"><button type="button" class="af-item af-mitem" data-af-ev="${esc(ev.id)}">${cover(ev, 'af-cov')}` +
-      `<span class="af-main"><span class="af-mlg"><span class="af-vh">Футбол. </span>${esc(lg || 'Футбол')}</span><span class="af-name">${esc(matchTitle(ev))}</span>` +
-      `<span class="af-sub">${esc(sub)}</span><span class="af-tags">${tagsHtml(ev, ctx)}</span></span></button>` +
+      `<span class="af-main"><span class="af-vh">Футбол. </span><span class="af-name">${esc(matchTitle(ev))}</span>` +
+      `<span class="af-sub">${esc([lg, ev.venue].filter(Boolean).join(', '))}</span>${facts(evFacts(ev, ctx, { day: it.day, row: !(o && o.withDay) }))}</span></button>` +
       `${matchActs(ev, o && o.mode)}</div></li>`;
   }
   function matchCardHtml(it, ctx, mode) {
     const ev = it.ev, lg = leagueLine(ev);
     return `<li class="af-cell"><div class="af-mcard"><button type="button" class="af-mbody" data-af-ev="${esc(ev.id)}">` +
-      `<span class="af-mlg"><span aria-hidden="true">⚽</span><span class="af-vh">Футбол. </span> ${esc(lg || 'Футбол')}</span>` +
-      `<span class="af-mteams">${esc(matchTitle(ev))}</span>` +
-      `<span class="af-cwhen">${esc(formatWhen(ev, ctx, { day: it.day, noMore: true }))}</span>` +
-      `<span class="af-cv">${esc(ev.venue)}</span></button>${matchActs(ev, mode, 'af-mact2')}</div></li>`;
-  }
-
-  /* ---------- лента «Ближайшие события» ---------- */
-  /* Сначала события с датой на 2 недели вперёд, плюс до двух выставок (первыми — что скоро закроются);
-     если места остаются — добираем выставками и событиями позже.
-     В каждой части предпочитаем события, отмеченные для этого повода, — события без отметки повода
-     идут только на свободные места. Внутри дня: на свидании 18+ — после остальных, затем отмеченные для повода */
-  function shelfItems(all, mode, limit, ctx) {
-    const items = filterEvents(all, { ctx, mode, when: 'all' });
-    const own = it => (it.ev.fit.includes(mode) ? 0 : 1), a18 = adultRank(mode);
-    const sameDay = (a, b) => cmp(a.day, b.day) || (a18(a) - a18(b)) || (own(a) - own(b));
-    const soon = addD(ctx.today, 13);
-    const dated = items.filter(it => !it.long && it.day <= soon);
-    const later = items.filter(it => !it.long && it.day > soon);
-    const long = items.filter(it => it.long).sort((a, b) => sameDay(a, b) || cmp(a.ev.end, b.ev.end));
-    /* n штук из list: сначала отмеченные для повода; порядок — как в list (сортировка стабильная) */
-    const pick = (list, n) => {
-      const mine = list.filter(it => !own(it)), chosen = new Set(mine.slice(0, n));
-      list.forEach(it => { if (chosen.size < n) chosen.add(it); });
-      return list.filter(it => chosen.has(it)).sort(sameDay);
-    };
-    let nLong = Math.min(2, long.length, limit);
-    const nDated = Math.min(dated.length, limit - nLong);
-    nLong = Math.min(long.length, limit - nDated);
-    const nLater = Math.min(later.length, limit - nDated - nLong);
-    return pick(dated, nDated).concat(pick(long, nLong), pick(later, nLater));
-  }
-  const SHELVES = new WeakMap();
-  function shelf(container, opts) {
-    if (!container) return 0;
-    opts = opts || {};
-    const mode = MODES.includes(opts.mode) ? opts.mode : 'date';
-    const limit = Math.max(1, Math.min(20, +opts.limit || 8));
-    const ctx = mskNow();
-    /* город — из opts.city или город интерфейса на момент отрисовки (сменили город — перерисовка покажет новый) */
-    const items = shelfItems(cityEvents(pickCity(opts.city)), mode, limit, ctx);
-    let s = SHELVES.get(container);
-    if (!s) {
-      s = {};
-      SHELVES.set(container, s);
-      container.classList.add('af-host');
-      container.addEventListener('click', e => {
-        const w = e.target.closest('[data-af-watch]');
-        if (w) { watch(w.dataset.afWatch, s.opts); return; }
-        const b = e.target.closest('[data-af-ev]');
-        if (b) { open(b.dataset.afEv, s.opts); return; }
-        if (e.target.closest('[data-af-all]') && typeof s.opts.onAll === 'function') s.opts.onAll();
-      });
-      live(() => (container.isConnected ? (shelf(container, s.opts), true) : false));
-    }
-    s.opts = Object.assign({}, opts, { mode });
-    /* прячем и атрибутом hidden, и классом .hidden — его используют страницы сайта */
-    const show = on => { container.hidden = !on; container.classList.toggle('hidden', !on); };
-    if (!items.length) { container.innerHTML = ''; show(false); return 0; }
-    show(true);
-    const all = typeof opts.onAll === 'function' ? `<button type="button" class="af-mini" data-af-all>Вся афиша${I('arrow')}</button>` : '';
-    container.innerHTML = `<div class="af af-shelf"><div class="af-shelf-head"><h3 class="af-shelf-h">Ближайшие события</h3>${all}</div>` +
-      `<ul class="af-rail">${items.map(it => cardHtml(it, ctx)).join('')}</ul></div>`;
-    return items.length;
+      `<span class="af-vh">Футбол. </span><span class="af-mteams">${esc(matchTitle(ev))}</span>` +
+      `<span class="af-cv">${esc([lg, ev.venue].filter(Boolean).join(', '))}</span>${facts([esc(formatWhen(ev, ctx, { day: it.day, noMore: true }))])}</button>${matchActs(ev, mode, 'af-mact2')}</div></li>`;
   }
 
   /* ---------- вкладка «Афиша» ----------
@@ -721,8 +648,7 @@
       get state() { return Object.assign({}, m.st); },
     };
   }
-  const chip = (k, label, n, on, cls) => `<button type="button" class="af-chip${cls ? ' ' + cls : ''}" data-af-k="${k}" aria-pressed="${on}">${label}<span class="af-n"><span class="af-vh">, </span>${n}</span></button>`;
-  const colLabel = c => `<span class="af-ce" aria-hidden="true">${COLS[c][1]}</span>${esc(COLS[c][0])}`;
+  const chip = (k, label, n, on) => `<button type="button" class="af-chip${n || on ? '' : ' af-zero'}" data-af-k="${k}" aria-pressed="${on}">${label}</button>`;
   const matchWord = n => n + ' ' + plural(n, 'матч', 'матча', 'матчей');
   function setRow(root, name, html) {
     const row = root.querySelector(`[data-af-row="${name}"]`);
@@ -783,18 +709,18 @@
     const fbAny = all.some(ev => isFootball(ev) && isUpcoming(ev, ctx));
     setRow(root, 'col', chip('col:', 'Все', inWin.length, !st.col) +
       colOrder(mode).filter(c => per[c] || st.col === c || (c === 'football' && fbAny))
-        .map(c => chip('col:' + c, colLabel(c), per[c] || 0, st.col === c)).join(''));
+        .map(c => chip('col:' + c, esc(COLS[c]), per[c] || 0, st.col === c)).join(''));
     setRow(root, 'when', WHEN.map(([id, label]) => chip('when:' + id, label, n({ when: id }), st.when === id)).join('') +
-      chip('free', 'Бесплатно', n({ free: true }), st.free, 'af-free'));
+      chip('free', 'Бесплатно', n({ free: true }), st.free));
 
-    /* «Для пацанов 21 · Все 42» — на выбранные подборку, даты и «Бесплатно»; выбранная половина = число в списке */
+    /* «Для свидания | Все» — видно, только когда без отметки повода событий больше */
     const sel = { ctx, mode, col: st.col, when: st.when, free: st.free };
     const mineL = filterEvents(all, Object.assign({}, sel, { fit: true })), anyL = filterEvents(all, Object.assign({}, sel, { fit: false }));
     const items = st.fit ? mineL : anyL;
     const fitLabel = FIT_LABEL[mode][0].toUpperCase() + FIT_LABEL[mode].slice(1);
     seg.hidden = st.fit && anyL.length === mineL.length;
-    setRow(root, 'fit', [[1, fitLabel, mineL.length], [0, 'Все', anyL.length]].map(([v, label, k]) =>
-      `<button type="button" class="af-sg" data-af-k="fit:${v}" aria-pressed="${st.fit === !!v}">${label}<span class="af-n"><span class="af-vh">: </span>${k}</span></button>`).join(''));
+    setRow(root, 'fit', [[1, fitLabel], [0, 'Все']].map(([v, label]) =>
+      `<button type="button" class="af-sg" data-af-k="fit:${v}" aria-pressed="${st.fit === !!v}">${label}</button>`).join(''));
     const say = (st.col === 'football' ? matchWord : evWord)(items.length) + (st.fit ? ' ' + FIT_LABEL[mode] : ' для любой компании');
     if (status.textContent !== say) status.textContent = say;
 
@@ -829,23 +755,30 @@
     const st = m.st, mode = m.mode;
     const base = { ctx, mode, fit: st.fit, when: 'all' };
     let html = '', n = 0;
+    const seen = new Set();
     (OVERVIEW[mode] || OVERVIEW.date).forEach(id => {
-      const smart = SMART[id];
+      const smart = SMART[id], word = x => (id === 'football' ? matchWord : evWord)(x);
+      let total = 0;
       const o = Object.assign({}, base, id === 'free' ? { free: true } : id === 'weekend' ? { when: 'weekend' } : { col: id });
       let items = filterEvents(all, o);
       if (!items.length) return;
+      total = items.length;
       if (smart) items = items.filter(it => !it.long).concat(items.filter(it => it.long));
-      const [name, emo] = smart || COLS[id], fb = id === 'football', hid = `${m.uid}-s-${id}`;
-      const word = (fb ? matchWord : evWord)(items.length);
+      const name = smart || COLS[id], fb = id === 'football', hid = `${m.uid}-s-${id}`;
+      const fresh = items.filter(it => !seen.has(it.ev.id));
+      if (smart && !fresh.length) return;
+      if (fresh.length) items = fresh;
+      const shown = items.slice(0, SHELF_N);
+      shown.forEach(it => seen.add(it.ev.id));
       // первые SHELF_SHOW лент — сразу, остальные — по кнопке «Ещё категории»: 11 лент подряд — это стена выбора
       if (n++ === SHELF_SHOW && !st.allShelves) html += '<div class="af-shs-more" hidden>';
       html += `<section class="af-tsh${fb ? ' af-tsh-fb' : ''}" aria-labelledby="${hid}"><div class="af-shelf-head">` +
-        `<h3 class="af-shelf-h" id="${hid}"><span class="af-ce" aria-hidden="true">${emo}</span>${esc(name)}<span class="af-shn"><span class="af-vh">, </span>${items.length}</span></h3>` +
-        `<button type="button" class="af-mini" data-af-col="${id}" aria-label="${esc(`${name}: смотреть все, ${word}`)}">Все${I('arrow')}</button></div>` +
-        `<ul class="af-rail${fb ? ' af-mrail' : ''}">${items.slice(0, SHELF_N).map(it => (fb ? matchCardHtml(it, ctx, mode) : cardHtml(it, ctx))).join('')}</ul></section>`;
+        `<h3 class="af-shelf-h" id="${hid}">${esc(name)}</h3>` +
+        `<button type="button" class="af-all" data-af-col="${id}" aria-label="${esc(`${name}: смотреть все, ${word(total)}`)}">Все</button></div>` +
+        `<ul class="af-rail${fb ? ' af-mrail' : ''}">${shown.map(it => (fb ? matchCardHtml(it, ctx, mode) : cardHtml(it, ctx))).join('')}</ul></section>`;
     });
     const rest = n - SHELF_SHOW;
-    if (rest > 0 && !st.allShelves) html += `</div><button type="button" class="af-more af-shs-btn" data-af-shs-more>Ещё ${rest} ${rest === 1 ? 'категория' : rest < 5 ? 'категории' : 'категорий'}${I('arrow')}</button>`;
+    if (rest > 0 && !st.allShelves) html += `</div><button type="button" class="af-more af-shs-btn" data-af-shs-more>Ещё ${rest} ${rest === 1 ? 'категория' : rest < 5 ? 'категории' : 'категорий'}</button>`;
     return `<div class="af-shs">${html}</div>`;
   }
   /* Число в списке изменилось — говорим странице (один раз на изменение) */
@@ -862,7 +795,7 @@
     const whenTry = ['when', { when: 'all' }, (x, first) => `${WHEN_EMPTY[st.when]} ничего нет. Ближайшее — ${formatWhen(first.ev, ctx, { day: first.day, noMore: true }).replace(/^(Сегодня|Завтра)/, w => w.toLowerCase())}: «${evTitle(first.ev)}».`, 'Смотреть все даты'];
     /* в подборке сначала предлагаем другие даты той же подборки, потом другие подборки */
     if (st.col && st.when !== 'all') tries.push(whenTry);
-    if (st.col) tries.push(['col', { col: '' }, x => `В подборке «${COLS[st.col][0]}»${on} ничего нет, зато в других — ${evWord(x)}.`, 'Все подборки']);
+    if (st.col) tries.push(['col', { col: '' }, x => `В подборке «${COLS[st.col]}»${on} ничего нет, зато в других — ${evWord(x)}.`, 'Все подборки']);
     if (st.free) tries.push(['free', { free: false }, x => `Бесплатного${on} нет, зато есть ${evWord(x)} с билетами.`, 'Показать платные']);
     if (st.fit) tries.push(['fit', { fit: false }, x => `${FIT_LABEL[mode][0].toUpperCase() + FIT_LABEL[mode].slice(1)}${on} ничего не подобрали, но есть ${evWord(x)} для любой компании.`, 'Показать все']);
     if (!st.col && st.when !== 'all') tries.push(whenTry);
@@ -872,21 +805,21 @@
     tries.forEach(([k, patch, text, btn]) => { const found = ways.length < 2 ? n(patch) : []; if (found.length) ways.push({ k, text: text(found.length, found[0]), btn }); });
     if (ways.length) {
       const [a, b] = ways;
-      return emptyBox('🔎', 'Ничего не нашлось', a.text, `<button type="button" class="af-btn af-primary" data-af-relax="${a.k}">${a.btn}</button>` +
+      return emptyBox('Ничего не нашлось', a.text, `<button type="button" class="af-btn af-primary" data-af-relax="${a.k}">${a.btn}</button>` +
         (b ? `<button type="button" class="af-btn af-ghost" data-af-relax="${b.k}">${b.btn}</button>` : plans));
     }
     if (filterEvents(all, { ctx, mode, fit: false, when: 'all' }).length) {
-      return emptyBox('🔎', 'Ничего не нашлось', 'По такому сочетанию фильтров событий нет.', `<button type="button" class="af-btn af-primary" data-af-relax="reset">Сбросить фильтры</button>${plans}`);
+      return emptyBox('Ничего не нашлось', 'По такому сочетанию фильтров событий нет.', `<button type="button" class="af-btn af-primary" data-af-relax="reset">Сбросить фильтры</button>${plans}`);
     }
     return noDataHtml(m);
   }
   function noDataHtml(m) {
     const plans = typeof m.opts.onPlans === 'function' ? '<button type="button" class="af-btn af-primary" data-af-plans>Смотреть готовые планы</button>' : '';
     const city = m.city || curCity();
-    const where = CITY_ALL[city] || cityConf(city).in || '';
-    return emptyBox('🗓️', 'Афиша обновляется', `Новые события появятся совсем скоро. А пока выбери готовый план на вечер — там сотни проверенных мест${where ? ' ' + where : ''}.`, plans);
+    const where = cityConf(city).in || '';
+    return emptyBox('Афиша обновляется', `Новые события скоро появятся. Пока выбери готовый план${where ? ' ' + where : ''}.`, plans);
   }
-  const emptyBox = (e, title, text, actions) => `<div class="af-empty"><span class="af-empty-e" aria-hidden="true">${e}</span><b>${esc(title)}</b><p>${esc(text)}</p>${actions ? `<div class="af-empty-act">${actions}</div>` : ''}</div>`;
+  const emptyBox = (title, text, actions) => `<div class="af-empty"><b>${esc(title)}</b><p>${esc(text)}</p>${actions ? `<div class="af-empty-act">${actions}</div>` : ''}</div>`;
 
   /* Подборка в адресе страницы (?col=football; без подборки — col=free или col=weekend, если выбраны «Бесплатно» или «Выходные»):
      ссылкой из строки браузера можно поделиться. Только когда открыта сама страница (не запись шторки) и подборку страница не задала сама */
@@ -1020,14 +953,14 @@
       return range + (ev.time ? `, начало в ${ev.time}` : '');
     }
     const d = st.day, rel = d === t ? 'Сегодня' : d === addD(t, 1) ? 'Завтра' : '';
-    return (rel ? `${rel}, ${dMonth(d, t)}` : dLong(d, t)) + (ev.time ? ', ' + ev.time : ev.tbc ? ', время уточняется' : '');
+    return (rel ? `${rel}, ${dMonth(d, t)}` : dLong(d, t)) + ', ' + (ev.time || (ev.tbc ? 'время уточняется' : 'время уточни на сайте'));
   }
   function sheetHtml(st, tok) {
     const ev = st.ev, ctx = st.ctx, t = ctx.today, place = placeOf(ev);
     const ph = photoOf(ev);
     const hero = ph && ph.s
       ? `<figure class="af-ph"><img src="${esc(ph.s)}" width="720" height="450" alt="${esc(ev.venue || (place && place.name) || ev.title)}" decoding="async">${K.photoCredit ? `<figcaption>${K.photoCredit(ph)}</figcaption>` : ''}</figure>`
-      : `<div class="af-hero afc-${ev.cat || 'other'}" aria-hidden="true"><span>${esc(ev.emoji)}</span></div>`;
+      : tile('af-hero', evCat(ev));
     let pick = '';
     if (st.days.length > 1) {
       const shown = st.days.slice(0, 12), rest = st.days.length - shown.length;
@@ -1052,18 +985,17 @@
     const cal = K.calendarLinks ? `<button type="button" class="af-btn af-ghost" data-af-cal aria-expanded="false" aria-controls="${tok}-cal">${I('calendar')}<span>В календарь</span></button>` : '';
     return `
       ${hero}
-      <p class="af-eyebrow">${esc(catName(ev))}${lg ? ` · <span class="af-lg">${esc(lg)}</span>` : ''}${ev.age ? ` · <span class="af-tag af-age${ev.age === '18+' ? ' af-a18' : ''}">${esc(ev.age)}</span>` : ''}</p>
       <h3 class="af-title" id="${tok}-t" tabindex="-1">${esc(title)}</h3>
+      ${facts([esc(catName(ev)), esc(lg), esc(ev.age)], 'af-kind')}
       <ul class="af-facts">
         <li>${I('calendar')}<span><b data-af-when>${esc(whenMain(st))}</b>${pick}</span></li>
         ${venue || ev.addr ? `<li>${I('pin')}<span><a class="af-venue" href="${venueMap(ev)}" target="_blank" rel="noopener"><b>${esc(venue)}</b></a>` +
-          `<span class="af-dim">${esc([ev.addr, metro].filter(Boolean).join(' · '))}</span>${placeLink}</span></li>` : ''}
-        <li>${I('ticket')}<span><b>${esc(priceFull || (src ? 'Цена — ' + src.on : 'Цену уточни у площадки'))}</b></span></li>
-        ${ev.reg ? `<li><span aria-hidden="true">📝</span><span><b>Нужна регистрация</b>${ev.regOpen && ev.regOpen >= t ? `<span class="af-dim">откроется ${esc(dayLabel(ev.regOpen, t))}</span>${K.calendarLinks ? `<a class="af-btn af-ghost af-sm af-remind" data-af-remind href="#" download="${esc(ev.id)}-reg.ics" data-af-t="event_reg">⏰ Напомнить в 10:00</a>` : ''}` : '<span class="af-dim">ссылка — на странице события</span>'}</span></li>` : ''}
+          `<span class="af-dim">${esc([ev.addr, metro].filter(Boolean).join(', '))}</span>${placeLink}</span></li>` : ''}
+        ${priceFull && priceFull === priceText(ev) ? '' : `<li>${I('ticket')}<span><b>${esc(priceFull || (src ? 'Цена — ' + src.on : 'Цену уточни у площадки'))}</b></span></li>`}
+        ${ev.reg ? `<li>${I('check')}<span><b>Нужна регистрация</b>${ev.regOpen && ev.regOpen >= t ? `<span class="af-dim">откроется ${esc(dayLabel(ev.regOpen, t))}</span>${K.calendarLinks ? `<a class="af-btn af-ghost af-sm af-remind" data-af-remind href="#" download="${esc(ev.id)}-reg.ics" data-af-t="event_reg">Напомнить в 10:00</a>` : ''}` : '<span class="af-dim">ссылка — на странице события</span>'}</span></li>` : ''}
       </ul>
       ${ev.note ? `<p class="af-note">${esc(ev.note)}</p>` : ''}
       <div class="af-actions">
-        <a class="af-btn af-primary" href="${inviteUrl(ev.id, st.mode)}" data-af-t="event_invite"><span>${fb ? 'Позвать на матч' : 'Позвать на событие'}</span>${I('arrow')}</a>
         ${fb ? `<button type="button" class="af-btn af-ghost" data-af-watch="${esc(ev.id)}" aria-label="Где смотреть матч: бары с трансляциями">${I('tv')}<span>Где смотреть матч</span></button>` : ''}
         ${tickets || cal ? `<div class="af-row${tickets && cal ? '' : ' af-one'}">${tickets}${cal}</div>` : ''}
         ${cal ? `<div class="af-cal" id="${tok}-cal" hidden>
@@ -1077,11 +1009,11 @@
         <p class="af-live" role="status" aria-live="polite"></p>
       </div>
       ${ev.lat != null ? `<section class="af-near" aria-labelledby="${tok}-n">
-        <h4 id="${tok}-n">План вокруг события</h4>
-        <p class="af-dim">Куда зайти до начала или после — пешком от площадки.</p>
+        <h4 id="${tok}-n">Рядом с площадкой</h4>
         <div data-af-near>${nearHtml(st)}</div>
       </section>` : ''}
-      <p class="af-disc">Даты, время и цены могут измениться — перед походом проверь их ${src ? src.on : 'у площадки'}.</p>`;
+      <p class="af-disc">Даты, время и цены могут измениться, проверь их ${src ? src.on : 'у площадки'}.</p>
+      <div class="sheet-cta">${priceText(ev) ? `<span><b>${esc(priceText(ev))}</b></span>` : ''}<a class="af-btn af-primary" href="${inviteUrl(ev.id, st.mode)}" data-af-t="event_invite"><span>${fb ? 'Позвать на матч' : 'Позвать на событие'}</span></a></div>`;
   }
   function nearHtml(st) {
     const ev = st.ev, R = window.KudaReviews;
@@ -1098,8 +1030,8 @@
       const name = onPlace
         ? `<button type="button" class="af-np-name" data-af-place="${esc(x.id)}">${esc(p.name)}</button>`
         : `<a class="af-np-name" href="${placeHref(x.id, ev.city)}">${esc(p.name)}</a>`;
-      return `<li class="af-np"><span class="af-np-e${ph && ph.t ? ' af-phc' : ''}" aria-hidden="true">${ph && ph.t ? `<img src="${esc(ph.t)}" width="240" height="240" alt="" loading="lazy" decoding="async">` : esc(p.emoji)}</span>` +
-        `<span class="af-np-main">${name}<span class="af-np-sub">${x.walk} мин пешком · ${esc(String(p.kind || '').split(' · ')[0])}${badge ? ' ' + badge : ''}</span></span>` +
+      return `<li class="af-np"><span class="af-np-e${ph && ph.t ? ' af-phc' : ''}" aria-hidden="true">${ph && ph.t ? `<img src="${esc(ph.t)}" width="240" height="240" alt="" loading="lazy" decoding="async">` : K.catIcon ? K.catIcon(K.catOf(p)) : ''}</span>` +
+        `<span class="af-np-main">${name}${facts([esc(String(p.kind || '').split(' · ')[0]), `${x.walk} мин пешком`, badge], 'af-np-sub')}</span>` +
         `<a class="af-np-go" href="${walkRoute(ev, p)}" target="_blank" rel="noopener" data-af-t="event_plan" data-af-v="${esc(x.id)}" aria-label="Маршрут пешком от площадки до «${esc(p.name)}»">${I('route')}</a></li>`;
     }).join('')}</ul>`;
   }
@@ -1113,7 +1045,7 @@
     sug = sug.filter(it => !it.long).concat(sug.filter(it => it.long)).slice(0, 3);
     const all = typeof st.opts.onAll === 'function' ? '<button type="button" class="af-btn af-primary" data-af-all>Вся афиша</button>' : '';
     const plans = typeof st.opts.onPlans === 'function' ? `<button type="button" class="af-btn ${all ? 'af-ghost' : 'af-primary'}" data-af-plans>Готовые планы на вечер</button>` : '';
-    return `<div class="af-gone"><span class="af-empty-e" aria-hidden="true">🕰️</span>
+    return `<div class="af-gone">
         <h3 class="af-title" id="${tok}-t" tabindex="-1">${ev ? 'Это событие уже прошло' : 'Такого события нет в афише'}</h3>
         <p class="af-note">${ev ? `«${esc(evTitle(ev))}» уже закончилось.` : 'Возможно, его отменили или ссылка устарела.'}${sug.length ? ' Вот что идёт в ближайшие дни:' : ''}</p></div>
       ${sug.length ? `<ul class="af-items">${sug.map(it => itemHtml(it, ctx, { withDay: true })).join('')}</ul>` : ''}
@@ -1164,8 +1096,8 @@
           const name = onPlace
             ? `<button type="button" class="af-np-name" data-af-place="${esc(x.id)}">${esc(p.name)}</button>`
             : `<a class="af-np-name" href="${placeHref(x.id, city)}">${esc(p.name)}</a>`;
-          return `<li class="af-np"><span class="af-np-e${ph && ph.t ? ' af-phc' : ''}" aria-hidden="true">${ph && ph.t ? `<img src="${esc(ph.t)}" width="240" height="240" alt="" loading="lazy" decoding="async">` : esc(p.emoji || '🍺')}</span>` +
-            `<span class="af-np-main">${name}<span class="af-np-sub">${esc(String(p.kind || '').split(' · ')[0])} · ${kmText(x.dist)} ${fromWord}${badge ? ' ' + badge : ''}</span></span>` +
+          return `<li class="af-np"><span class="af-np-e${ph && ph.t ? ' af-phc' : ''}" aria-hidden="true">${ph && ph.t ? `<img src="${esc(ph.t)}" width="240" height="240" alt="" loading="lazy" decoding="async">` : K.catIcon ? K.catIcon(K.catOf(p)) : ''}</span>` +
+            `<span class="af-np-main">${name}${facts([esc(String(p.kind || '').split(' · ')[0]), `${kmText(x.dist)} ${fromWord}`, badge], 'af-np-sub')}</span>` +
             `<a class="af-np-go" href="${barRoute(city, near, p, x.dist)}" target="_blank" rel="noopener" data-af-t="event_watch_route" data-af-v="${esc(x.id)}" aria-label="Маршрут до «${esc(p.name)}»">${I('route')}</a></li>`;
         }).join('')}</ul>`;
     }
@@ -1176,15 +1108,14 @@
   function watchHtml(st, tok) {
     const ev = st.ev, lg = leagueLine(ev);
     const when = formatWhen(ev, st.ctx, { day: st.day, noMore: true });
-    return `<p class="af-eyebrow">Где смотреть${lg ? ` · <span class="af-lg">${esc(lg)}</span>` : ''}</p>
-      <h3 class="af-title" id="${tok}-t" tabindex="-1">${esc(matchTitle(ev))}</h3>
-      <p class="af-dim af-wsub">${esc([when, ev.venue].filter(Boolean).join(' · '))}</p>
+    return `<h3 class="af-title" id="${tok}-t" tabindex="-1">Где смотреть ${esc(matchTitle(ev))}</h3>
+      ${facts([esc(when), esc(lg)], 'af-kind')}
       <div class="af-watch" data-af-wl>${watchListHtml(st)}</div>
       <div class="af-actions">
-        <a class="af-btn af-primary" href="${inviteUrl(ev.id, st.mode)}" data-af-t="event_invite"><span>Позвать смотреть вместе</span>${I('arrow')}</a>
+        <a class="af-btn af-primary" href="${inviteUrl(ev.id, st.mode)}" data-af-t="event_invite"><span>Позвать смотреть вместе</span></a>
         <button type="button" class="af-btn af-ghost" data-af-ev="${esc(ev.id)}">${I('ticket')}<span>К матчу: билеты и детали</span></button>
       </div>
-      <p class="af-disc">Не каждый бар показывает каждый матч — перед походом уточни трансляцию и забронируй стол.</p>`;
+      <p class="af-disc">Не каждый бар показывает каждый матч: уточни трансляцию и забронируй стол.</p>`;
   }
   /* Открыть «Где смотреть» для матча id (для другого события — его карточку). false — матч прошёл или его нет */
   function watch(id, opts) {
@@ -1435,11 +1366,11 @@
   }
 
   window.KudaAfisha = {
-    count, shelf, mount, open, handleDeepLink, upcoming, watch,
+    count, mount, open, handleDeepLink, upcoming, watch,
     /* чистые функции — для тестов */
     _test: {
       normalize, filterEvents, groupByDay, nearbyPlaces, formatWhen, priceText, windowOf, nextDay, upcomingDays,
-      dayLabel, mskNow, shelfItems, itemHtml, cardHtml, isFree, isAdult, shareUrl, inviteUrl, ticketSource, sheetHtml, CATS, WHEN,
+      dayLabel, mskNow, itemHtml, cardHtml, isFree, isAdult, shareUrl, inviteUrl, ticketSource, sheetHtml, CATS, WHEN,
       COLS, OVERVIEW, inCol, isFootball, matchTitle, matchCardHtml, matchItemHtml, watchPlaces, showsMatches, nearPoint, watchHtml,
       cityEvents, autoWhen, overviewHtml, curCity, kmText, routeTo, venueMap,
       setClock: fn => { clock = typeof fn === 'function' ? fn : () => new Date(); },

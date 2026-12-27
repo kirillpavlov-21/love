@@ -3,2108 +3,2108 @@
  "site": "https://kirillpavlov-21.github.io/love/",
  "files": {
   "spb/seo.css": {
-   "sha": "0fbd3c0cbd295fbe",
-   "lastmod": "2026-10-19"
+   "sha": "fb66d03d3bac2657",
+   "lastmod": "2026-12-27"
   },
   "spb/weekend.ics": {
-   "sha": "a95a2f421ee40240",
-   "lastmod": "2026-12-14"
+   "sha": "aaddb3c74a92e6f9",
+   "lastmod": "2026-12-28"
   },
   "spb/svidanie/index.html": {
-   "sha": "26404d265b3b74f2",
-   "lastmod": "2026-12-15"
+   "sha": "a900787246f86fd4",
+   "lastmod": "2026-12-28"
   },
   "spb/pervoe-svidanie/index.html": {
-   "sha": "dfc5562b0adad79c",
-   "lastmod": "2026-12-14"
+   "sha": "51c0036beb0b9e43",
+   "lastmod": "2026-12-27"
   },
   "spb/nedorogoe-svidanie/index.html": {
-   "sha": "d62746d45d1f1391",
-   "lastmod": "2026-12-15"
+   "sha": "ce8e62d5c848827d",
+   "lastmod": "2026-12-28"
   },
   "spb/s-druzyami/index.html": {
-   "sha": "876007120e850f04",
-   "lastmod": "2026-12-15"
+   "sha": "b4ff825fe0f3b8cf",
+   "lastmod": "2026-12-28"
   },
   "spb/devichnik/index.html": {
-   "sha": "e9c9397fd82232f9",
-   "lastmod": "2026-12-15"
+   "sha": "17f3fd66f50ebf4a",
+   "lastmod": "2026-12-28"
   },
   "spb/segodnya/index.html": {
-   "sha": "cc2742beed6b715b",
-   "lastmod": "2026-12-15"
+   "sha": "42f33dc502ec1b83",
+   "lastmod": "2026-12-28"
   },
   "spb/vyhodnye/index.html": {
-   "sha": "219f992cb2f93eae",
-   "lastmod": "2026-12-15"
+   "sha": "db868b89e0ad2669",
+   "lastmod": "2026-12-28"
   },
   "spb/vecherom-posle-raboty/index.html": {
-   "sha": "8f82d91b6436bd38",
-   "lastmod": "2026-12-15"
+   "sha": "5e8549af2b14b3c1",
+   "lastmod": "2026-12-28"
   },
   "spb/pozdno-vecherom/index.html": {
-   "sha": "4651c4f597f5e971",
-   "lastmod": "2026-12-15"
+   "sha": "73ce7ad2e05b41d5",
+   "lastmod": "2026-12-28"
   },
   "spb/halloween/index.html": {
-   "sha": "e21a2359e2e891e0",
-   "lastmod": "2026-12-15"
+   "sha": "784913316f74a191",
+   "lastmod": "2026-12-28"
   },
   "spb/novyj-god/index.html": {
-   "sha": "9666b5d3269a3126",
-   "lastmod": "2026-12-15"
+   "sha": "cdefce883eebb5ab",
+   "lastmod": "2026-12-28"
   },
   "spb/osen/index.html": {
-   "sha": "a4d529aed346c4bc",
-   "lastmod": "2026-12-14"
+   "sha": "696cfaca38d3c677",
+   "lastmod": "2026-12-28"
   },
   "spb/zima/index.html": {
-   "sha": "af02a85f68d9d9f2",
-   "lastmod": "2026-12-14"
+   "sha": "44b1c465d529a9ec",
+   "lastmod": "2026-12-28"
   },
   "spb/restorany/index.html": {
-   "sha": "f188ec38f1fde5b6",
-   "lastmod": "2026-12-15"
+   "sha": "c172f8aa53795029",
+   "lastmod": "2026-12-27"
   },
   "spb/kofejni/index.html": {
-   "sha": "52c394b397bd6bd6",
-   "lastmod": "2026-12-14"
+   "sha": "51900cba9fd2570a",
+   "lastmod": "2026-12-27"
   },
   "spb/bary/index.html": {
-   "sha": "76e08876f4dbf840",
-   "lastmod": "2026-12-15"
+   "sha": "4c0567cb8079b2ab",
+   "lastmod": "2026-12-27"
   },
   "spb/parki/index.html": {
-   "sha": "63e48004f089e7c4",
-   "lastmod": "2026-12-14"
+   "sha": "08b29ce2f0c39e56",
+   "lastmod": "2026-12-28"
   },
   "spb/muzei/index.html": {
-   "sha": "5ba8c0fa449dcfd7",
-   "lastmod": "2026-12-15"
+   "sha": "1c28c43fad05832d",
+   "lastmod": "2026-12-28"
   },
   "spb/teatry/index.html": {
-   "sha": "dca7044292463134",
-   "lastmod": "2026-12-15"
+   "sha": "de30807f01322c0d",
+   "lastmod": "2026-12-28"
   },
   "spb/kvesty/index.html": {
-   "sha": "a5571f4d254aa62a",
-   "lastmod": "2026-12-14"
+   "sha": "8bcac6e46c0abd98",
+   "lastmod": "2026-12-27"
   },
   "spb/bani/index.html": {
-   "sha": "7295287225d62d50",
-   "lastmod": "2026-12-14"
+   "sha": "9c498783ff868f3e",
+   "lastmod": "2026-12-27"
   },
   "spb/karaoke/index.html": {
-   "sha": "be584d8f3120ba07",
-   "lastmod": "2026-12-14"
+   "sha": "1806a9a819225b85",
+   "lastmod": "2026-12-27"
   },
   "spb/krishi-i-panoramy/index.html": {
-   "sha": "3b5c1e8693552162",
-   "lastmod": "2026-12-14"
+   "sha": "6f588c78e369e9aa",
+   "lastmod": "2026-12-27"
   },
   "spb/kompyuternye-kluby/index.html": {
-   "sha": "26e4710721c20ff1",
-   "lastmod": "2026-12-14"
+   "sha": "3a4844a2a38b59e0",
+   "lastmod": "2026-12-27"
   },
   "spb/koncerty/index.html": {
-   "sha": "0a40ba95ad2da238",
-   "lastmod": "2026-12-15"
+   "sha": "6ef2e76f28a4ab98",
+   "lastmod": "2026-12-28"
   },
   "spb/spektakli/index.html": {
-   "sha": "e9de24b226805362",
-   "lastmod": "2026-12-15"
+   "sha": "40846ca3d2b6eb47",
+   "lastmod": "2026-12-28"
   },
   "spb/vystavki/index.html": {
-   "sha": "7ec91ee647323281",
-   "lastmod": "2026-12-15"
+   "sha": "024a6e251e34c598",
+   "lastmod": "2026-12-28"
   },
   "spb/stendap/index.html": {
-   "sha": "2bef626865d4566c",
-   "lastmod": "2026-12-15"
+   "sha": "7aae8f793263be30",
+   "lastmod": "2026-12-28"
   },
   "spb/futbol/index.html": {
-   "sha": "be5a19d30ffcb77f",
-   "lastmod": "2026-12-15"
+   "sha": "dcee48ff439057ff",
+   "lastmod": "2026-12-28"
   },
   "spb/kuda-shodit-centr/index.html": {
-   "sha": "d06555b52ce19647",
-   "lastmod": "2026-12-15"
+   "sha": "829a10caa20483fc",
+   "lastmod": "2026-12-27"
   },
   "spb/kuda-shodit-petrogradskaya-storona/index.html": {
-   "sha": "fe87ed1bcd0fd768",
-   "lastmod": "2026-12-14"
+   "sha": "322f620f1be16f87",
+   "lastmod": "2026-12-27"
   },
   "spb/kuda-shodit-vasilevskij-ostrov/index.html": {
-   "sha": "50917363d480ccab",
-   "lastmod": "2026-12-15"
+   "sha": "4235e59da1a21d93",
+   "lastmod": "2026-12-27"
   },
   "spb/kuda-shodit-sever/index.html": {
-   "sha": "8e3939e642994899",
-   "lastmod": "2026-12-14"
+   "sha": "3d3f83ef26eda7dc",
+   "lastmod": "2026-12-27"
   },
   "spb/kuda-shodit-primorskij-rajon/index.html": {
-   "sha": "ade438a1413ba19f",
-   "lastmod": "2026-12-14"
+   "sha": "96fe730a09695030",
+   "lastmod": "2026-12-27"
   },
   "spb/kuda-shodit-yug/index.html": {
-   "sha": "d2f1a39de93bb4fc",
-   "lastmod": "2026-12-14"
+   "sha": "19161d7fdab0c6fc",
+   "lastmod": "2026-12-27"
   },
   "spb/kuda-shodit-prigorody/index.html": {
-   "sha": "e7a7a70718a3a0e2",
-   "lastmod": "2026-12-14"
+   "sha": "c62d8e010c2921b3",
+   "lastmod": "2026-12-27"
   },
   "spb/kuda-shodit-u-metro-admiraltejskaya/index.html": {
-   "sha": "4574941c5f7e440f",
-   "lastmod": "2026-12-14"
+   "sha": "f493b5c790839368",
+   "lastmod": "2026-12-27"
   },
   "spb/kuda-shodit-u-metro-baltijskaya/index.html": {
-   "sha": "4bbd5c1a81132ed6",
-   "lastmod": "2026-12-14"
+   "sha": "a68ef24a8124f176",
+   "lastmod": "2026-12-27"
   },
   "spb/kuda-shodit-u-metro-begovaya/index.html": {
-   "sha": "94acb742713cc51b",
-   "lastmod": "2026-11-24"
+   "sha": "bf70adeed9b9346d",
+   "lastmod": "2026-12-27"
   },
   "spb/kuda-shodit-u-metro-vasileostrovskaya/index.html": {
-   "sha": "6f3a7c449f7620ba",
-   "lastmod": "2026-12-15"
+   "sha": "b72ca1bb274d59b5",
+   "lastmod": "2026-12-27"
   },
   "spb/kuda-shodit-u-metro-vladimirskaya/index.html": {
-   "sha": "d4addf22892371c0",
-   "lastmod": "2026-12-14"
+   "sha": "ed8afaa7490d3af0",
+   "lastmod": "2026-12-27"
   },
   "spb/kuda-shodit-u-metro-gornyj-institut/index.html": {
-   "sha": "6c7579d6b823f753",
-   "lastmod": "2026-12-15"
+   "sha": "15b7f870956a42ed",
+   "lastmod": "2026-12-27"
   },
   "spb/kuda-shodit-u-metro-gorkovskaya/index.html": {
-   "sha": "4868eac753114254",
-   "lastmod": "2026-12-14"
+   "sha": "93227ab28b2bf644",
+   "lastmod": "2026-12-27"
   },
   "spb/kuda-shodit-u-metro-gostinyj-dvor/index.html": {
-   "sha": "0c6aa360510b3f47",
-   "lastmod": "2026-12-14"
+   "sha": "84812ca2cd114273",
+   "lastmod": "2026-12-27"
   },
   "spb/kuda-shodit-u-metro-dostoevskaya/index.html": {
-   "sha": "fe7e6597fa47c939",
-   "lastmod": "2026-12-14"
+   "sha": "cad6c8a27b8b9240",
+   "lastmod": "2026-12-27"
   },
   "spb/kuda-shodit-u-metro-mayakovskaya/index.html": {
-   "sha": "ecef0025a4c5c01a",
-   "lastmod": "2026-12-14"
+   "sha": "e8913aab3b8647d9",
+   "lastmod": "2026-12-27"
   },
   "spb/kuda-shodit-u-metro-moskovskaya/index.html": {
-   "sha": "ec4c582abfffdd14",
-   "lastmod": "2026-12-14"
+   "sha": "b7d9e61809526d8b",
+   "lastmod": "2026-12-27"
   },
   "spb/kuda-shodit-u-metro-narvskaya/index.html": {
-   "sha": "0522b482587d94d1",
-   "lastmod": "2026-12-14"
+   "sha": "f8c533a08a3fecd9",
+   "lastmod": "2026-12-27"
   },
   "spb/kuda-shodit-u-metro-nevskij-prospekt/index.html": {
-   "sha": "829fec12fafb676d",
-   "lastmod": "2026-12-15"
+   "sha": "697b71deb35c4c9d",
+   "lastmod": "2026-12-27"
   },
   "spb/kuda-shodit-u-metro-petrogradskaya/index.html": {
-   "sha": "706a71ad80e37d1e",
-   "lastmod": "2026-12-14"
+   "sha": "131307c4eb417651",
+   "lastmod": "2026-12-27"
   },
   "spb/kuda-shodit-u-metro-ploschad-vosstaniya/index.html": {
-   "sha": "de658cc789fd3ff1",
-   "lastmod": "2026-12-14"
+   "sha": "53cdded5e242613c",
+   "lastmod": "2026-12-27"
   },
   "spb/kuda-shodit-u-metro-ploschad-lenina/index.html": {
-   "sha": "c369e38be2da2250",
-   "lastmod": "2026-12-14"
+   "sha": "c0b094e06c57d77d",
+   "lastmod": "2026-12-27"
   },
   "spb/kuda-shodit-u-metro-sadovaya/index.html": {
-   "sha": "af0ee766e6ed0d95",
-   "lastmod": "2026-12-14"
+   "sha": "e07765f4f92aa499",
+   "lastmod": "2026-12-27"
   },
   "spb/kuda-shodit-u-metro-sennaya-ploschad/index.html": {
-   "sha": "1a3d8e8fec606ea6",
-   "lastmod": "2026-12-15"
+   "sha": "546b4456d1a8c023",
+   "lastmod": "2026-12-27"
   },
   "spb/kuda-shodit-u-metro-sportivnaya/index.html": {
-   "sha": "eb2d1500b0e610b3",
-   "lastmod": "2026-12-14"
+   "sha": "7cd514af345502e7",
+   "lastmod": "2026-12-27"
   },
   "spb/kuda-shodit-u-metro-tehnologicheskij-institut/index.html": {
-   "sha": "5b402a9c008144c3",
-   "lastmod": "2026-12-14"
+   "sha": "fa50b31146753e82",
+   "lastmod": "2026-12-27"
   },
   "spb/kuda-shodit-u-metro-chyornaya-rechka/index.html": {
-   "sha": "931a8494d90c7b82",
-   "lastmod": "2026-12-14"
+   "sha": "7afec232b8e34ff3",
+   "lastmod": "2026-12-27"
   },
   "spb/kuda-shodit-u-metro-chernyshevskaya/index.html": {
-   "sha": "5457d0b5f05caa0e",
-   "lastmod": "2026-12-14"
+   "sha": "3b0fa45caea08637",
+   "lastmod": "2026-12-27"
   },
   "spb/kuda-shodit-u-metro-chkalovskaya/index.html": {
-   "sha": "73a321eabef2a4ed",
-   "lastmod": "2026-12-14"
+   "sha": "540a9d6c34791056",
+   "lastmod": "2026-12-27"
   },
   "spb/kompyuternye-kluby-centr/index.html": {
-   "sha": "dcbb02e61efe984e",
-   "lastmod": "2026-12-14"
+   "sha": "87d38d5b8f425a7a",
+   "lastmod": "2026-12-27"
   },
   "spb/kompyuternye-kluby-u-metro-ploschad-aleksandra-nevskogo/index.html": {
-   "sha": "6da83072559b8365",
-   "lastmod": "2026-11-24"
+   "sha": "0178af21c57ae710",
+   "lastmod": "2026-12-27"
   },
   "spb/kompyuternye-kluby-u-metro-ploschad-vosstaniya/index.html": {
-   "sha": "8ef73fda9b9a65c1",
-   "lastmod": "2026-11-24"
+   "sha": "6050c306180c38b0",
+   "lastmod": "2026-12-27"
   },
   "spb/kompyuternye-kluby-u-metro-pushkinskaya/index.html": {
-   "sha": "a51777df3e16bffe",
-   "lastmod": "2026-11-24"
+   "sha": "2016ec0df8384766",
+   "lastmod": "2026-12-27"
   },
   "spb/index.html": {
-   "sha": "779f905af4684366",
-   "lastmod": "2026-12-15"
+   "sha": "0f0253483eeaf31a",
+   "lastmod": "2026-12-28"
   },
   "spb/m/spb-33/index.html": {
-   "sha": "3d481301eefc2463",
-   "lastmod": "2026-11-24"
+   "sha": "30bcfd58e918f336",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-academia-bar-shuvaloff/index.html": {
-   "sha": "b6d7f03bbfa1dc39",
-   "lastmod": "2026-12-14"
+   "sha": "d8758f8c17a273e2",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-addict/index.html": {
-   "sha": "ae93ec058ae47e81",
-   "lastmod": "2026-12-14"
+   "sha": "50978c49ba04c544",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-af-brew/index.html": {
-   "sha": "e2fb18c40804876d",
-   "lastmod": "2026-12-14"
+   "sha": "b64d9891a690f1c9",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-akvapark-piterlend/index.html": {
-   "sha": "098e1565094125bb",
-   "lastmod": "2026-12-14"
+   "sha": "bae51ef2d77e5070",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-aleksandrinskiy-teatr/index.html": {
-   "sha": "eb4aff8401c972d7",
-   "lastmod": "2026-12-15"
+   "sha": "d06de1a559cb5751",
+   "lastmod": "2026-12-28"
   },
   "spb/m/spb-aleksandro-nevskaya-lavra/index.html": {
-   "sha": "7ebb7500461a68e5",
-   "lastmod": "2026-12-14"
+   "sha": "5274ab7abc9f00d4",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-aleksandrovskiy-park/index.html": {
-   "sha": "9443d97822e1df00",
-   "lastmod": "2026-12-14"
+   "sha": "02c33d599598aa7d",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-aleksandrovskiy-park-pushkin/index.html": {
-   "sha": "99df13ae77986032",
-   "lastmod": "2026-12-14"
+   "sha": "19c0a8fab43878f9",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-aleksandrovskiy-sad/index.html": {
-   "sha": "745e477750559173",
-   "lastmod": "2026-12-14"
+   "sha": "20d85dfd8d68120c",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-almak/index.html": {
-   "sha": "36a2a550dbf0e2e2",
-   "lastmod": "2026-11-24"
+   "sha": "de75ca47395ac885",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-am-saint/index.html": {
-   "sha": "93e4bad464bc9baa",
-   "lastmod": "2026-12-14"
+   "sha": "b100f26e25211fff",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-animals/index.html": {
-   "sha": "8bce9cc8ec20013d",
-   "lastmod": "2026-12-14"
+   "sha": "57fcd2c4977c1be5",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-annenkirkhe/index.html": {
-   "sha": "1f9340ae59dfa637",
-   "lastmod": "2026-12-15"
+   "sha": "7997b2da8bed965b",
+   "lastmod": "2026-12-28"
   },
   "spb/m/spb-arkhitektor/index.html": {
-   "sha": "8548c08b9ec7c4b2",
-   "lastmod": "2026-12-14"
+   "sha": "b16a42962822e040",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-art-borey/index.html": {
-   "sha": "92ffbda7e5f67b76",
-   "lastmod": "2026-12-14"
+   "sha": "4d7cc46b9d477606",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-art-pushkinskaya/index.html": {
-   "sha": "57522e9c2be1af3d",
-   "lastmod": "2026-12-14"
+   "sha": "5272443f22c78176",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-artmuza/index.html": {
-   "sha": "95cf3837388c8a8c",
-   "lastmod": "2026-12-15"
+   "sha": "1d7870abea1cd0fa",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-aster/index.html": {
-   "sha": "c8e98f5753fa9224",
-   "lastmod": "2026-12-14"
+   "sha": "a82c6a8c467bb0d1",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-atom-heart/index.html": {
-   "sha": "fe342762295b2a29",
-   "lastmod": "2026-12-14"
+   "sha": "598693a7cf39c64d",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-aurora-concert/index.html": {
-   "sha": "06496cd66220881a",
-   "lastmod": "2026-12-15"
+   "sha": "bb7f84b741c8471f",
+   "lastmod": "2026-12-28"
   },
   "spb/m/spb-avcd/index.html": {
-   "sha": "a404194d9872bdf3",
-   "lastmod": "2026-12-14"
+   "sha": "e8cd3e7c47e5c3fd",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-ba/index.html": {
-   "sha": "46a4d1079bf8c7c3",
-   "lastmod": "2026-12-14"
+   "sha": "4f71d524395d8379",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-babka/index.html": {
-   "sha": "7e5011d4ae2896b5",
-   "lastmod": "2026-12-14"
+   "sha": "c1aaa1ba8b296fa8",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-balovni-sudby/index.html": {
-   "sha": "039c59fc5d5032d1",
-   "lastmod": "2026-12-14"
+   "sha": "b962f50489dcc36a",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-bani-yaroslavskom/index.html": {
-   "sha": "9c8d70e9e0988bbf",
-   "lastmod": "2026-11-24"
+   "sha": "0757bc9a005056b3",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-banschiki/index.html": {
-   "sha": "50f94c9cac94e31f",
-   "lastmod": "2026-12-14"
+   "sha": "ef3707aa5533378b",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-banya-vodoley/index.html": {
-   "sha": "e8ff9674625fefb9",
-   "lastmod": "2026-12-14"
+   "sha": "7be9899282b0c779",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-bar-vitya/index.html": {
-   "sha": "a7c3decb53582f22",
-   "lastmod": "2026-12-14"
+   "sha": "429811edd35a2b9d",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-baski-monegaski/index.html": {
-   "sha": "967cb7325ab7cc32",
-   "lastmod": "2026-11-24"
+   "sha": "27896e9f14212e2b",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-bdt-tovstonogova/index.html": {
-   "sha": "6d3a844aae378ef9",
-   "lastmod": "2026-12-15"
+   "sha": "5443754cfe79fc63",
+   "lastmod": "2026-12-28"
   },
   "spb/m/spb-bekitser/index.html": {
-   "sha": "aac7f4e8fcdff7a3",
-   "lastmod": "2026-12-14"
+   "sha": "85a85d8c6a2734d8",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-bellevue/index.html": {
-   "sha": "5f34bb79a0fb2ebd",
-   "lastmod": "2026-12-14"
+   "sha": "f78aa8d6ac1dc7fa",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-bertgold/index.html": {
-   "sha": "486c4761049e7373",
-   "lastmod": "2026-12-14"
+   "sha": "f7e3b45d2f852ab2",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-big-wine/index.html": {
-   "sha": "37713e5d0248aca7",
-   "lastmod": "2026-11-24"
+   "sha": "adfa7bd572840f64",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-biografiya/index.html": {
-   "sha": "9e8fc017ab694f01",
-   "lastmod": "2026-12-14"
+   "sha": "3fc3b3c7072728b5",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-bkz-oktyabrskiy/index.html": {
-   "sha": "775bb57bfdd888df",
-   "lastmod": "2026-12-15"
+   "sha": "51e95840a31c751a",
+   "lastmod": "2026-12-28"
   },
   "spb/m/spb-blackchops/index.html": {
-   "sha": "0562934689ece3b0",
-   "lastmod": "2026-12-14"
+   "sha": "4ee12cafbb475cc0",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-bliny-da-pyshki/index.html": {
-   "sha": "170f4c00ec386692",
-   "lastmod": "2026-12-14"
+   "sha": "975943db439707cb",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-bogoslovka/index.html": {
-   "sha": "3ea8a09d1a84dc0b",
-   "lastmod": "2026-12-14"
+   "sha": "5a550ee9f0f2b40f",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-bolshoy-filarmonii/index.html": {
-   "sha": "3e6a58f09704b9ee",
-   "lastmod": "2026-12-15"
+   "sha": "e3ab4f4463c8f5f3",
+   "lastmod": "2026-12-28"
   },
   "spb/m/spb-botanicheskiy-sad/index.html": {
-   "sha": "d9eb1da8f3b36e69",
-   "lastmod": "2026-12-14"
+   "sha": "cc33346e0e86a234",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-bouling-tipanova/index.html": {
-   "sha": "2aa36b5a2bff0d78",
-   "lastmod": "2026-11-24"
+   "sha": "13a415b01c46b1a4",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-bouling-v-tk-sennaya/index.html": {
-   "sha": "a9dd9fb36c56f5d1",
-   "lastmod": "2026-12-14"
+   "sha": "7b30ff50ab41cf2e",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-bourgeois-bohemians/index.html": {
-   "sha": "1eaf0ba0bf1d2883",
-   "lastmod": "2026-12-14"
+   "sha": "0e249d3a7e582a7b",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-brasserie-by/index.html": {
-   "sha": "0fbc5ab3093452f4",
-   "lastmod": "2026-12-15"
+   "sha": "e498b0ef426d0c30",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-brewmen-taproom/index.html": {
-   "sha": "e3a8710119c442ea",
-   "lastmod": "2026-12-15"
+   "sha": "cd201b9440f74836",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-brodyachaya-sobaka/index.html": {
-   "sha": "9105d5aca37121f9",
-   "lastmod": "2026-12-14"
+   "sha": "8881ce5a9bb878a8",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-brooms/index.html": {
-   "sha": "de6fb126a7cef1e4",
-   "lastmod": "2026-12-14"
+   "sha": "05bd315923e83fbc",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-budem-znakomy/index.html": {
-   "sha": "6c9e1e88bda66a17",
-   "lastmod": "2026-12-14"
+   "sha": "551dd3c2d63a1c88",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-bushe/index.html": {
-   "sha": "8d8b6931fcb5c648",
-   "lastmod": "2026-12-14"
+   "sha": "27bff17dbdf468b5",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-buterbrodnaya/index.html": {
-   "sha": "c72e39d1e50e9e24",
-   "lastmod": "2026-11-24"
+   "sha": "45ee46e47b9246ce",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-caf-claret/index.html": {
-   "sha": "c77de091d9b1ac1f",
-   "lastmod": "2026-12-14"
+   "sha": "fcb89c34fb4290ba",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-cafe-alto/index.html": {
-   "sha": "cb26a5471f69f81d",
-   "lastmod": "2026-12-14"
+   "sha": "5b368fe3849f275b",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-casimir/index.html": {
-   "sha": "072461acd8ff8645",
-   "lastmod": "2026-12-14"
+   "sha": "874c6575f82982f1",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-cave-01/index.html": {
-   "sha": "d0a9736c70c4fa12",
-   "lastmod": "2026-12-14"
+   "sha": "a498445c38224980",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-chang/index.html": {
-   "sha": "838c46debba81568",
-   "lastmod": "2026-12-14"
+   "sha": "6a403c7d73f9094e",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-chao-kakao/index.html": {
-   "sha": "15242d029b4443b9",
-   "lastmod": "2026-12-14"
+   "sha": "81d18e2125098ad3",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-cheshskaya-pivnitsa/index.html": {
-   "sha": "b69951572ea93e5d",
-   "lastmod": "2026-12-14"
+   "sha": "893028302e7fb22e",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-chesmenskaya-tserkov/index.html": {
-   "sha": "e6c269c60e723f78",
-   "lastmod": "2026-12-14"
+   "sha": "2906c783801bcc51",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-cin-ma/index.html": {
-   "sha": "fa329349b90effe2",
-   "lastmod": "2026-12-14"
+   "sha": "2a1e54a493a789b4",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-civil/index.html": {
-   "sha": "129e357b9ef86050",
-   "lastmod": "2026-12-14"
+   "sha": "1947aab575221b39",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-colizeum-ligov/index.html": {
-   "sha": "b993dc512c85b4d7",
-   "lastmod": "2026-11-24"
+   "sha": "d4c98a58c23c3f03",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-colizeum-premium/index.html": {
-   "sha": "323e3b9dc2a0e2e9",
-   "lastmod": "2026-11-24"
+   "sha": "aaefe464718ad6c5",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-colizeum-premium-petrogradka/index.html": {
-   "sha": "fc46f0ea7751944a",
-   "lastmod": "2026-11-24"
+   "sha": "c4eaafef4b52ed8d",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-colizeum-zagorodnyy/index.html": {
-   "sha": "85bc43278f304eec",
-   "lastmod": "2026-12-14"
+   "sha": "f031f1945d5352f6",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-commode/index.html": {
-   "sha": "4fd2a3718e515e25",
-   "lastmod": "2026-12-14"
+   "sha": "bda28d1d5a54aa3d",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-community-heroes/index.html": {
-   "sha": "f4566d1165d2bb5c",
-   "lastmod": "2026-12-14"
+   "sha": "1ec8afbbbf9a8c22",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-cyberx/index.html": {
-   "sha": "87e55e587b8fcdc9",
-   "lastmod": "2026-12-14"
+   "sha": "533f7ebc1b04a6c8",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-daiquiri/index.html": {
-   "sha": "c20a332a200fc6d3",
-   "lastmod": "2026-12-14"
+   "sha": "1635dcf12f4ffddb",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-dal/index.html": {
-   "sha": "fd81831d25f73007",
-   "lastmod": "2026-12-14"
+   "sha": "394bd87baacb1a72",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-datsan-gunzechoyney/index.html": {
-   "sha": "b65af4d24c80bee6",
-   "lastmod": "2026-12-14"
+   "sha": "d82f4a2affff33f8",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-degtyarnye-bani/index.html": {
-   "sha": "bf0d639c580477f8",
-   "lastmod": "2026-12-14"
+   "sha": "bc64685be63134e7",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-didi/index.html": {
-   "sha": "0c1702c240e5fb49",
-   "lastmod": "2026-12-14"
+   "sha": "6cd8125269a7d689",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-dikkens/index.html": {
-   "sha": "cb97251e16744302",
-   "lastmod": "2026-12-15"
+   "sha": "3792d3a74d1840c2",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-divinity-space/index.html": {
-   "sha": "cf750231f2e39443",
-   "lastmod": "2026-12-14"
+   "sha": "539ebd83f28f0191",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-dojo/index.html": {
-   "sha": "55ae399efad0bf56",
-   "lastmod": "2026-12-14"
+   "sha": "d9b0314c0e0f8e03",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-dom-aviatorov/index.html": {
-   "sha": "918d9489bd389bde",
-   "lastmod": "2026-12-14"
+   "sha": "caf01b2b0f72e1f5",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-dom-benua/index.html": {
-   "sha": "52dfdcf4efbb8d0f",
-   "lastmod": "2026-12-14"
+   "sha": "57b22a4eceb2416a",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-dom-flou/index.html": {
-   "sha": "931a57ae498318ab",
-   "lastmod": "2026-12-15"
+   "sha": "d6d927f9fad4c35c",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-dom-kino/index.html": {
-   "sha": "185a02e3af1cc326",
-   "lastmod": "2026-12-14"
+   "sha": "027959d3b51ef3c9",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-dom-knigi/index.html": {
-   "sha": "80cfcb614feef836",
-   "lastmod": "2026-12-14"
+   "sha": "6e5a6bc6c556933f",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-dom-kommuna-sleza-sotsializma/index.html": {
-   "sha": "3b97528895280c89",
-   "lastmod": "2026-12-14"
+   "sha": "9a88d0abb9061ae2",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-dom-leningradskoy-pyshki/index.html": {
-   "sha": "d731de2aa86e45a3",
-   "lastmod": "2026-12-14"
+   "sha": "723a1717184b0f10",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-dom-leningradskoy-pyshki-2/index.html": {
-   "sha": "54a20471293503fc",
-   "lastmod": "2026-12-14"
+   "sha": "cb47521fa0ad171f",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-dom-lidvalya/index.html": {
-   "sha": "59f4c26fc291dc76",
-   "lastmod": "2026-12-14"
+   "sha": "783bb90faff2cb1c",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-dom-naoborot/index.html": {
-   "sha": "6629b872a33ca789",
-   "lastmod": "2026-12-14"
+   "sha": "61d9a334c3394821",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-dom-s-bashnyami/index.html": {
-   "sha": "37034936932ac9bb",
-   "lastmod": "2026-12-14"
+   "sha": "95f826550bb3dbad",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-dumskaya-bashnya/index.html": {
-   "sha": "055894c3cd576e07",
-   "lastmod": "2026-12-14"
+   "sha": "7305a0c09852891e",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-duo-asia/index.html": {
-   "sha": "1578bf292df2113c",
-   "lastmod": "2026-12-14"
+   "sha": "e93d64ae0e098007",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-duo-gastrobar/index.html": {
-   "sha": "8d1d1c8fbdaef6ed",
-   "lastmod": "2026-12-14"
+   "sha": "bf44ea7684b279b2",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-dvor-doma-baka/index.html": {
-   "sha": "802c1c03229eb3cc",
-   "lastmod": "2026-12-14"
+   "sha": "1c477436da56c8f3",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-dvor-dukhov/index.html": {
-   "sha": "a880c61612b873b5",
-   "lastmod": "2026-12-15"
+   "sha": "23cdd06d794e3887",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-dvor-vosmiugolnik/index.html": {
-   "sha": "3d9b884e25cbdacb",
-   "lastmod": "2026-12-14"
+   "sha": "5005e2a0281845e9",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-dvorets-kottedzh/index.html": {
-   "sha": "695d54fdaf3666eb",
-   "lastmod": "2026-12-14"
+   "sha": "135a813e53b78c0c",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-dvorets-menshikova/index.html": {
-   "sha": "f192a33717d4c2a4",
-   "lastmod": "2026-12-14"
+   "sha": "2c4725b5e804f856",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-dvortsovaya-naberezhnaya/index.html": {
-   "sha": "270b235af04cc712",
-   "lastmod": "2026-12-14"
+   "sha": "ab8e171bbe4a006c",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-dvortsovaya-ploschad/index.html": {
-   "sha": "06b76b3be47b3f4a",
-   "lastmod": "2026-12-14"
+   "sha": "7e7a9210787baa24",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-eat-market/index.html": {
-   "sha": "6c38f9f23821e7ee",
-   "lastmod": "2026-12-14"
+   "sha": "17c83dad1d5777d6",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-eggsellent/index.html": {
-   "sha": "f1242ae6223e1d0e",
-   "lastmod": "2026-12-14"
+   "sha": "184299e27c4ac0ec",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-ekaterininskiy-park/index.html": {
-   "sha": "779832682f88e901",
-   "lastmod": "2026-12-14"
+   "sha": "800d604f2ea96336",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-el-copitas/index.html": {
-   "sha": "57924e33b2bedd28",
-   "lastmod": "2026-12-14"
+   "sha": "6a8fb2fef1bdeccb",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-elagin-ostrov/index.html": {
-   "sha": "42965fc4bbd18226",
-   "lastmod": "2026-12-14"
+   "sha": "c845a43e36ceb6ba",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-em/index.html": {
-   "sha": "2be3fd696461c98b",
-   "lastmod": "2026-12-14"
+   "sha": "13830ddd8dde8f83",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-erarta/index.html": {
-   "sha": "4590582a29de662e",
-   "lastmod": "2026-12-15"
+   "sha": "003d877217358c64",
+   "lastmod": "2026-12-28"
   },
   "spb/m/spb-ermitazh-zimniy/index.html": {
-   "sha": "5c0834c74ae9d6a3",
-   "lastmod": "2026-12-14"
+   "sha": "df8e3ac0e2904bcb",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-etazh-41/index.html": {
-   "sha": "fe55e6ac27ace645",
-   "lastmod": "2026-11-24"
+   "sha": "14ef7b2d6dbfbf0d",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-f11/index.html": {
-   "sha": "c758c0a56882c413",
-   "lastmod": "2026-12-14"
+   "sha": "bbadc03c28bd8901",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-fedorovskiy-skver/index.html": {
-   "sha": "04a9ade7ed21b272",
-   "lastmod": "2026-11-24"
+   "sha": "78e88770b88b6a34",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-ferma-benua/index.html": {
-   "sha": "fb2c2e47780e4dcb",
-   "lastmod": "2026-11-24"
+   "sha": "0bd67da07632fb70",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-flagshtok/index.html": {
-   "sha": "42afc28ec361ba3c",
-   "lastmod": "2026-11-24"
+   "sha": "af4fcb332b815521",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-fobos/index.html": {
-   "sha": "cdde3a2614c80fb4",
-   "lastmod": "2026-11-24"
+   "sha": "f27404fd650c579b",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-fonarnye-bani/index.html": {
-   "sha": "a103a0d0f14ed740",
-   "lastmod": "2026-12-14"
+   "sha": "d3ddaa97ec808e4d",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-frameis/index.html": {
-   "sha": "256f478eea5f3ff3",
-   "lastmod": "2026-12-14"
+   "sha": "de129c1047ebcd59",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-frantsuza-bistrot/index.html": {
-   "sha": "d9c6f053a48a89a0",
-   "lastmod": "2026-11-24"
+   "sha": "78d2332b4ee1ca82",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-full-focus/index.html": {
-   "sha": "782dfc2658c72f63",
-   "lastmod": "2026-12-14"
+   "sha": "2466b40e6c037147",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-galereya-anna/index.html": {
-   "sha": "fbdfb21d0b06f172",
-   "lastmod": "2026-12-14"
+   "sha": "7bd4903aedea57b4",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-galereya-mariny/index.html": {
-   "sha": "b0b6eb4d93fbe9ff",
-   "lastmod": "2026-12-14"
+   "sha": "4bbf8616a7f0aee8",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-garazh-siti/index.html": {
-   "sha": "6834ab73603c505b",
-   "lastmod": "2026-11-24"
+   "sha": "70400ea8cac4e9fb",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-gazprom-arena/index.html": {
-   "sha": "2831be7b404a0596",
-   "lastmod": "2026-12-15"
+   "sha": "b6f5861473c30335",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-geologorazvedochnyy-muzey/index.html": {
-   "sha": "ed5f62e20c32ee92",
-   "lastmod": "2026-12-14"
+   "sha": "656e2304ad826b15",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-giallo-bistro/index.html": {
-   "sha": "4b207890750cca5e",
-   "lastmod": "2026-12-14"
+   "sha": "e2d8f0e25c47c2d0",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-glavnyy-shtab/index.html": {
-   "sha": "64a878644e4d6bc9",
-   "lastmod": "2026-12-15"
+   "sha": "2fa35374f44aa5b7",
+   "lastmod": "2026-12-28"
   },
   "spb/m/spb-golden-strike/index.html": {
-   "sha": "2f5bb12622c64197",
-   "lastmod": "2026-11-24"
+   "sha": "676fe27394b5a0b2",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-gorkiy/index.html": {
-   "sha": "eb7244aadec4bfd5",
-   "lastmod": "2026-12-15"
+   "sha": "8149a89c74d1822b",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-grand-maket/index.html": {
-   "sha": "0cae43f7b9a02b0d",
-   "lastmod": "2026-12-14"
+   "sha": "0fca0dbc72922783",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-grelka/index.html": {
-   "sha": "7330c0897ac6eb78",
-   "lastmod": "2026-11-24"
+   "sha": "a948ef213278487a",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-grustnyy-bar/index.html": {
-   "sha": "5c665cd399a25459",
-   "lastmod": "2026-12-14"
+   "sha": "4689e896e87dc09e",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-harry-not/index.html": {
-   "sha": "55d2fe8db9d3abf8",
-   "lastmod": "2026-12-14"
+   "sha": "a7ae17c8ede9dc30",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-harvest/index.html": {
-   "sha": "961daf99c7e710d9",
-   "lastmod": "2026-11-24"
+   "sha": "b010d81f568232d9",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-hat/index.html": {
-   "sha": "8b84e54252137216",
-   "lastmod": "2026-12-14"
+   "sha": "6baba6e649e81af9",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-hooligans-konyushennoy/index.html": {
-   "sha": "18f5b4ea8fb62976",
-   "lastmod": "2026-12-15"
+   "sha": "bb7459fc2de5b0f4",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-hooligans-sadovoy/index.html": {
-   "sha": "b0a490460ddfcfc6",
-   "lastmod": "2026-12-14"
+   "sha": "483de2bf05838ac4",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-inner/index.html": {
-   "sha": "9625c86aeca237d3",
-   "lastmod": "2026-11-24"
+   "sha": "840997610ecb0e20",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-isaakievskiy-sobor/index.html": {
-   "sha": "79e8f4552279c647",
-   "lastmod": "2026-12-14"
+   "sha": "6062c4a215ded1f0",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-izumrudnyy-gorod/index.html": {
-   "sha": "4372fa27972a7254",
-   "lastmod": "2026-12-14"
+   "sha": "72c0796e4e6580cc",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-jerome/index.html": {
-   "sha": "56c69de1431e30f6",
-   "lastmod": "2026-12-14"
+   "sha": "e9936b4b458c1f25",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-jidai/index.html": {
-   "sha": "1ffc7d0f89cd2103",
-   "lastmod": "2026-11-24"
+   "sha": "0c3001e1e85c24e6",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-kafe-benua/index.html": {
-   "sha": "7164a7d4b7e825f5",
-   "lastmod": "2026-12-14"
+   "sha": "ab4d024b45367a3d",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-kafe-khlebozavode/index.html": {
-   "sha": "ebdc664b607d1a96",
-   "lastmod": "2026-12-14"
+   "sha": "55888237c224bb58",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-kamennyy-ostrov/index.html": {
-   "sha": "7951553791fc27b0",
-   "lastmod": "2026-12-14"
+   "sha": "a4f1cb9ffdeee3c2",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-kamyshi/index.html": {
-   "sha": "c3a37110fe2cf958",
-   "lastmod": "2026-11-24"
+   "sha": "b95141c2d446f451",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-kanonerskiy-ostrov/index.html": {
-   "sha": "070fc1fe3b1c6934",
-   "lastmod": "2026-12-14"
+   "sha": "7b5c9cb11f6f2a39",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-kapella/index.html": {
-   "sha": "86dfb72f831a45bc",
-   "lastmod": "2026-12-15"
+   "sha": "8ddceef2cab729b0",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-kazachi-bani/index.html": {
-   "sha": "1f1bf9c932c5bd41",
-   "lastmod": "2026-12-14"
+   "sha": "38c3e6e3bc39ef87",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-kgallery/index.html": {
-   "sha": "ee3fb4cacd780d02",
-   "lastmod": "2026-12-14"
+   "sha": "a6de8511cc108e22",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-khorovod/index.html": {
-   "sha": "9ea39a3880528b88",
-   "lastmod": "2026-12-14"
+   "sha": "41dd5105f7df9e86",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-khroniki/index.html": {
-   "sha": "8d661fe6aebc8f47",
-   "lastmod": "2026-12-14"
+   "sha": "15a4eef50ff2e714",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-kiberprayd/index.html": {
-   "sha": "919d3a0a78870055",
-   "lastmod": "2026-12-14"
+   "sha": "5e7a62343fa5fc71",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-kibersporta/index.html": {
-   "sha": "66ad1b6dc829e7c5",
-   "lastmod": "2026-12-14"
+   "sha": "0cdb96ba961b15de",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-kiks-marata/index.html": {
-   "sha": "1650d36aea9c99dd",
-   "lastmod": "2026-12-14"
+   "sha": "120014a2d30ea9d6",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-kiks-petrogradke/index.html": {
-   "sha": "32605b77c97ef2a5",
-   "lastmod": "2026-11-24"
+   "sha": "17d1f5b38ab65aca",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-kinoteatr-avrora/index.html": {
-   "sha": "73ced0dde295ec5e",
-   "lastmod": "2026-12-14"
+   "sha": "c042a8f9f47fc5fc",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-kinoteatr-lenfilm/index.html": {
-   "sha": "1f6ec1b950493790",
-   "lastmod": "2026-11-24"
+   "sha": "e8a679c8275d7a5e",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-kisskiss/index.html": {
-   "sha": "0058a985246e501c",
-   "lastmod": "2026-12-14"
+   "sha": "e387b1ae0602e5b5",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-knizhnaya-lavka/index.html": {
-   "sha": "506df184ec18a199",
-   "lastmod": "2026-12-14"
+   "sha": "a943ae9f670f1618",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-knizhnyy-garazh/index.html": {
-   "sha": "392bbf13601eefea",
-   "lastmod": "2026-12-14"
+   "sha": "301e22fd09071136",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-kofeynoe/index.html": {
-   "sha": "558f3b13475152ec",
-   "lastmod": "2026-12-14"
+   "sha": "f280bfa38dc9cce2",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-kofeynya-barnogo/index.html": {
-   "sha": "aa3356cb90fd8dde",
-   "lastmod": "2026-12-14"
+   "sha": "d65dcc7cf25b1c55",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-kolomna-semimoste/index.html": {
-   "sha": "d0583aac9047dee5",
-   "lastmod": "2026-12-14"
+   "sha": "867648d90b5d5170",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-kolonnada-isaakievskogo/index.html": {
-   "sha": "7058130afc95f16a",
-   "lastmod": "2026-12-14"
+   "sha": "845ec8d3032a6c24",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-komarovskiy-bereg/index.html": {
-   "sha": "37e8396d1f01625d",
-   "lastmod": "2026-12-14"
+   "sha": "e75c5198874dc08d",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-kona/index.html": {
-   "sha": "5ce84201b5f1e4f9",
-   "lastmod": "2026-12-14"
+   "sha": "776f25317f6bb7fb",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-konets-prekrasnoy/index.html": {
-   "sha": "f30e7efacaf97418",
-   "lastmod": "2026-12-14"
+   "sha": "0db8e2010297f057",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-konstantinovskiy-park/index.html": {
-   "sha": "5f0fa1aa6eb4a815",
-   "lastmod": "2026-12-14"
+   "sha": "1db43c0bcbb91e52",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-kontsertnyy-finlyandskogo/index.html": {
-   "sha": "fcba85ab07682dfc",
-   "lastmod": "2026-12-15"
+   "sha": "f44094da3ed400b3",
+   "lastmod": "2026-12-28"
   },
   "spb/m/spb-kontsertnyy-mariinskogo/index.html": {
-   "sha": "cb0e649e164b664b",
-   "lastmod": "2026-12-14"
+   "sha": "facf0c6fdd5603c2",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-korpus-benua/index.html": {
-   "sha": "686de98a6dac3d3f",
-   "lastmod": "2026-12-15"
+   "sha": "e8240378733e57f4",
+   "lastmod": "2026-12-28"
   },
   "spb/m/spb-kotelnaya-kamchatka/index.html": {
-   "sha": "ece45e6ce2a57e91",
-   "lastmod": "2026-12-14"
+   "sha": "022e34afed47b2a8",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-kreyser-avrora/index.html": {
-   "sha": "fb2278b426dac87a",
-   "lastmod": "2026-12-14"
+   "sha": "f52b601507b815e2",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-kriek-italyanskoy/index.html": {
-   "sha": "b2125242cf389a92",
-   "lastmod": "2026-12-14"
+   "sha": "1334ce9af91461f0",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-kronshtadt-yakornaya/index.html": {
-   "sha": "bed781938cb653c1",
-   "lastmod": "2026-11-24"
+   "sha": "b6f1c434198aedc2",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-kruchenykh/index.html": {
-   "sha": "41f601b22016885e",
-   "lastmod": "2026-12-14"
+   "sha": "026f9d04ad354d3a",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-kruglye-bani/index.html": {
-   "sha": "d36b7997b3dbf4cf",
-   "lastmod": "2026-11-24"
+   "sha": "51941480498d31d5",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-kulturnyy-kvartal/index.html": {
-   "sha": "77fdfc4a17323263",
-   "lastmod": "2026-11-24"
+   "sha": "e049c3c2e7851502",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-kunstkamera/index.html": {
-   "sha": "094114343484af8a",
-   "lastmod": "2026-12-14"
+   "sha": "3f13978467191910",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-kusatsu/index.html": {
-   "sha": "b9c0e3123eb925fe",
-   "lastmod": "2026-12-14"
+   "sha": "c4575fe5129503c9",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-kuznechnyy-rynok/index.html": {
-   "sha": "0c01b37e5513d1fe",
-   "lastmod": "2026-12-14"
+   "sha": "5a423cb304d8eb51",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-kuznya-house/index.html": {
-   "sha": "0292702cbb65fefe",
-   "lastmod": "2026-12-14"
+   "sha": "4d9a0bc0b989e2cd",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-kwakinn/index.html": {
-   "sha": "2572ea192b2525ff",
-   "lastmod": "2026-12-14"
+   "sha": "22a96a69265e3ac3",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-lakhta-obzornaya/index.html": {
-   "sha": "ca7dbb5576987a8f",
-   "lastmod": "2026-12-15"
+   "sha": "6f812cfcdfa37746",
+   "lastmod": "2026-12-28"
   },
   "spb/m/spb-lakhtinskie-bani/index.html": {
-   "sha": "726c56512f3baa2b",
-   "lastmod": "2026-11-24"
+   "sha": "b570143b97c05f26",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-larisy/index.html": {
-   "sha": "8522bcb772a26b9e",
-   "lastmod": "2026-12-14"
+   "sha": "13159c5eb50b88b6",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-lavraki-bistro/index.html": {
-   "sha": "065cdb7bbc11f4c5",
-   "lastmod": "2026-11-24"
+   "sha": "98484bd8006421dc",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-ledokol-krasin/index.html": {
-   "sha": "bd8bd4a5e8295882",
-   "lastmod": "2026-12-14"
+   "sha": "f0dc5be1a168d3ac",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-leningradskiy-zoopark/index.html": {
-   "sha": "cf7461e5f292e01f",
-   "lastmod": "2026-12-14"
+   "sha": "910ecb31b06b9fac",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-letniy-sad/index.html": {
-   "sha": "c704b4ad4f309a71",
-   "lastmod": "2026-12-14"
+   "sha": "93a42215a8d0088f",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-limb/index.html": {
-   "sha": "5f3fd6aa568a4a00",
-   "lastmod": "2026-12-14"
+   "sha": "b7d2173dc772972e",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-lindulovskaya-roshcha/index.html": {
-   "sha": "c18d790e1d80f6d5",
-   "lastmod": "2026-12-14"
+   "sha": "3d2290bb612a7f5c",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-literaturno-memorialnyy/index.html": {
-   "sha": "e9c7e485c508ddf0",
-   "lastmod": "2026-12-14"
+   "sha": "8572416ee22be8f4",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-literaturnoe-kafe/index.html": {
-   "sha": "adb1eb4db9783ec5",
-   "lastmod": "2026-12-14"
+   "sha": "d30ffc060c35c3d8",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-loft-proekt/index.html": {
-   "sha": "e3240b00fbc98687",
-   "lastmod": "2026-12-14"
+   "sha": "6b49b36a9828c3fd",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-louna/index.html": {
-   "sha": "92f61ee017a22bb6",
-   "lastmod": "2026-12-14"
+   "sha": "32dafb61d1e85973",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-lvy-u-dachi-bezborodko/index.html": {
-   "sha": "0a75458dfc4dc456",
-   "lastmod": "2026-12-14"
+   "sha": "bc2bf5154823dc11",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-mad-espresso/index.html": {
-   "sha": "e2d6ed96881fcf3e",
-   "lastmod": "2026-12-14"
+   "sha": "972ff39ff17885b1",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-maison-rouge/index.html": {
-   "sha": "dd4cf002be51ab5c",
-   "lastmod": "2026-12-14"
+   "sha": "a652ac2a3b87c8e0",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-malaya-konyushennaya/index.html": {
-   "sha": "9f089995bf3e2092",
-   "lastmod": "2026-12-14"
+   "sha": "82afaceb8a451471",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-malyy-filarmonii/index.html": {
-   "sha": "2d3f7aac52ae84cb",
-   "lastmod": "2026-12-14"
+   "sha": "ce52c6c95599ce64",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-mama-tata/index.html": {
-   "sha": "f8c7ee43d6577cc5",
-   "lastmod": "2026-12-14"
+   "sha": "7b7d719fc1e74abe",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-mandragora/index.html": {
-   "sha": "d4a42a2a0be88824",
-   "lastmod": "2026-12-14"
+   "sha": "c8f9712fbaf01060",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-manezh/index.html": {
-   "sha": "7cf72a35107fbb30",
-   "lastmod": "2026-12-15"
+   "sha": "04f52bacc41f3f26",
+   "lastmod": "2026-12-28"
   },
   "spb/m/spb-manneken-pis/index.html": {
-   "sha": "0456129a1e3d018c",
-   "lastmod": "2026-11-24"
+   "sha": "37e41aeb97819993",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-mansarda/index.html": {
-   "sha": "aaa46b0ec59e1dfd",
-   "lastmod": "2026-12-14"
+   "sha": "1b396bb4b3d1ea6a",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-mariinskiy-2/index.html": {
-   "sha": "e8f238dceeda9524",
-   "lastmod": "2026-12-15"
+   "sha": "762f184ef4aac8d2",
+   "lastmod": "2026-12-28"
   },
   "spb/m/spb-mariinskiy-teatr/index.html": {
-   "sha": "8f28f017bba921ba",
-   "lastmod": "2026-12-14"
+   "sha": "09bfb728a5b355cd",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-marsovo-pole/index.html": {
-   "sha": "68d467f50886647b",
-   "lastmod": "2026-12-14"
+   "sha": "3191e117f2cd1052",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-masharabi/index.html": {
-   "sha": "76ea917a1703145d",
-   "lastmod": "2026-11-24"
+   "sha": "c29b9d1d9117c58b",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-masters-bookstore/index.html": {
-   "sha": "3f170d52d1c01cb8",
-   "lastmod": "2026-12-14"
+   "sha": "7a24cc62738ea4ed",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-mazapark-baykonurskoy/index.html": {
-   "sha": "eedbaba4cd400ec1",
-   "lastmod": "2026-12-14"
+   "sha": "818e7c083774bbe6",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-mazapark-bukharestskoy/index.html": {
-   "sha": "9020b1a49e1da845",
-   "lastmod": "2026-12-14"
+   "sha": "c7f47ee0dd9ec842",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-mdt-teatr/index.html": {
-   "sha": "6a79a203dc556123",
-   "lastmod": "2026-12-14"
+   "sha": "845b0620d46ed14f",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-meal/index.html": {
-   "sha": "cffadd2fd905dbce",
-   "lastmod": "2026-12-14"
+   "sha": "65c911d4fd414ffa",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-mechta/index.html": {
-   "sha": "16994031c852b31c",
-   "lastmod": "2026-12-14"
+   "sha": "f4740299c5c2eede",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-mechtateli/index.html": {
-   "sha": "d7a49bc667f45615",
-   "lastmod": "2026-12-14"
+   "sha": "c5207df69916011b",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-megumi/index.html": {
-   "sha": "0a3225c3cb94d536",
-   "lastmod": "2026-12-14"
+   "sha": "01daf52750869e66",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-mer-kaffe/index.html": {
-   "sha": "af9946b426f0e606",
-   "lastmod": "2026-12-15"
+   "sha": "f4aac0020736e587",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-mere/index.html": {
-   "sha": "3991f0c3827ca034",
-   "lastmod": "2026-12-14"
+   "sha": "54e5c670edcfab2e",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-mich-le/index.html": {
-   "sha": "108f8620e354b9dd",
-   "lastmod": "2026-12-14"
+   "sha": "46b0261e627998bd",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-mikhaylovskiy-inzhenernyy/index.html": {
-   "sha": "c55043f3aa05cef6",
-   "lastmod": "2026-12-14"
+   "sha": "7dd3041ed3e9200a",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-mikhaylovskiy-teatr/index.html": {
-   "sha": "c682d69689f2f691",
-   "lastmod": "2026-12-14"
+   "sha": "641f35b90ba0e206",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-mindal-cafe/index.html": {
-   "sha": "945ffecad0a44a4a",
-   "lastmod": "2026-12-14"
+   "sha": "721eb24b872ab527",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-mir-vr/index.html": {
-   "sha": "89dbbf9c2a365657",
-   "lastmod": "2026-11-24"
+   "sha": "8f66b07f820e2dbb",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-misp-muzey/index.html": {
-   "sha": "3cda312febb2c3ad",
-   "lastmod": "2026-12-14"
+   "sha": "60709f1a64d90a1a",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-mntn-coffee/index.html": {
-   "sha": "f29faa436d6e7434",
-   "lastmod": "2026-12-14"
+   "sha": "1eabe6b8d34bfcf6",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-mollie-irish/index.html": {
-   "sha": "0e79f76b1f419dd4",
-   "lastmod": "2026-12-14"
+   "sha": "ab63af0d0cba2139",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-molodezhnyy-teatr/index.html": {
-   "sha": "fcb6459e955c970e",
-   "lastmod": "2026-12-14"
+   "sha": "7bdda991e2ebc782",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-monastyrskie-pyshki/index.html": {
-   "sha": "5998f6c67034a4c5",
-   "lastmod": "2026-12-15"
+   "sha": "3c11b1bb8e40ea20",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-monrepo/index.html": {
-   "sha": "e2a39aa8acc4ab7c",
-   "lastmod": "2026-12-14"
+   "sha": "56a9c7f2d1a80c10",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-monterey/index.html": {
-   "sha": "7de03b7c54fa2476",
-   "lastmod": "2026-12-14"
+   "sha": "2350ff4236c5c087",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-moskovskiy-park/index.html": {
-   "sha": "e24fc1d3fa800a65",
-   "lastmod": "2026-12-14"
+   "sha": "13183d6adc46b806",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-moskovskiy-rynok/index.html": {
-   "sha": "ecee25a29b9938a8",
-   "lastmod": "2026-11-24"
+   "sha": "529c5ae166dfa106",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-moskva/index.html": {
-   "sha": "bc043e42a8f73068",
-   "lastmod": "2026-12-14"
+   "sha": "7fafca3576899409",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-mozaichnyy-dvorik/index.html": {
-   "sha": "757b99f5e48af5e0",
-   "lastmod": "2026-12-14"
+   "sha": "1924f961f572b37d",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-mramornyy-dvorets/index.html": {
-   "sha": "2765fa8d24cb2e05",
-   "lastmod": "2026-12-14"
+   "sha": "84dc4c47b7874c33",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-murmanchane/index.html": {
-   "sha": "3703457ec5c645f0",
-   "lastmod": "2026-11-24"
+   "sha": "015905c35858851e",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-museum-route-66/index.html": {
-   "sha": "053b976e418d84cf",
-   "lastmod": "2026-12-14"
+   "sha": "f548bdf23b51324f",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-must/index.html": {
-   "sha": "054619c3ed37b8ae",
-   "lastmod": "2026-11-24"
+   "sha": "c2ddd1ea82b8b731",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-muzey-akademii/index.html": {
-   "sha": "6e05dd062d6ddfdf",
-   "lastmod": "2026-12-15"
+   "sha": "18461d74198c1d09",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-muzey-anny/index.html": {
-   "sha": "f116f72603e48f02",
-   "lastmod": "2026-12-14"
+   "sha": "3ed2404c056fd80c",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-muzey-apteka-doktora-pelya/index.html": {
-   "sha": "e4dc3fed106c8473",
-   "lastmod": "2026-12-15"
+   "sha": "d1bb5db215c19aad",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-muzey-arkheologii-zaliva/index.html": {
-   "sha": "1970837f491384c7",
-   "lastmod": "2026-12-14"
+   "sha": "1a6334c1b81856a7",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-muzey-arktiki/index.html": {
-   "sha": "fd5583bc36721722",
-   "lastmod": "2026-12-14"
+   "sha": "e21e1b73cd35d678",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-muzey-brodskogo/index.html": {
-   "sha": "59314a9769064cce",
-   "lastmod": "2026-12-14"
+   "sha": "cb94c50926e56983",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-muzey-dovlatova/index.html": {
-   "sha": "eb69e51b11aff499",
-   "lastmod": "2026-12-14"
+   "sha": "8b8bd34ea1301849",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-muzey-faberzhe/index.html": {
-   "sha": "1b04baa652cb7d55",
-   "lastmod": "2026-12-14"
+   "sha": "49f4c41aa522f05e",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-muzey-fotosalon-karla-bully/index.html": {
-   "sha": "dbbdfbfcf0f110e4",
-   "lastmod": "2026-12-14"
+   "sha": "6d02e74faa6d393b",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-muzey-kvartira/index.html": {
-   "sha": "b92a47a6bbb14394",
-   "lastmod": "2026-12-14"
+   "sha": "0e1211e5d1b3df29",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-muzey-kvartira-isaaka-brodskogo/index.html": {
-   "sha": "3aa2824b509d6141",
-   "lastmod": "2026-12-14"
+   "sha": "f54bc22219f8f8ed",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-muzey-kvartira-kuindzhi/index.html": {
-   "sha": "a97fe1c71e8e96d2",
-   "lastmod": "2026-12-14"
+   "sha": "46a1ed927bc6ed7f",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-muzey-nabokova/index.html": {
-   "sha": "bc30c4e86c21c111",
-   "lastmod": "2026-12-14"
+   "sha": "6535a8d0c64ff73c",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-muzey-oberiu/index.html": {
-   "sha": "e035f9fc80a6e529",
-   "lastmod": "2026-12-15"
+   "sha": "d9baeb5e7cdfd34e",
+   "lastmod": "2026-12-28"
   },
   "spb/m/spb-muzey-peterburgskogo-avangarda-dom/index.html": {
-   "sha": "6438c5c627bf01cc",
-   "lastmod": "2026-12-14"
+   "sha": "210c94df8a04d7bd",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-muzey-politicheskoy/index.html": {
-   "sha": "ed0215f4e6256e67",
-   "lastmod": "2026-12-14"
+   "sha": "e410072e9e412416",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-muzey-shtiglitsa/index.html": {
-   "sha": "3b86bf043a3b2967",
-   "lastmod": "2026-12-14"
+   "sha": "8d77680f82e1cf40",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-muzey-sovetskikh/index.html": {
-   "sha": "c983952af1296562",
-   "lastmod": "2026-12-14"
+   "sha": "463bee72ed351512",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-muzey-usadba/index.html": {
-   "sha": "3ff3ed57de183a36",
-   "lastmod": "2026-12-14"
+   "sha": "c11eaeedd41e1644",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-muzey-zheleznykh/index.html": {
-   "sha": "62eab7f0a7f66944",
-   "lastmod": "2026-12-14"
+   "sha": "bae601d30779af20",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-mytninskie-bani/index.html": {
-   "sha": "7c1e7d1d942ea137",
-   "lastmod": "2026-12-14"
+   "sha": "bc38a383fa132283",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-n7-omega/index.html": {
-   "sha": "96f6b0df13327236",
-   "lastmod": "2026-12-14"
+   "sha": "e1f6733ed0a7af50",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-naberezhnaya-kanala/index.html": {
-   "sha": "bf39258c907e7c9a",
-   "lastmod": "2026-12-15"
+   "sha": "1cfa8eb766d98fad",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-naberezhnaya-reki/index.html": {
-   "sha": "5298d2d7b491b1d4",
-   "lastmod": "2026-12-14"
+   "sha": "7aaca119c6679b12",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-navysote/index.html": {
-   "sha": "7f690859295db2b5",
-   "lastmod": "2026-11-24"
+   "sha": "3add6260a4342d56",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-neolit/index.html": {
-   "sha": "47f6704cc6391dcc",
-   "lastmod": "2026-11-24"
+   "sha": "897f2b813f3b4d1b",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-neptun/index.html": {
-   "sha": "53b741d6b51f7179",
-   "lastmod": "2026-12-14"
+   "sha": "04c752541cf2119c",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-nerede/index.html": {
-   "sha": "ebb9671a669dbb3b",
-   "lastmod": "2026-12-14"
+   "sha": "86e9839354ea7945",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-nevskiy-prospekt/index.html": {
-   "sha": "cc1c1fc9a4bf2386",
-   "lastmod": "2026-12-14"
+   "sha": "69f8e301fae76079",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-nil-deli/index.html": {
-   "sha": "2511ec429253fb1d",
-   "lastmod": "2026-11-24"
+   "sha": "1032bd34d6bf27ef",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-nizhniy-park/index.html": {
-   "sha": "0d32124e62654d24",
-   "lastmod": "2026-12-14"
+   "sha": "795638d6f79bae2d",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-nogam-dorogu/index.html": {
-   "sha": "fc8cb3793ff97fec",
-   "lastmod": "2026-12-15"
+   "sha": "8a350e8c9f071735",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-novaya-gollandiya/index.html": {
-   "sha": "fe3f952834603523",
-   "lastmod": "2026-12-14"
+   "sha": "8906e0a5193c684c",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-novaya-stsena/index.html": {
-   "sha": "3ac7f550558d8485",
-   "lastmod": "2026-12-14"
+   "sha": "9bd31138d0a04a66",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-oggi-bistro/index.html": {
-   "sha": "e0bba2e11eff1347",
-   "lastmod": "2026-12-14"
+   "sha": "a529f40abd81c8ba",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-oha/index.html": {
-   "sha": "91fd2c69730bb49e",
-   "lastmod": "2026-12-14"
+   "sha": "2311d9d0de52209a",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-okeanarium-planeta/index.html": {
-   "sha": "bb72735443c50158",
-   "lastmod": "2026-12-14"
+   "sha": "447f366b42e4e621",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-ontap/index.html": {
-   "sha": "4aac59a725ba2a57",
-   "lastmod": "2026-11-24"
+   "sha": "71433b2d72018a7d",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-oranienbaum/index.html": {
-   "sha": "6d10e72b03a09625",
-   "lastmod": "2026-12-14"
+   "sha": "abb093eb206d03df",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-oranzhereya-tavricheskogo-sada/index.html": {
-   "sha": "8640fee5aa4f8fcd",
-   "lastmod": "2026-12-14"
+   "sha": "4a28c9f96afbd233",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-orthodox/index.html": {
-   "sha": "e31f5c379d28ff86",
-   "lastmod": "2026-12-14"
+   "sha": "d88143327aeb2469",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-osobnyak-polovtsova-dom-arkhitektora/index.html": {
-   "sha": "63f21f20d471da5e",
-   "lastmod": "2026-12-14"
+   "sha": "c3c2e9bbc73f7220",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-osobnyak-san-galli/index.html": {
-   "sha": "4cd6b27c42c62c3c",
-   "lastmod": "2026-12-14"
+   "sha": "16d4f843f0153ba2",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-ostrov-fortov/index.html": {
-   "sha": "e5aa096779e1f791",
-   "lastmod": "2026-12-14"
+   "sha": "dd523e0a954d71ae",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-otium/index.html": {
-   "sha": "d7388560b20c68e1",
-   "lastmod": "2026-11-24"
+   "sha": "4ccc21d6aa2eca0f",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-oy/index.html": {
-   "sha": "50dad87f1b19d044",
-   "lastmod": "2026-12-15"
+   "sha": "c45eb45fea5e7b1d",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-padel-klub/index.html": {
-   "sha": "35d93254b82624bf",
-   "lastmod": "2026-11-24"
+   "sha": "f445e3c5d810bfc6",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-palkin/index.html": {
-   "sha": "2dc16d32aaa3c295",
-   "lastmod": "2026-12-14"
+   "sha": "2d6e7a38c2086275",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-papasha-klauss/index.html": {
-   "sha": "3adb21acca5601f2",
-   "lastmod": "2026-12-14"
+   "sha": "b89a3fedf820c98e",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-paradnaya-kanshina/index.html": {
-   "sha": "fa3219246dc4ddf1",
-   "lastmod": "2026-12-14"
+   "sha": "762f44e71dd5b8c8",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-paradnaya-romashka/index.html": {
-   "sha": "a5d927b21b239b76",
-   "lastmod": "2026-12-14"
+   "sha": "a0af6fcaa024cd91",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-paradnaya-s-rotondoy-dom-yakovleva/index.html": {
-   "sha": "8598d5f21fc20f4e",
-   "lastmod": "2026-12-14"
+   "sha": "b13b72866b48168d",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-paradoks/index.html": {
-   "sha": "864903a1e43b55c3",
-   "lastmod": "2026-12-14"
+   "sha": "e33c6032aec04d6f",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-park-300/index.html": {
-   "sha": "20b83bfd77bd25df",
-   "lastmod": "2026-12-14"
+   "sha": "30680a6789f069de",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-park-aleksandriya/index.html": {
-   "sha": "117ca5637578ce9e",
-   "lastmod": "2026-12-14"
+   "sha": "3f013a86aea78cf2",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-park-aviatorov/index.html": {
-   "sha": "7efd47f42c0a5eba",
-   "lastmod": "2026-12-14"
+   "sha": "c46c00a942bcd9c9",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-park-dubki/index.html": {
-   "sha": "49e571d9a7a31be5",
-   "lastmod": "2026-12-14"
+   "sha": "2d862e35ced4f63b",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-park-ekateringof/index.html": {
-   "sha": "1b39318f61a3a831",
-   "lastmod": "2026-12-14"
+   "sha": "3bac948ca41bddf9",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-park-lesotekhnicheskogo/index.html": {
-   "sha": "7b27483c120c9631",
-   "lastmod": "2026-12-14"
+   "sha": "1a2287badca2e049",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-park-sosnovka/index.html": {
-   "sha": "2eda4ce15912375a",
-   "lastmod": "2026-12-14"
+   "sha": "496c0e5c7a49a117",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-pavlovskiy-park/index.html": {
-   "sha": "47bda13e4269fe09",
-   "lastmod": "2026-12-14"
+   "sha": "19b81ef1981ff6b1",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-pelmeni-pyshki-kofe/index.html": {
-   "sha": "437e4f1cf983b507",
-   "lastmod": "2026-12-14"
+   "sha": "a945e4550d3a35b7",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-penka/index.html": {
-   "sha": "f60f8bebf8e0789b",
-   "lastmod": "2026-12-14"
+   "sha": "6f9467058476fab1",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-peremena/index.html": {
-   "sha": "1d5eec0b59f4ac9a",
-   "lastmod": "2026-11-24"
+   "sha": "b039ef152b898aee",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-peterburg-opera/index.html": {
-   "sha": "6e267f4d7f0889f9",
-   "lastmod": "2026-12-14"
+   "sha": "a21c791295e9b2a3",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-petrikirkhe/index.html": {
-   "sha": "df6a34e7b9849f0c",
-   "lastmod": "2026-12-14"
+   "sha": "4a3245310f8e9447",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-petropavlovskaya-krepost/index.html": {
-   "sha": "f10dbd04591cbdb9",
-   "lastmod": "2026-12-14"
+   "sha": "7f4dcbfeddc6883a",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-pischa-dinastii/index.html": {
-   "sha": "ab545cf9f5ff6356",
-   "lastmod": "2026-12-14"
+   "sha": "711cb9d7cd7fe409",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-piterparty-marata/index.html": {
-   "sha": "e0441d229389499f",
-   "lastmod": "2026-12-14"
+   "sha": "8215330b70edd0b3",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-pkhalikhinkali/index.html": {
-   "sha": "df9c5e70721e1940",
-   "lastmod": "2026-12-14"
+   "sha": "67e9a833bc743168",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-planetariy/index.html": {
-   "sha": "09b40c46ddb22750",
-   "lastmod": "2026-12-14"
+   "sha": "b2380e45a729b821",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-planetariy-1/index.html": {
-   "sha": "2594462a31868fcd",
-   "lastmod": "2026-12-14"
+   "sha": "afc7cfeacf4f0fd4",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-playoff/index.html": {
-   "sha": "b04eb0d47fc7cbba",
-   "lastmod": "2026-11-24"
+   "sha": "c9738661dcc631af",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-plump/index.html": {
-   "sha": "77e74d1bbacb5912",
-   "lastmod": "2026-12-14"
+   "sha": "b51b219101bdc22d",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-plyaski/index.html": {
-   "sha": "786f3fa4d1c0b5c9",
-   "lastmod": "2026-12-14"
+   "sha": "80b7971d4ae58b29",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-podpisnye-izdaniya/index.html": {
-   "sha": "8f6e749d8acd35d0",
-   "lastmod": "2026-12-14"
+   "sha": "b0b5b117a14c766f",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-poltory-komnaty/index.html": {
-   "sha": "e3a0767be4e63b3d",
-   "lastmod": "2026-12-14"
+   "sha": "d5d73fa0f57d3934",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-poryadok-slov/index.html": {
-   "sha": "f09cbf8b9e58e4d7",
-   "lastmod": "2026-12-14"
+   "sha": "c5a03da2149dddca",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-prichal-anichkov/index.html": {
-   "sha": "554867d1c0d25cd4",
-   "lastmod": "2026-12-14"
+   "sha": "5756bcbb28c14038",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-primorskie-bani/index.html": {
-   "sha": "f08c529639ff9d68",
-   "lastmod": "2026-11-24"
+   "sha": "622216ecef9ebc7c",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-primorskiy-park/index.html": {
-   "sha": "247f29316b19046f",
-   "lastmod": "2026-12-14"
+   "sha": "c9d2d1461a9bd4dd",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-prioratskiy-dvorets/index.html": {
-   "sha": "ac2204876e64a531",
-   "lastmod": "2026-12-14"
+   "sha": "35c621de7bdef7ff",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-priyut-komedianta/index.html": {
-   "sha": "2b38c690defe62bb",
-   "lastmod": "2026-12-15"
+   "sha": "0c3cb02488a6e87f",
+   "lastmod": "2026-12-28"
   },
   "spb/m/spb-probka/index.html": {
-   "sha": "800ecb65d4ba1864",
-   "lastmod": "2026-11-24"
+   "sha": "83b2b3410861598b",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-prokhodnye-dvory-tolstovskogo-doma/index.html": {
-   "sha": "b5d8f1a204eff3e1",
-   "lastmod": "2026-12-14"
+   "sha": "5926e55663a4c9dc",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-prostovino/index.html": {
-   "sha": "af8643e163850a76",
-   "lastmod": "2026-12-14"
+   "sha": "c5c193d08123e44d",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-puberty/index.html": {
-   "sha": "026a01c80fd8b8ec",
-   "lastmod": "2026-12-14"
+   "sha": "269562c9538c10ab",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-put/index.html": {
-   "sha": "85496a04e362fa06",
-   "lastmod": "2026-12-14"
+   "sha": "6584b549c73f0005",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-pyshechka/index.html": {
-   "sha": "c7df0feaecd24f3a",
-   "lastmod": "2026-12-15"
+   "sha": "42c59ab919430fe7",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-pyshechka-2/index.html": {
-   "sha": "b59c0d8bdeae4ba6",
-   "lastmod": "2026-12-14"
+   "sha": "729955da4ebfc1ac",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-pyshechnaya/index.html": {
-   "sha": "fef496d5319a718f",
-   "lastmod": "2026-12-14"
+   "sha": "c1c1483f7fdf8e15",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-pyshechnaya-na-sadovoy/index.html": {
-   "sha": "64b28eac2d59dabb",
-   "lastmod": "2026-12-14"
+   "sha": "540b7161c3052b07",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-pyshki-iz-detstva/index.html": {
-   "sha": "e0ea8de6f58fdd87",
-   "lastmod": "2026-12-14"
+   "sha": "4f58f728d25a11d4",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-pyshki-na-bolshoy-morskoy/index.html": {
-   "sha": "67b5cc3affc223ad",
-   "lastmod": "2026-12-14"
+   "sha": "ff22da23e77f2990",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-pyshki-na-lensoveta/index.html": {
-   "sha": "3fedc38897b8b985",
-   "lastmod": "2026-12-14"
+   "sha": "6f8a0330a18da7a5",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-pyshki-na-vaske/index.html": {
-   "sha": "0ecf94ebcd2c28c5",
-   "lastmod": "2026-12-15"
+   "sha": "90a076c03bd35f1f",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-raketka/index.html": {
-   "sha": "c9027990b832ee22",
-   "lastmod": "2026-11-24"
+   "sha": "d1ec3f73c9499319",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-red-corner/index.html": {
-   "sha": "4018ca94121ea43c",
-   "lastmod": "2026-12-14"
+   "sha": "be37e9fe36900409",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-redrum/index.html": {
-   "sha": "afb7802731a1d6eb",
-   "lastmod": "2026-12-14"
+   "sha": "9c89d21142bccad0",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-rid/index.html": {
-   "sha": "520b6bfb74c84197",
-   "lastmod": "2026-12-14"
+   "sha": "db5a4891f9b6ecc3",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-ring-bells/index.html": {
-   "sha": "285af25823707d87",
-   "lastmod": "2026-12-14"
+   "sha": "4600692e5cc4f1c2",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-ritmy/index.html": {
-   "sha": "842ede82794528af",
-   "lastmod": "2026-11-24"
+   "sha": "c34338c48f05b75f",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-roots-le-petit-bar/index.html": {
-   "sha": "5ecac62bc85c1032",
-   "lastmod": "2026-12-14"
+   "sha": "ba5db3c9f6ef1dcf",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-rosfoto/index.html": {
-   "sha": "431a437db4217e9d",
-   "lastmod": "2026-12-14"
+   "sha": "31d929f76ce23eda",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-rossiyskaya-natsionalnaya-biblioteka/index.html": {
-   "sha": "d1d480bd1e33afe9",
-   "lastmod": "2026-12-14"
+   "sha": "cc97d7ac9ffc7ad0",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-ruc-heaven/index.html": {
-   "sha": "4372917b4e75ef46",
-   "lastmod": "2026-12-14"
+   "sha": "06c9a690e92d62b1",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-russkaya-rybalka/index.html": {
-   "sha": "919cac0cc4c5011d",
-   "lastmod": "2026-11-24"
+   "sha": "f10fdcfea93783a1",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-russkaya-ryumochnaya/index.html": {
-   "sha": "e30e2ea23ecb2111",
-   "lastmod": "2026-12-14"
+   "sha": "6b347853f408a927",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-russkiy-muzey/index.html": {
-   "sha": "be4fd22de5764b65",
-   "lastmod": "2026-12-14"
+   "sha": "b237500bb37dc276",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-salone-pasta/index.html": {
-   "sha": "fbdbc90be2dd4469",
-   "lastmod": "2026-12-14"
+   "sha": "87c4431d4b471058",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-saviv/index.html": {
-   "sha": "02a4af95c63b5552",
-   "lastmod": "2026-12-14"
+   "sha": "90d9aa2fefc24c53",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-secret-garden/index.html": {
-   "sha": "15cfc491757ea8f6",
-   "lastmod": "2026-12-14"
+   "sha": "164d3d6ee69f5de8",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-self-edge/index.html": {
-   "sha": "093343437162aa02",
-   "lastmod": "2026-11-24"
+   "sha": "235b7bfd8e98505e",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-self-edge-japanese/index.html": {
-   "sha": "50c69e552bf5d1f7",
-   "lastmod": "2026-12-14"
+   "sha": "621b3c17c1d58f8f",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-senatskaya-ploschad/index.html": {
-   "sha": "52969724bf389bf8",
-   "lastmod": "2026-12-14"
+   "sha": "d8a6582c8a30ba7f",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-sergievka/index.html": {
-   "sha": "a490149571952c09",
-   "lastmod": "2026-12-14"
+   "sha": "96455f6bcb163ee5",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-severnaya-stena/index.html": {
-   "sha": "be99afc829e58d59",
-   "lastmod": "2026-11-24"
+   "sha": "757943bb533f5184",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-severyanin/index.html": {
-   "sha": "7700d34c01888d78",
-   "lastmod": "2026-12-14"
+   "sha": "82fbc9da211a6226",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-sevkabel-port/index.html": {
-   "sha": "0d2e411053c63f3e",
-   "lastmod": "2026-12-15"
+   "sha": "6624c1f479c3eafc",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-seyf-coffee/index.html": {
-   "sha": "ab174c1781b89897",
-   "lastmod": "2026-12-14"
+   "sha": "c96364c229dd10c6",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-shamrock/index.html": {
-   "sha": "2e9df9257ace57a4",
-   "lastmod": "2026-12-14"
+   "sha": "29c8395477331860",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-sheremetevskiy-dvorets/index.html": {
-   "sha": "1b4b2956a439814a",
-   "lastmod": "2026-12-14"
+   "sha": "f3d78f1b68a7c111",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-shuvalovskiy-park/index.html": {
-   "sha": "2b5eabe7931dd2ff",
-   "lastmod": "2026-12-14"
+   "sha": "2a4e85ae2dd99cf5",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-sibaristica/index.html": {
-   "sha": "e8fb9955c018951e",
-   "lastmod": "2026-12-14"
+   "sha": "466a0eed3d05bb9e",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-siberia/index.html": {
-   "sha": "ce2d655b15c2cc4f",
-   "lastmod": "2026-12-14"
+   "sha": "fd4260e8107bc6ef",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-siniy-pushkin/index.html": {
-   "sha": "ca154926c390f848",
-   "lastmod": "2026-12-14"
+   "sha": "07aeca71ca882097",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-ska-arena/index.html": {
-   "sha": "783aa79db1bb7d4e",
-   "lastmod": "2026-11-24"
+   "sha": "f60043a7a4450a38",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-smoke-bbq/index.html": {
-   "sha": "e4371cebdbc2e72b",
-   "lastmod": "2026-11-24"
+   "sha": "4608edfae297bac6",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-solids/index.html": {
-   "sha": "f54d2487babe8b2b",
-   "lastmod": "2026-11-24"
+   "sha": "412f21c09e409c30",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-sovremennik/index.html": {
-   "sha": "3039f3a417a9660d",
-   "lastmod": "2026-12-14"
+   "sha": "30291ec674ab149b",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-sovremennogo-iskusstva/index.html": {
-   "sha": "8412944db15623d3",
-   "lastmod": "2026-11-24"
+   "sha": "1eadfd34bcf7f49c",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-spas-krovi/index.html": {
-   "sha": "99019b2041949444",
-   "lastmod": "2026-12-14"
+   "sha": "a50624af0029ced2",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-spletni-by/index.html": {
-   "sha": "733ec4ea9497f6b5",
-   "lastmod": "2026-12-14"
+   "sha": "8235e42d5a29facf",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-stage-standup/index.html": {
-   "sha": "a307e0ff875122a5",
-   "lastmod": "2026-12-14"
+   "sha": "4308457665c2025e",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-stantsiya-metro-avtovo/index.html": {
-   "sha": "523a52e8dc203a95",
-   "lastmod": "2026-12-14"
+   "sha": "9b25cc338f0d0076",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-stantsiya-metro-gornyy-institut/index.html": {
-   "sha": "78a7948acbea49cd",
-   "lastmod": "2026-12-15"
+   "sha": "efd7da6d4d81b8ef",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-start/index.html": {
-   "sha": "bb32badada09443b",
-   "lastmod": "2026-12-14"
+   "sha": "e938a694d0fa0b48",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-stendap-klub/index.html": {
-   "sha": "7279daba32f85395",
-   "lastmod": "2026-12-15"
+   "sha": "7c142bb410f7f9ad",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-stendap-klub-belinskogo/index.html": {
-   "sha": "d0f37433c1887a4d",
-   "lastmod": "2026-12-14"
+   "sha": "a8129c10d7dae7e9",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-strelka-vasilevskogo/index.html": {
-   "sha": "954c6e7aaf71353c",
-   "lastmod": "2026-12-14"
+   "sha": "95f4d7f8559caa2d",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-strit-art/index.html": {
-   "sha": "dfd3b37814b0dbcb",
-   "lastmod": "2026-12-14"
+   "sha": "7e7aa6eaef8c8a5b",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-stroganovskiy-dvorets/index.html": {
-   "sha": "36137a4e0b3d739c",
-   "lastmod": "2026-12-14"
+   "sha": "8e1988b24a255857",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-sunduk/index.html": {
-   "sha": "950a8427df440665",
-   "lastmod": "2026-12-14"
+   "sha": "7b047d39a5cc154b",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-svet-cafe/index.html": {
-   "sha": "e43b2787ab5fdd1b",
-   "lastmod": "2026-12-14"
+   "sha": "014589e64d0861a6",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-svidane/index.html": {
-   "sha": "75e53f2d1f7cd9db",
-   "lastmod": "2026-12-14"
+   "sha": "bc42b6e223498475",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-sytnyy-rynok/index.html": {
-   "sha": "0bb4c59be96e55c4",
-   "lastmod": "2026-11-24"
+   "sha": "4a44f2f68c481529",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-tantsploschadka/index.html": {
-   "sha": "6a0a794d271c3dab",
-   "lastmod": "2026-12-14"
+   "sha": "dfa88df55cf0d020",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-tavricheskiy-sad/index.html": {
-   "sha": "2523b0146c17c7ed",
-   "lastmod": "2026-12-14"
+   "sha": "c9172c927515104d",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-tchk/index.html": {
-   "sha": "955c8bd8ce72a51f",
-   "lastmod": "2026-12-14"
+   "sha": "b2c4a9ed869b96f2",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-teatr-akademii/index.html": {
-   "sha": "c7d5b225d4c2fb8b",
-   "lastmod": "2026-11-24"
+   "sha": "024ba61e4593a679",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-teatr-estrady/index.html": {
-   "sha": "fbde64167094aeb2",
-   "lastmod": "2026-12-14"
+   "sha": "cac6995872c4b908",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-teatr-festival/index.html": {
-   "sha": "5a30dec7c130331d",
-   "lastmod": "2026-12-14"
+   "sha": "bf0cabc58c43c5b0",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-teatr-komedii/index.html": {
-   "sha": "7e4265b0bdd661b9",
-   "lastmod": "2026-12-15"
+   "sha": "446e45e1f71794da",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-teatr-komissarzhevskoy/index.html": {
-   "sha": "0e9f3c308335575e",
-   "lastmod": "2026-12-15"
+   "sha": "f320f1c59c704597",
+   "lastmod": "2026-12-28"
   },
   "spb/m/spb-teatr-lensoveta/index.html": {
-   "sha": "6f5b8690be17c22b",
-   "lastmod": "2026-12-15"
+   "sha": "7d2fd3de4885c75f",
+   "lastmod": "2026-12-28"
   },
   "spb/m/spb-teatr-liteynom/index.html": {
-   "sha": "6602c5c53cf59b46",
-   "lastmod": "2026-12-14"
+   "sha": "050958c73080bf15",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-teatr-masterskaya/index.html": {
-   "sha": "f106a3aa45cd7c8d",
-   "lastmod": "2026-11-24"
+   "sha": "1e5d9e0c4f983614",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-teatr-muzykalnoy/index.html": {
-   "sha": "5a5bb3ec464ab1f6",
-   "lastmod": "2026-12-14"
+   "sha": "00f6627c21355fff",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-teatr-osobnyak/index.html": {
-   "sha": "47957706c2dd7358",
-   "lastmod": "2026-11-24"
+   "sha": "0a4c831cc07b5e28",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-teatr-subbota/index.html": {
-   "sha": "1095bacb166e960d",
-   "lastmod": "2026-12-14"
+   "sha": "28c74aa215d6d360",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-teatr-zazerkale/index.html": {
-   "sha": "b149982f2151fbc9",
-   "lastmod": "2026-12-14"
+   "sha": "98d597d412fe04da",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-teatralnaya-biblioteka/index.html": {
-   "sha": "d30373a2845a57f1",
-   "lastmod": "2026-12-14"
+   "sha": "7e851facd9e84474",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-tekstura/index.html": {
-   "sha": "16d6ebf59f0d3e44",
-   "lastmod": "2026-12-14"
+   "sha": "255d6e553703a25a",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-tekstura-2/index.html": {
-   "sha": "906f7286297cc8c8",
-   "lastmod": "2026-12-14"
+   "sha": "523d0db3f52276b0",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-teplo/index.html": {
-   "sha": "3468fb30ad74945c",
-   "lastmod": "2026-12-14"
+   "sha": "54977c7e315e8dd8",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-terrassa/index.html": {
-   "sha": "f3cfcdcd7344243f",
-   "lastmod": "2026-12-15"
+   "sha": "6ed7c2e4062888e9",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-tishine/index.html": {
-   "sha": "3e6e9ccc2780ebed",
-   "lastmod": "2026-12-14"
+   "sha": "1ab70ea5eaef737d",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-tolstyy-fraer/index.html": {
-   "sha": "ff7fe3d4e8a0c647",
-   "lastmod": "2026-12-15"
+   "sha": "2cdf2587abaaad54",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-tolstyy-fraer-vasilevskom/index.html": {
-   "sha": "55aff4549b0e79b2",
-   "lastmod": "2026-12-14"
+   "sha": "084eabf6c8d2a0e6",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-traktornaya-ulitsa/index.html": {
-   "sha": "5adaee07ef887874",
-   "lastmod": "2026-12-14"
+   "sha": "edc626141d6e4ba4",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-tron-kiber/index.html": {
-   "sha": "588733d18b8df0c9",
-   "lastmod": "2026-11-24"
+   "sha": "a66f73e13b520aea",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-trubocheriya/index.html": {
-   "sha": "5d13cc61902c5db5",
-   "lastmod": "2026-12-14"
+   "sha": "4aa377b52733615f",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-tsentralnyy-voenno/index.html": {
-   "sha": "13f52bca6d4f1771",
-   "lastmod": "2026-12-14"
+   "sha": "a3ea0c4f45f3004a",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-tsiferblat-moyke/index.html": {
-   "sha": "8d8e922b4cf47668",
-   "lastmod": "2026-12-14"
+   "sha": "e94c89a51f20936e",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-tsirk-fontanke/index.html": {
-   "sha": "d7c3f1c2c5fd2677",
-   "lastmod": "2026-12-14"
+   "sha": "beacfc0b3c1047b0",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-tyuz-bryantseva/index.html": {
-   "sha": "1eecab86802f77bd",
-   "lastmod": "2026-12-15"
+   "sha": "de837655b8fe1c52",
+   "lastmod": "2026-12-28"
   },
   "spb/m/spb-udelnyy-park/index.html": {
-   "sha": "8bcc81e3964c43be",
-   "lastmod": "2026-12-14"
+   "sha": "89d6d9688110b70f",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-ulitsa-zodchego/index.html": {
-   "sha": "54228fc24de47e3f",
-   "lastmod": "2026-12-14"
+   "sha": "f77cbde4d249eb16",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-union/index.html": {
-   "sha": "5a553e399c7e226c",
-   "lastmod": "2026-12-14"
+   "sha": "20b6be8c87ed83fd",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-universitetskaya-naberezhnaya/index.html": {
-   "sha": "afc2cc61ef69236b",
-   "lastmod": "2026-12-15"
+   "sha": "2a752881409a331b",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-upsala-tsirk/index.html": {
-   "sha": "aa60ad0439c204e1",
-   "lastmod": "2026-11-24"
+   "sha": "88724711baa6bc16",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-usachevskie-bani/index.html": {
-   "sha": "1771ca218bf0ba1e",
-   "lastmod": "2026-12-14"
+   "sha": "f764acd58855d5c2",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-varshtayner-forum/index.html": {
-   "sha": "8b54b0b25b0aa32c",
-   "lastmod": "2026-12-14"
+   "sha": "bddf0e8c8d7b176c",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-vasileostrovskie-bani/index.html": {
-   "sha": "63b61efdbe390ee6",
-   "lastmod": "2026-11-24"
+   "sha": "8c03b021eb776cf2",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-vasileostrovskiy-rynok/index.html": {
-   "sha": "c0bd3009576ec62b",
-   "lastmod": "2026-12-15"
+   "sha": "7a8fcc87a9485321",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-vchera-navsegda/index.html": {
-   "sha": "5850e79d37e38aaf",
-   "lastmod": "2026-12-15"
+   "sha": "bc7e6132e3afd8ce",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-vo-ves/index.html": {
-   "sha": "55e4057adf07288e",
-   "lastmod": "2026-12-14"
+   "sha": "a919614499f3ad0d",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-voskresenskaya-naberezhnaya/index.html": {
-   "sha": "5f845463d3f1f317",
-   "lastmod": "2026-12-14"
+   "sha": "f2e793ece895b1da",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-vse-svobodny/index.html": {
-   "sha": "2de4108bc0e7e20b",
-   "lastmod": "2026-12-14"
+   "sha": "e615be2a890ad904",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-vzaperti-kazanskoy/index.html": {
-   "sha": "b465e71572b4c293",
-   "lastmod": "2026-12-15"
+   "sha": "f128e30110d231d5",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-vzaperti-solyanom/index.html": {
-   "sha": "22fd5f09e9a0f875",
-   "lastmod": "2026-12-14"
+   "sha": "49f9d22df7fd0b72",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-wall/index.html": {
-   "sha": "ff2e82f8ab021bca",
-   "lastmod": "2026-12-14"
+   "sha": "e2faa0bc341722db",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-we-want/index.html": {
-   "sha": "144c1489aa8cd15e",
-   "lastmod": "2026-12-14"
+   "sha": "4adae5e37033111b",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-wow-bowling/index.html": {
-   "sha": "1aca296e9ad27922",
-   "lastmod": "2026-11-24"
+   "sha": "3ae20c23825c6772",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-xander/index.html": {
-   "sha": "534e46275bb09f5f",
-   "lastmod": "2026-12-15"
+   "sha": "bf60283297a268dc",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-xarena/index.html": {
-   "sha": "60017318068bdd9e",
-   "lastmod": "2026-11-24"
+   "sha": "a2ec58f7c3aaa798",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-yaani-kirik/index.html": {
-   "sha": "5da3a096f8dca1d6",
-   "lastmod": "2026-12-14"
+   "sha": "dac1d6f1cda826f8",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-yamskie-bani/index.html": {
-   "sha": "0fe69c4b1973a23b",
-   "lastmod": "2026-12-14"
+   "sha": "cc7aa9c517139a9a",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-yarumen/index.html": {
-   "sha": "52f5c54a2f62de8d",
-   "lastmod": "2026-12-14"
+   "sha": "9d716126b4ea5021",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-yotunkheym/index.html": {
-   "sha": "26e057e8a8df804a",
-   "lastmod": "2026-11-24"
+   "sha": "e3534df58d07a55c",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-yusupovskiy-dvorets/index.html": {
-   "sha": "1aea13c0c10d1f2a",
-   "lastmod": "2026-12-14"
+   "sha": "fe69e43a50079df1",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-yusupovskiy-sad/index.html": {
-   "sha": "6fc3bfe82ab94196",
-   "lastmod": "2026-12-14"
+   "sha": "baf232c8811dda63",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-zaytsy/index.html": {
-   "sha": "b94ea739fdb121ed",
-   "lastmod": "2026-11-24"
+   "sha": "49d2fe39f10141ae",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-zelenye-lyudi/index.html": {
-   "sha": "5dafa63af43a25e5",
-   "lastmod": "2026-12-14"
+   "sha": "95270649b298ed3e",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-zoologicheskiy-muzey/index.html": {
-   "sha": "8c0bc4d72cb98811",
-   "lastmod": "2026-12-14"
+   "sha": "d04e4ac29e6f58c0",
+   "lastmod": "2026-12-27"
   },
   "spb/m/spb-zvonnitsa-smolnogo/index.html": {
-   "sha": "780d425ee14e9163",
-   "lastmod": "2026-12-14"
+   "sha": "04574189abc57c09",
+   "lastmod": "2026-12-27"
   },
   "spb/m/index.html": {
-   "sha": "4486600b10c3ac74",
-   "lastmod": "2026-12-14"
+   "sha": "c8c99cafa094dcea",
+   "lastmod": "2026-12-27"
   },
   "spb/podborki/iz-lenty/index.html": {
-   "sha": "c6f6cfbcaa372c39",
-   "lastmod": "2026-12-14"
+   "sha": "cc5a22672384280f",
+   "lastmod": "2026-12-27"
   },
   "spb/podborki/iz-lenty-za-gorod/index.html": {
-   "sha": "3713764db5ecc4a5",
-   "lastmod": "2026-12-14"
+   "sha": "3bb17f06c12226d3",
+   "lastmod": "2026-12-27"
   },
   "spb/podborki/iz-lenty-interior/index.html": {
-   "sha": "099f5466fed5fb5d",
-   "lastmod": "2026-11-24"
+   "sha": "2dfd07bc3ed5eb95",
+   "lastmod": "2026-12-27"
   },
   "spb/podborki/bani/index.html": {
-   "sha": "c30ae9eebc15a051",
-   "lastmod": "2026-11-24"
+   "sha": "13af9f76059591a3",
+   "lastmod": "2026-12-27"
   },
   "spb/podborki/uzhin/index.html": {
-   "sha": "2b5bfe51a7e8d4a6",
-   "lastmod": "2026-11-24"
+   "sha": "1ab6229b5e6e50fe",
+   "lastmod": "2026-12-27"
   },
   "spb/podborki/muzei/index.html": {
-   "sha": "62f3b841bbaf6d14",
-   "lastmod": "2026-11-24"
+   "sha": "0d4e0056233b1e3d",
+   "lastmod": "2026-12-27"
   },
   "spb/podborki/knizhnye/index.html": {
-   "sha": "9668eb080b65a53a",
-   "lastmod": "2026-11-24"
+   "sha": "2676783dfb84284c",
+   "lastmod": "2026-12-27"
   },
   "spb/podborki/pervoe/index.html": {
-   "sha": "2f112fa721d1545d",
-   "lastmod": "2026-11-08"
+   "sha": "ed07769c768f0cea",
+   "lastmod": "2026-12-27"
   },
   "spb/podborki/petrogradka/index.html": {
-   "sha": "167d48d3da7dbc66",
-   "lastmod": "2026-11-24"
+   "sha": "3753d1d9bb2609f7",
+   "lastmod": "2026-12-27"
   },
   "spb/podborki/vasilevskiy/index.html": {
-   "sha": "fa0d04b284696e41",
-   "lastmod": "2026-11-24"
+   "sha": "d48f165294c679f7",
+   "lastmod": "2026-12-27"
   },
   "spb/podborki/dozhd/index.html": {
-   "sha": "ecb5d75b2f9f322a",
-   "lastmod": "2026-11-24"
+   "sha": "8e43e83307c23903",
+   "lastmod": "2026-12-27"
   },
   "spb/podborki/bary/index.html": {
-   "sha": "a8ff3501a21acb8d",
-   "lastmod": "2026-12-15"
+   "sha": "f03acec2ee107277",
+   "lastmod": "2026-12-27"
   },
   "spb/podborki/kompy/index.html": {
-   "sha": "1c722ee3f21aa0ac",
-   "lastmod": "2026-11-24"
+   "sha": "e7e9b875c9de73ad",
+   "lastmod": "2026-12-27"
   },
   "spb/podborki/prigorody/index.html": {
-   "sha": "06c6d42f3761f360",
-   "lastmod": "2026-11-24"
+   "sha": "89050de0f0a301d1",
+   "lastmod": "2026-12-27"
   },
   "spb/podborki/vyhodnye/index.html": {
-   "sha": "665872c18c111112",
-   "lastmod": "2026-12-15"
+   "sha": "8749bb6fcaacd74d",
+   "lastmod": "2026-12-27"
   },
   "spb/podborki/index.html": {
-   "sha": "7dbef46c4e62732e",
-   "lastmod": "2026-12-14"
+   "sha": "5b0b2ae28e576940",
+   "lastmod": "2026-12-27"
   }
  }
 }

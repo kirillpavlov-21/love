@@ -70,28 +70,11 @@
   if (CFG.site && CFG.site.name) { const lg = $('.top .logo'); if (lg && lg.lastChild) lg.lastChild.textContent = CFG.site.name; }
 
   const ORDER = ['date', 'guys', 'girls'];
-  /* Тексты героя по режимам. Обещание «итог у всех одинаковый» — только когда голоса живут на сервере */
+  /* Блок приглашения по режимам: что получится и кнопка */
   const HERO = {
-    date: {
-      hook: 'Не пиши «го?». Позови игрой',
-      text: 'Ссылка-игра: сердечки, письмо, выбор места, дня и времени из твоих вариантов. Ответ вернётся к тебе с готовым маршрутом.',
-      cta: 'Создать приглашение',
-      call: 'Позвать на свидание сюда',
-    },
-    guys: {
-      hook: 'Голосуем всей компанией: компы, баня или бар?',
-      text: LIVE ? 'Скинь ссылку в общий чат — каждый отметит, куда и когда может. Итог у всех одинаковый и обновляется сам.'
-        : 'Скинь ссылку в общий чат — каждый отметит, куда и в какие дни может, а при ничьей поможет колесо.',
-      cta: 'Собрать компанию',
-      call: 'Позвать друзей сюда',
-    },
-    girls: {
-      hook: 'Девичник без 200 сообщений в чате',
-      text: LIVE ? 'Бранч, спа, мастер-класс или бар — каждая отмечает места и дни, победитель виден всем сразу.'
-        : 'Бранч, спа, мастер-класс или бар — каждая отметит места и дни, которые ей подходят.',
-      cta: 'Собрать подружек',
-      call: 'Позвать подружек сюда',
-    },
+    date: { hook: 'Приглашение с выбором', text: 'Отправь ссылку: место, день и время человек выберет сам из твоих вариантов.', cta: 'Создать приглашение', call: 'Позвать на свидание' },
+    guys: { hook: 'Проголосуйте, куда идти', text: 'Кинь ссылку в чат: каждый отметит, куда и когда может.', cta: 'Собрать компанию', call: 'Позвать друзей' },
+    girls: { hook: 'Проголосуйте, куда идти', text: 'Кинь ссылку в чат: каждая отметит, куда и когда может.', cta: 'Собрать подружек', call: 'Позвать подружек' },
   };
 
   let mode = new URLSearchParams(location.search).get('m');
@@ -99,7 +82,6 @@
     try { mode = localStorage.getItem('kuda-mode'); } catch (e) { /* приватный режим */ }
   }
   if (!ORDER.includes(mode)) mode = 'date';
-  document.documentElement.style.cssText += ';' + K.catVars('line');
 
   /* ---------- город: Москва или Петербург ----------
      Город: карточка из ссылки (?plan=, ?place=, ?event= — город самой карточки) → ?city= → localStorage 'kuda-city' → Москва.
@@ -108,12 +90,8 @@
   const isCity = c => typeof c === 'string' && CITY_IDS.includes(c);
   /* Тексты страницы, которых нет в K.CITIES: «по Москве», подпись каталога, округа или районы, сезонные плашки */
   const CITY_TXT = {
-    msk: { po: 'по Москве', acc: 'Москву', okrs: 'Округа', okr: 'округ',
-      note: 'Места по всей Москве и ближнему Подмосковью — от парков до ресторанов из гида Michelin (2021). Часы работы и адреса лучше уточнить перед выходом.',
-      halloween: 'Готика, бункеры, Булгаков и квесты', autumn: 'Парки, усадьбы и бульвары в листьях', pc: 'Компьютерные клубы по всей Москве и еда рядом' },
-    spb: { po: 'по Петербургу', acc: 'Петербург', okrs: 'Районы', okr: 'район',
-      note: 'Места по всему Петербургу и пригородам — от садов и музеев до баров и ресторанов. Часы работы и адреса лучше уточнить перед выходом.',
-      halloween: 'Достоевский, дворы-колодцы и квесты', autumn: 'Сады, парки пригородов и набережные', pc: 'Компьютерные клубы по всему Петербургу и еда рядом' },
+    msk: { po: 'по Москве', acc: 'Москву', okrs: 'Округа', okr: 'округ' },
+    spb: { po: 'по Петербургу', acc: 'Петербург', okrs: 'Районы', okr: 'район' },
   };
   const QS0 = new URLSearchParams(location.search);
   /* Город карточки из адреса — в том же порядке, что OPENERS ниже (первый найденный параметр); нет карточки — '' */
@@ -171,6 +149,7 @@
   /* Тип места после названия: «ансамбль XVII века», «кафе в ГУМе» — строчной только первая буква, аббревиатуры («VR-арена») не трогаем */
   const kindLow = s => { const t = String(s || '').split(' · ')[0];
     return /^[A-ZА-ЯЁ]{2}/.test(t) ? t : t.charAt(0).toLowerCase() + t.slice(1); };
+  const kindUp = s => String(s || '').split(' · ')[0];
   const hasTag = (p, t) => (p.tags || []).includes(t);
   function planMeta(plan) {
     const st = K.planStops(plan);
@@ -192,14 +171,10 @@
   const EST_PAIR = ['', `до 3${NB}000${NB}₽`, `3–6${NB}тыс.${NB}₽`, `от 6${NB}000${NB}₽`];
   const EST_ONE = ['', `до 1${NB}500${NB}₽`, `1${NB}500–3${NB}000${NB}₽`, `от 3${NB}000${NB}₽`];
   // «до 3 000 ₽ на двоих» / «бесплатно» — для карточек планов вместо «₽₽» (прогулки по паркам ничего не стоят)
-  // «бесплатно» — только парк, набережная, бульвар: в усадьбах, оранжереях и ботсадах вход платный
-  const PAID_WALK = /усадьб|огород|ботаническ|оранжере|дворец|музе|зоопарк|заповедн|станци|парадн/i;
-  const freeWalk = p => K.catOf(p) === 'walk' && !PAID_WALK.test((p.kind || '') + ' ' + (p.name || ''));
-  const estText = (price, free) => { const n = Math.max(1, Math.min(3, price || 1)); return free ? 'бесплатно' : mode === 'date' ? EST_PAIR[n] + ' на двоих' : EST_ONE[n] + ' на человека'; };
-  function budgetEst(price) {
-    const n = Math.max(1, Math.min(3, price || 1)), pair = mode === 'date';
-    return `<p class="budget-est">${I('wallet')}<span><b>≈${NB}${pair ? EST_PAIR[n] + ' на двоих' : EST_ONE[n] + ' на человека'}</b> · ориентир по ценам мест</span></p>`;
-  }
+  const freeWalk = K.freeWalk;
+  const estText = (price, free, m = mode) => { const n = Math.max(1, Math.min(3, price || 1)); return free ? 'бесплатно' : m === 'date' ? EST_PAIR[n] + ' на двоих' : EST_ONE[n] + ' на человека'; };
+  /* Строка фактов под названием: каждый факт — отдельный элемент, разделяет их отступ, а не точка */
+  const facts = (list, cls) => { const xs = list.filter(Boolean); return xs.length ? `<span class="facts${cls ? ' ' + cls : ''}">${xs.map(x => `<span>${x}</span>`).join('')}</span>` : ''; };
 
   /* ---------- «Новое»: места и подборки, которые добавили за последние 30 дней (поле added) ---------- */
   const NEW_DAYS = 30;
@@ -237,37 +212,37 @@
     const h = new Date(Date.now() + 3 * 3600e3).getUTCHours();
     const b = K.city() === 'spb' && h >= 20 ? K.bridgesToday(K.todayMsk()) : null;
     box.classList.toggle('hidden', !b);
-    box.textContent = b ? `🌉 Мосты сегодня: первым разводят ${b.first} — около ${b.at}. Планируй, как вернуться домой` : '';
+    box.textContent = b ? `Мосты сегодня: первым разводят ${b.first} — около ${b.at}. Планируй, как вернуться домой` : '';
   }
   const legText = (min, plan) => hasTag(plan, 'drive') || min > 30 ? 'на транспорте' : `${min} мин пешком`;
   const priceTag = (n, free) => `<span class="price" title="${esc(free ? 'вход свободный' : K.priceHint(n))}">${free ? 'бесплатно' : K.priceText(n)}</span>`;
 
-  /* Подсказки к планам и местам («🍂 Красиво осенью», «💘 Для первого свидания»…) — в shared.js.
-     Сезонные (🎃, 🎄, 🍂) shared.js сам прячет вне срока; здесь — только фильтры и плашки на текущий сезон */
+  /* Подсказки к планам и местам («Красиво осенью», «Для первого свидания»…) — в shared.js.
+     Сезонные shared.js сам прячет вне срока; здесь — только фильтры и плашки на текущий сезон */
   const SEASON = K.seasonHints();
-  const SEASON_LABEL = { halloween: '🎃 Хэллоуин', newyear: '🎄 Новый год', autumn: '🍂 Осень' };
+  const SEASON_LABEL = { halloween: 'Хэллоуин', newyear: 'Новый год', autumn: 'Осень' };
   const hasHint = (p, h) => K.planHints(p).includes(h);
   /* «Недорого» теперь — бюджет на человека (отдельный переключатель); старые ссылки ?f=cheap → ?b=1 */
   const FILTERS = [
     ['all', 'Все', () => true],
-    ['saved', '🔖 Сохранённые', p => T.isFav('plan:' + p.id)],
-    ['new', '✨ Новое', isNew],
+    ['saved', 'Сохранённые', p => T.isFav('plan:' + p.id)],
     ...SEASON.filter(h => SEASON_LABEL[h]).map(h => [h, SEASON_LABEL[h], p => hasHint(p, h)]),
-    ['pc', '🎮 Компы', p => hasTag(p, 'pc')],
-    ['first', '💘 Первое свидание', p => hasHint(p, 'first')],
-    ['rain', '☔ Под крышей', indoorPlan],
+    ['pc', 'Компы', p => hasTag(p, 'pc')],
+    ['first', 'Первое свидание', p => hasHint(p, 'first')],
+    ['rain', 'Под крышей', indoorPlan],
     ['day', 'Днём', p => ['утро', 'день'].includes(p.when)],
     ['eve', 'Вечером', p => ['закат', 'вечер', 'ночь'].includes(p.when)],
     ['active', 'Активно', p => hasTag(p, 'active')],
     ['culture', 'Культура', p => hasTag(p, 'culture')],
     ['view', 'С видом', p => hasTag(p, 'view')],
+    ['new', 'Новое', isNew],
   ];
   let flt = 'all';
 
   /* ---------- каталог «Все места» ---------- */
-  const PCATS = [['all', 'Все'], ['open', '🕐 Открыто сейчас'], ['saved', '🔖 Сохранённые'], ['new', '✨ Новое'], ['promo', '🎁 С промокодом'], ['pc', '🎮 Компы'],
+  const PCATS = [['all', 'Все'], ['open', 'Открыто сейчас'], ['saved', 'Сохранённые'], ['new', 'Новое'], ['promo', 'С промокодом'], ['pc', 'Компы'],
     ...SEASON.filter(h => SEASON_LABEL[h]).map(h => [h, SEASON_LABEL[h]]),
-    ['first', '💘 Для первого свидания'], ['photo', '📸 Для фото'], ['walk', 'Прогулки'], ['culture', 'Культура'], ['food', 'Рестораны'], ['michelin', 'Michelin'],
+    ['first', 'Для первого свидания'], ['photo', 'Для фото'], ['walk', 'Прогулки'], ['culture', 'Культура'], ['food', 'Рестораны'], ['michelin', 'Michelin'],
     ['coffee', 'Кофе'], ['bar', 'Бары'], ['fun', 'Развлечения'], ['spa', 'Бани и спа'], ['books', 'Книжные']];
   /* Округа Москвы или районы Петербурга (поле okr у места) — из K.CITIES[город].okrs, первым — «Вся Москва» / «Весь Петербург» */
   let OKRS = [], OKR_NAME = {};
@@ -307,31 +282,29 @@
   // сначала 6 мест, дальше — по 12 кнопкой «Показать ещё»: длинный список с порога пугает, а не помогает выбрать
   const PSTEP = 6, PMORE = 12;
   /* psort: '' — как обычно (с фото — выше), 'rating' — по сглаженной оценке гостей (только со своим сервером) */
-  let pcat = 'all', pokr = 'all', pq = '', plimit = PSTEP, pview = 'list', psort = '';
+  let pcat = 'all', pokr = 'all', pq = '', plimit = PSTEP, psort = '';
   /* «Рядом со мной»: координаты берём из браузера только по нажатию и никуда не отправляем. Точка — своя у каждого города (geo.js) */
   let near = null;
   const distText = m => m < 950 ? `${Math.max(100, Math.round(m / 50) * 50)} м` : `${(m / 1000).toFixed(m < 9950 ? 1 : 0).replace('.', ',')} км`;
   const norm = t => String(t || '').toLowerCase().replace(/ё/g, 'е');
 
-  /* ---------- обложки: фото, а без фото — цвет раздела, крупный эмодзи и узор (стили .cover в hub.css) ---------- */
-  const CV_CATS = ['walk', 'culture', 'food', 'coffee', 'bar', 'fun', 'pc', 'spa', 'books'];
-  const cvOf = p => { const c = p ? p.c || K.catOf(p) : ''; return 'cv-' + (CV_CATS.includes(c) ? c : 'food'); };
-  /* У плана из нескольких мест — эмодзи остановок пунктиром, у одного места — эмодзи плана */
-  const coverEmo = (st, plan) => st.length > 1
-    ? `<span class="cv-route" aria-hidden="true">${st.map(p => esc(p.emoji || '📍')).join('<i></i>')}</span>`
-    : `<span class="cv-e" aria-hidden="true">${esc((plan && plan.emoji) || (st[0] && st[0].emoji) || '📍')}</span>`;
+  /* ---------- обложки: фото, а без фото — ровная плитка с линейной иконкой раздела (.cover в hub.css) ---------- */
+  const noPh = (cls, cat) => `<span class="${cls} cover" aria-hidden="true">${K.catIcon(cat)}</span>`;
+  const placeCat = p => (p ? p.c || K.catOf(p) : '');
+  // план без фото — иконка первого места, которое не «поесть»: по нему план и узнают
+  const planCat = st => placeCat(st.find(x => placeCat(x) !== 'food') || st[0]);
   /* Оценка гостей поверх фото: появляется, когда пришли рейтинги, и не сдвигает карточку */
   const planRate = plan => RV ? `<span class="card-rate" data-rate-plan="${esc(plan.id)}">${safe(() => RV.planBadge(plan), '')}</span>` : '';
   function planVisual(plan, st) {
     const ph = st.map(K.photo).filter((x, i, a) => x && a.findIndex(y => y && y.u === x.u) === i).slice(0, 3);
     if (ph.length) return `<span class="card-ph n${ph.length}">${ph.map(x => `<img src="${esc(ph.length < 3 ? x.s : x.t)}" alt="" loading="lazy" decoding="async">`).join('')}${planRate(plan)}${phBadge(st, 4)}</span>`;
-    return `<span class="card-ph cover ${cvOf(st[0])}">${coverEmo(st, plan)}${planRate(plan)}</span>`;
+    return noPh('card-ph', planCat(st)) + planRate(plan);
   }
   /* Значок оценки места в строке списка (короткий: «★ 4,6») */
   const placeRate = id => RV ? `<span class="pl-rate" data-rate-place="${esc(id)}">${safe(() => RV.badge(id, { short: true }), '')}</span>` : '';
   const emoTile = p => { const ph = K.photo(p);
     return ph ? `<span class="pl-emo ph" aria-hidden="true"><img src="${esc(ph.t)}" alt="" loading="lazy" decoding="async"></span>`
-      : `<span class="pl-emo cover ${cvOf(p)}" aria-hidden="true">${esc(p.emoji)}</span>`; };
+      : noPh('pl-emo', placeCat(p)); };
   /* Галерея места: главное фото и ещё несколько (assets/gallery.js). Листается пальцем, у каждого снимка своя подпись автора,
      сверху «2 / 5» и точки, на компьютере — стрелки; нажатие — во весь экран (showPhotos) */
   const GALS = new Map();
@@ -381,7 +354,6 @@
     const z = e.target.closest('[data-zoom]'), g = z && z.closest('.gal');
     if (g && GALS.has(g.dataset.gal)) showPhotos(GALS.get(g.dataset.gal), +z.dataset.zoom, z);
   });
-  const placeCover = p => `<div class="hero-cv cover ${cvOf(p)}" aria-hidden="true"><span class="cv-e">${esc(p.emoji)}</span><span class="cv-k">${esc(String(p.kind || '').split(' · ')[0])}</span></div>`;
 
   // город — и в конструктор: его выбор мест откроется на том же городе (без ?city= — Москва или город из хранилища)
   const createUrlQ = q => `create.html?mode=${mode}&${q}` + (cityParam() ? '&city=' + city : '');
@@ -447,19 +419,13 @@
   const closeSheet = then => SH.close(then);
 
   /* ---------- режимы и герой ---------- */
-  function renderModes() {
-    $('#modes').innerHTML = ORDER.map(m => {
-      const c = K.MODES[m];
-      return `<button type="button" data-m="${m}" class="${m === mode ? 'on' : ''}" aria-pressed="${m === mode}">${I(K.MODE_ICON[m])}${c.label}</button>`;
-    }).join('');
-  }
   function renderHero() {
     const h = HERO[mode], url = DEMO_URL[city + ':' + mode], m = mode, c = city;
     $('#heroMode').innerHTML = `
       <p class="hero-hook"><b>${esc(h.hook)}</b>${esc(h.text)}</p>
       <div class="hero-actions">
-        <a class="btn primary" href="${createUrl(mode)}">${h.cta}${I('arrow')}</a>
-        <a class="btn ghost demo" ${url ? `href="${esc(url)}"` : 'aria-disabled="true"'} target="_blank" rel="noopener">${I('eye')}<span class="l-long">Посмотреть пример</span><span class="l-short">Пример</span></a>
+        <a class="btn primary" href="${createUrl(mode)}">${h.cta}</a>
+        <a class="btn ghost demo" ${url ? `href="${esc(url)}"` : 'aria-disabled="true"'} target="_blank" rel="noopener">Пример</a>
       </div>`;
     if (!url) demoUrl(m).then(u => {
       const a = $('#heroMode .demo');
@@ -484,17 +450,6 @@
     // только когда на странице оба каталога (start.html грузит свой город) — иначе остаётся число из start.html
     const na = PLACES_ALL.length;
     if (!window.KUDA_BOOT || (window.KUDA_BOOT.cities || []).length > 1) setText('#faqPlaces', na >= 20 ? roundN(na) + '+' : String(na));
-    // «проверены в октябре»: самый частый месяц проверки (chk), если он не старше прошлого месяца
-    // и так проверен почти весь каталог (95%) — иначе обещание было бы неправдой
-    const cnt = {};
-    PLACES.forEach(p => { if (/^\d{4}-\d{2}$/.test(p.chk || '')) cnt[p.chk] = (cnt[p.chk] || 0) + 1; });
-    const top = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a] || (a < b ? 1 : -1))[0];
-    const months = ym => +ym.slice(0, 4) * 12 + +ym.slice(5, 7);
-    const fresh = top && months(todayYmd.slice(0, 7)) - months(top) <= 1 && cnt[top] >= PLACES.length * 0.95;
-    // «по Москве» — как в start.html: строка и со шрифтом Onest, и с системным переносится одинаково (страница не прыгает, когда шрифт догрузится)
-    setText('#uspPlaces', `${txt} ${plural(round, 'место', 'места', 'мест')}` + (fresh ? `, проверены в ${MONTH_IN[+top.slice(5, 7) - 1]}` : ' ' + ctxt('po')));
-    // галочки уже есть в start.html; дорисовываем, где их нет (в #uspPlaces текст только что заменили)
-    $$('.usp span').forEach(s => { if (!s.querySelector('.ic')) s.insertAdjacentHTML('afterbegin', I('check')); });
   }
   /* В start.html — честные тексты для сайта без своего сервера: голоса живут в ссылках.
      Со своим сервером меняем их на обещания общего итога и хранения на сервере */
@@ -507,7 +462,6 @@
       return;
     }
     setText('#heroSubEnd', 'Кинь ссылку в чат — все проголосуют, итог увидит каждый.');
-    setHtml('#how3', '<b>Итоги у всех одинаковые:</b> кто идёт, куда и в какой день — обновляются сами.');
     setHtml('#faqAnswer', 'Ответ появится в <a href="invites.html">«Моих приглашениях»</a> (значок в шапке), как только человек нажмёт «Отправить»: там видно, открыли ли приглашение, кто проголосовал и что ответили. ' +
       'Включи там уведомления — браузер сообщит о новом ответе, пока страница открыта.' + tgLine);
     setText('#faqGroup', 'Выбери «Друзья» или «Подружки», отметь подходящие планы и кинь ссылку в общий чат. Каждый отметит, куда и в какие дни может, — ' +
@@ -517,20 +471,8 @@
   }
 
   /* ---------- готовые планы ---------- */
-  function routeHtml(plan, st, legs) {
-    return st.map((p, i) => (i ? `<span class="dash"></span><span class="walk">${legText(legs[i - 1], plan)}</span>` : '') +
-      `<span class="dot${i ? ' o' : ''}"></span><span class="stop-name">${esc(p.name)} <span>· ${esc(kindLow(p.kind))}</span></span>`).join('');
-  }
-  /* на карточке — до трёх подсказок; «недорого» и так видно по цене */
-  const cardHints = p => K.planHints(p).filter(h => h !== 'budget').slice(0, 1).map(h => K.hintChip(h, 'short')).join('');
-  const sheetHints = hs => hs.length ? `<p class="hints-line">${hs.map(h => K.hintChip(h)).join('')}</p>` : '';
-  /* Сезонные плашки над планами: Хэллоуин, Новый год, осень — только в свой срок (подписи под город — CITY_TXT) */
-  const SEASON_TILES = {
-    halloween: ['🎃', 'Тематично на Хэллоуин', 'Готика, бункеры, Булгаков и квесты'],
-    newyear: ['🎄', 'Новогоднее настроение', 'Катки, ярмарки и огоньки'],
-    autumn: ['🍂', 'Куда пойти осенью', 'Парки, усадьбы и бульвары в листьях'],
-    pc: ['🎮', 'Компы с друзьями', 'Компьютерные клубы по всей Москве и еда рядом'],
-  };
+  /* Сезонные подборки на полке: Хэллоуин, Новый год, осень — только в свой срок */
+  const SEASON_TILES = { halloween: 'Хэллоуин', newyear: 'Новогоднее настроение', autumn: 'Куда пойти осенью', pc: 'Компы с друзьями' };
   /* Постоянная плашка: компы — только у пацанов, и первой */
   const PROMO_TILE = { guys: ['pc'] };
   function renderSeason(all) {
@@ -539,23 +481,24 @@
     const cols = colShelf();
     const covered = new Set(cols.map(x => x.col.filter).filter(Boolean));
     const ids = promo.concat(SEASON.filter(h => SEASON_TILES[h] && !promo.includes(h))).filter(h => !covered.has(h));
-    const tiles = ids.map(h => [h, all.filter(fnOf(h)).length]).filter(x => x[1]);
-    $('#season').innerHTML = (cols.length ? `<div class="cols" role="list" aria-label="Подборки">${cols.map(colTile).join('')}</div>` : '') + tiles.map(([h, n]) => { const [e, t, d0] = SEASON_TILES[h], d = ctxt(h) || d0;
-      return `<button type="button" class="season-tile s-${h}${flt === h ? ' on' : ''}" data-f="${h}" aria-pressed="${flt === h}"><span class="e" aria-hidden="true">${e}</span><span><b>${t}</b><small>${d} · ${n} ${plural(n, 'план', 'плана', 'планов')}</small></span></button>`; }).join('');
+    const tiles = ids.map(h => [h, all.filter(fnOf(h))]).filter(x => x[1].length);
+    const used = new Set();
+    $('#season').innerHTML = tiles.map(([h, list]) => { const ph = freshPh(list.map(K.planPhoto), used);
+      return `<button type="button" class="fy-card${flt === h ? ' on' : ''}" data-f="${h}" aria-pressed="${flt === h}">${ph ? `<span class="fy-ph"><img src="${esc(ph.t)}" alt="" loading="lazy" decoding="async"></span>` : noPh('fy-ph', planCat(K.planStops(list[0])))}<b>${SEASON_TILES[h]}</b><small>${list.length} ${plural(list.length, 'план', 'плана', 'планов')}</small></button>`; }).join('') + cols.map(x => colTile(x, used)).join('');
     $('#season').classList.toggle('hidden', !tiles.length && !cols.length);
   }
 
   /* ---------- картинка для чата и сторис (assets/share-card.js): план или подборка ---------- */
   const SC = window.KudaShareCard || null;
-  const cardBtns = (kind, id) => (SC ? `<div class="row two card-row"><button type="button" class="btn ghost" data-card="${kind}" data-card-id="${esc(id)}" data-size="story">🖼️ Картинка для сторис</button><button type="button" class="btn ghost" data-card="${kind}" data-card-id="${esc(id)}" data-size="square">💬 Для чата</button></div>` : '');
-  const stopOf = p => ({ emoji: p.emoji, name: p.name, meta: [kindLow(p.kind), K.metroText(p.metro)].filter(Boolean).join(' · '), lat: p.lat, lon: p.lon });
+  const cardBtns = (kind, id) => (SC ? `<div class="card-row"><button type="button" class="link" data-card="${kind}" data-card-id="${esc(id)}" data-size="story">Картинка для сторис</button><button type="button" class="link" data-card="${kind}" data-card-id="${esc(id)}" data-size="square">Картинка для чата</button></div>` : '');
+  const stopOf = p => ({ emoji: p.emoji, name: p.name, meta: [kindLow(p.kind), K.metroText(p.metro)].filter(Boolean).join(', '), lat: p.lat, lon: p.lon });
   async function shareCard(kind, id, size, btn) {
     if (!SC) return;
     let o = null;
     if (kind === 'plan') {
       const plan = K.planById(id);
       if (!plan) return;
-      o = { title: plan.title, sub: [K.MODES[plan.mode] ? K.MODES[plan.mode].label : '', plan.when].filter(Boolean).join(' · '), stops: K.planStops(plan).map(stopOf), url: shareUrl('plan=' + encodeURIComponent(id)), fileName: id };
+      o = { title: plan.title, sub: [K.MODES[plan.mode] ? K.MODES[plan.mode].label : '', plan.when].filter(Boolean).join(', '), stops: K.planStops(plan).map(stopOf), url: shareUrl('plan=' + encodeURIComponent(id)), fileName: id };
     } else if (kind === 'col' && CO) {
       const col = CO.find(id);
       if (!col) return;
@@ -576,14 +519,18 @@
   /* ---------- подборки (assets/collections.js + cols.js): полка над планами, шторка ?col= и свой список ?list= ---------- */
   const CO = window.KudaCols || null;
   const colShelf = () => (CO ? safe(() => CO.shelf({ city, mode, wet: !!wxHint(WX) }), []) : []).slice(0, 10);
-  const colTile = x => `<button type="button" class="col-tile" role="listitem" data-col="${esc(x.col.id)}"><span class="e" aria-hidden="true">${esc(x.col.emoji)}</span><b>${esc(x.col.title)}</b><small>${esc(CO.summary(x.items))}</small></button>`;
-  /* Пункт подборки в шторке — открывает свою карточку; слева — фото, если есть, иначе значок */
-  const colIco = (ph, e) => (ph ? `<span class="ce ph" aria-hidden="true"><img src="${esc(ph.t)}" alt="" loading="lazy" decoding="async"></span>` : `<span class="ce" aria-hidden="true">${esc(e)}</span>`);
+  const itemPh = r => (r.kind === 'place' ? K.photo(r.x) : r.kind === 'plan' ? K.planPhoto(r.x) : K.evPhoto ? K.evPhoto(r.x) : null);
+  const itemCat = r => (r.kind === 'place' ? placeCat(r.x) : r.kind === 'plan' ? planCat(K.planStops(r.x)) : r.x.cat);
+  const freshPh = (list, used) => { const ph = list.find(p => p && !p.b && !used.has(p.u)) || list.find(p => p && !p.b); if (ph) used.add(ph.u); return ph; };
+  const colTile = (x, used) => { const ph = freshPh(x.items.map(itemPh), used);
+    return `<button type="button" class="fy-card" data-col="${esc(x.col.id)}">${ph ? `<span class="fy-ph"><img src="${esc(ph.t)}" alt="" loading="lazy" decoding="async"></span>` : noPh('fy-ph', itemCat(x.items[0]))}<b>${esc(x.col.title)}</b><small>${esc(CO.summary(x.items))}</small></button>`; };
+  /* Пункт подборки в шторке — открывает свою карточку; слева — фото, если есть, иначе иконка раздела */
+  const colIco = r => { const ph = itemPh(r); return ph ? `<span class="ce ph" aria-hidden="true"><img src="${esc(ph.t)}" alt="" loading="lazy" decoding="async"></span>` : noPh('ce', itemCat(r)); };
   function colRow(r) {
     const x = r.x;
-    if (r.kind === 'place') return `<button type="button" class="col-it" data-open-place="${esc(r.id)}">${colIco(K.photo(x), x.emoji || '📍')}<span><b>${esc(x.name)}</b><small>${esc(x.kind)} · ${esc(K.metroText(x.metro))} · ${freeWalk(x) ? 'бесплатно' : K.priceText(x.price)}</small></span></button>`;
-    if (r.kind === 'plan') return `<button type="button" class="col-it" data-open-plan="${esc(r.id)}">${colIco(K.planPhoto(x), x.emoji || '🗺️')}<span><b>${esc(x.title)}</b><small>${esc(K.planStops(x).map(p => p.name).join(' → '))}</small></span></button>`;
-    return `<button type="button" class="col-it" data-open-event="${esc(r.id)}">${colIco(K.evPhoto ? K.evPhoto(x) : null, x.emoji || '📅')}<span><b>${esc(x.title)}</b><small>${esc(evWhen(x))}${x.venue ? ' · ' + esc(x.venue) : ''}</small></span></button>`;
+    if (r.kind === 'place') return `<button type="button" class="col-it" data-open-place="${esc(r.id)}">${colIco(r)}<span><b>${esc(x.name)}</b>${facts([esc(kindUp(x.kind)), metroFact(x), freeWalk(x) ? 'бесплатно' : esc(K.priceText(x.price))])}</span></button>`;
+    if (r.kind === 'plan') return `<button type="button" class="col-it" data-open-plan="${esc(r.id)}">${colIco(r)}<span><b>${esc(x.title)}</b><small>${esc(K.planStops(x).map(p => p.name).join(' → '))}</small></span></button>`;
+    return `<button type="button" class="col-it" data-open-event="${esc(r.id)}">${colIco(r)}<span><b>${esc(x.title)}</b>${facts([esc(evWhen(x)), esc(x.venue || '')])}</span></button>`;
   }
   /* Шторка подборки: вступление, пункты (у 'trip' — по разделам), «Позвать по подборке» и «Поделиться» */
   function colSheet(o) {
@@ -593,16 +540,12 @@
     const body = secs.length ? secs.map(([t, rs]) => `<p class="k">${esc(t)}</p><div class="col-list">${rs.map(colRow).join('')}</div>`).join('')
       : `<div class="col-list">${rows.map(colRow).join('')}</div>`;
     openSheet(`
-      <p class="eyebrow">${col.auto ? 'Подборка дня' : 'Подборка'} · ${esc(CO.summary(rows))}</p>
-      <div class="ttl-row"><h3>${esc(col.emoji || '📌')} ${esc(col.title)}</h3></div>
+      <div class="ttl-row"><h3>${esc(col.title)}</h3></div>
       ${col.lead ? `<p class="why">${esc(col.lead)}</p>` : ''}
       ${body}
       <div class="sheet-actions">
-        <a class="btn primary wide" data-act="create" href="${esc(call)}">${o.callText || 'Позвать по подборке'}${I('arrow')}</a>
-        <div class="row two">
-          <button type="button" class="btn ghost" data-share="${esc(sq)}" data-title="${esc(col.title)}">${I('share')}Поделиться</button>
-          <button type="button" class="btn ghost" data-close-sheet>Закрыть</button>
-        </div>
+        <a class="btn primary wide" data-act="create" href="${esc(call)}">${o.callText || 'Позвать по подборке'}</a>
+        <button type="button" class="btn ghost wide" data-share="${esc(sq)}" data-title="${esc(col.title)}">${I('share')}Поделиться</button>
         ${kind === 'col' ? cardBtns('col', id) : ''}
       </div>`, Object.assign({ kind, id, url }, o.so));
   }
@@ -648,7 +591,7 @@
   function renderFilters(all, fe) {
     renderSeason(all);
     // «🔖 Сохранённые» — и когда сохранённые планы есть только в другом городе: в фильтре будет подсказка переключиться
-    const avail = FILTERS.filter(([id, , fn]) => id === 'all' || all.some(fn) || (id === 'saved' && fe));
+    const avail = FILTERS.filter(([id, , fn]) => !(id === 'pc' && mode === 'date' && flt !== 'pc') && !(id === 'first' && mode !== 'date')).filter(([id, , fn]) => id === 'all' || all.some(fn) || (id === 'saved' && fe));
     if (!avail.some(([id]) => id === flt)) flt = 'all';
     $('#filters').innerHTML = avail.map(([id, label]) =>
       `<button type="button" data-f="${id}" class="${id === flt ? 'on' : ''}" aria-pressed="${id === flt}">${label}</button>`).join('');
@@ -681,15 +624,16 @@
     const fresh = byNewest(all.filter(p => isNew(p) && budOk(planPrice(p))));
     if (fresh.length < 3) return '';
     return `<section class="feed-rail" aria-labelledby="npTitle">
-      <div class="feed-head"><h3 id="npTitle">✨ Новые планы</h3><button type="button" class="mini" data-f-new>Все новые · ${fresh.length}</button></div>
+      <div class="feed-head"><h3 id="npTitle">Новые планы</h3><button type="button" class="mini" data-f-new>Все новые</button></div>
       <div class="rail">${fresh.slice(0, RAIL_N).map(p => { const { st } = planMeta(p); const ph = K.planPhoto(p);
         return `<button type="button" class="fy-card" data-plan="${esc(p.id)}">
-          ${ph ? `<span class="fy-ph"><img src="${esc(ph.t)}" alt="" loading="lazy" decoding="async"></span>` : `<span class="fy-ph cover ${cvOf(st[0])}">${coverEmo(st, p)}</span>`}
+          ${ph ? `<span class="fy-ph"><img src="${esc(ph.t)}" alt="" loading="lazy" decoding="async"></span>` : noPh('fy-ph', planCat(st))}
           <b>${esc(p.title)}</b><small>${esc(st.map(x => x.name).join(' → '))}</small></button>`; }).join('')}</div>
     </section>`;
   }
   /* Значок «М» у станции: у Петербурга — цвет линии (LINE), у Москвы — обычный красный */
   const metroBadge = name => `<span class="metro${LINE.get(name) ? ' l' + LINE.get(name) : ''}" aria-hidden="true">М</span>`;
+  const metroFact = p => (!p ? '' : K.isMetro(p.metro) ? metroBadge(p.metro) + esc(p.metro) : esc(K.metroText(p.metro)));
   function renderCards() {
     const all = modePlans(), fe = favElsewhere('plan');
     renderFilters(all, fe);
@@ -702,46 +646,38 @@
       const sc = new Map(safe(() => PK.plans({}, pickCtx({ plans, limit: plans.length, diverse: false, anyMode: false, taste: null, learned: null })), []).map((r, i) => [r.plan.id, i]));
       if (sc.size === plans.length) plans = plans.slice().sort((a, b) => sc.get(a.id) - sc.get(b.id));
     }
-    $('#count').textContent = `${plans.length} ${plural(plans.length, 'план', 'плана', 'планов')}`;
     const rest = plans.length - Math.min(climit, plans.length);
     $('#cmore').classList.toggle('hidden', rest <= 0);
     $('#cmore').textContent = `Показать ещё ${Math.min(rest, CMORE)} из ${rest}`;
     const rail = flt === 'all' && plans.length > NEW_AT ? newPlansRail(all) : '';
     const html = plans.slice(0, climit).map((p, i) => {
-      const { st, legs, price } = planMeta(p);
-      return `<button type="button" class="card" data-plan="${esc(p.id)}" style="animation-delay:${(Math.min(i, 8) * 0.05).toFixed(2)}s">
-        ${planVisual(p, st)}<span class="card-head"><span class="ttl">${esc(p.title)}</span></span>
-        <span class="route">${routeHtml(p, st, legs)}</span>
-        <span class="chips">
-          <span class="chip">${I('clock')}${esc(p.when)}</span>
-          <span class="chip">${I('wallet')}${estText(price, st.every(freeWalk))}</span>
-          <span class="chip">${st[0] && K.isMetro(st[0].metro) ? metroBadge(st[0].metro) + esc(st[0].metro) : esc(st[0] ? K.metroText(st[0].metro) : '')}</span>
-          ${cardHints(p)}${planPromo(p) ? '<span class="chip promo-tag">🎁 промокод</span>' : ''}
-        </span>
+      const { st, price } = planMeta(p);
+      return `<button type="button" class="card" data-plan="${esc(p.id)}">
+        ${planVisual(p, st)}
+        <span class="ttl">${esc(p.title)}</span>
+        <span class="card-l">${esc(st.length > 1 ? st.map(x => x.name).join(' → ') : kindLow(st[0].kind))}</span>
+        ${facts([esc(estText(price, st.every(freeWalk))), metroFact(st[0]), p.when === 'вечер' ? '' : esc(p.when), planPromo(p) && '<span class="promo-tag">промокод</span>'])}
       </button>` + (i === NEW_AT - 1 ? rail : '');
     });
     const hint = flt === 'saved' ? favHint('plan', fe) : '';
     $('#cards').innerHTML = (html.join('') || (hint && !plans.length ? '' : `<p class="pl-empty">${bud ? 'В этом бюджете таких планов нет — попробуй «любой» или другой фильтр.' : 'Таких планов пока нет — попробуй другой фильтр.'}</p>`)) + hint;
     watchCards();
-    renderWx();
+    renderBridges();
   }
 
   /* ---------- список мест: только список — карты на сайте нет (убрали по решению автора) ----------
      «Рядом со мной» работает по геопозиции и станциям метро; «Как добраться» и «Яндекс Карты» у мест — внешние ссылки. */
-  let PLIST = [], picking = false;
-  function setPicking() { picking = false; }
-  function renderMap() { /* карты нет */ }
+  let PLIST = [];
   /* старые ссылки ?tab=map открывают список мест */
-  function setView() { pview = 'list'; syncTabs(); }
-  function renderLegend() { /* карты нет */ }
+  function setView() { syncTabs(); }
 
   /* ---------- список мест ---------- */
   /* Часы работы (поле oh): строка в карточке и короткий бейдж в списке; без часов — пусто, как раньше */
-  const ohLine = p => { const st = safe(() => K.openState(p), null); return st ? `<p class="oh-line ${st.open ? 'on' : 'off'}">🕐 ${esc(K.openText(st))}</p>` : ''; };
-  const ohBadge = p => { const st = safe(() => K.openState(p), null); return !st ? '' : st.open ? `<b class="oh on">${st.allDay ? '24/7' : 'до ' + esc(st.until)}</b> · ` : '<b class="oh off">закрыто</b> · '; };
+  const ohBadge = p => { const st = safe(() => K.openState(p), null); return !st ? '' : st.open ? `<span class="oh on">${st.allDay ? 'круглосуточно' : 'до ' + esc(st.until)}</span>` : '<span class="oh off">закрыто</span>'; };
+  /* В плане у закрытого места важно, когда оно откроется */
+  const ohFact = p => { const st = safe(() => K.openState(p), null), t = st && !st.open ? K.openText(st) : ''; return t ? `<span class="oh off">${esc(t.charAt(0).toLowerCase() + t.slice(1))}</span>` : ohBadge(p); };
   const isoWk = ms => { const d = new Date(ms + 3 * 3600e3); const wd = d.getUTCDay() || 7; d.setUTCDate(d.getUTCDate() + 4 - wd); const y = d.getUTCFullYear(); return y + '-W' + String(Math.ceil(((d - Date.UTC(y, 0, 1)) / 864e5 + 1) / 7)).padStart(2, '0'); };
   const buzzOn = p => !!p && typeof p.buzz === 'string' && [isoWk(Date.now()), isoWk(Date.now() - 7 * 864e5)].includes(p.buzz);
-  const listHints = p => { const e = K.placeHints(p).filter(h => ['halloween', 'newyear', 'autumn', 'night'].includes(h) || (h === 'first' && mode === 'date')).map(h => K.HINTS[h][0]).join(''); return e ? e + ' ' : ''; };
   const favBtn = key => { const on = T.isFav(key);
     return `<button type="button" class="fav${on ? ' on' : ''}" data-fav="${esc(key)}" aria-pressed="${on}" title="${on ? 'Убрать из сохранённых' : 'Сохранить'}">${I('bookmark')}<span>${on ? 'Сохранено' : 'Сохранить'}</span></button>`; };
   /* «до 31 декабря» (год — только если не текущий) */
@@ -750,8 +686,8 @@
   const promoBox = x => x ? `<div class="promo-box"><span class="pb-ic" aria-hidden="true">${I('gift')}</span><div><b>${esc(x.title)}</b>
       ${x.code ? `<button type="button" class="pb-code" data-code="${esc(x.code)}" aria-label="Скопировать промокод ${esc(x.code)}">${esc(x.code)} ${I('copy')}</button>` : ''}
       ${x.terms ? `<small>${esc(x.terms)}</small>` : ''}${x.until ? `<small>Действует до ${esc(untilText(x.until))}</small>` : ''}${adLine(x)}</div></div>` : '';
-  /* Фото, часы работы и отзывы — в Яндекс Картах: там у места всё это есть */
-  const yaLink = (p, sm) => `<a class="ya-link${sm ? ' sm' : ''}" data-act="yandex" href="${K.mapUrl(p)}" target="_blank" rel="noopener"><span class="ya-ic" aria-hidden="true">${I('photo')}</span><span><b>Фото, часы и отзывы</b><small>в Яндекс Картах</small></span>${I('ext')}</a>`;
+  /* Место в Яндекс Картах: там фото, часы и отзывы. Текст ссылки — «Яндекс Карты» или сам адрес */
+  const yaLink = (p, t) => `<a class="ya-link" data-act="yandex" href="${K.mapUrl(p)}" target="_blank" rel="noopener">${esc(t)}${I('ext')}<span class="vh"> — ${t === p.addr ? 'открыть в Яндекс Картах' : 'фото, часы и отзывы, откроется в новой вкладке'}</span></a>`;
   /* «Место закрылось или есть ошибка?»: со своим сервером — форма прямо в карточке, без него — почта или чат поддержки из config.js */
   const REPORT = { place: 'Место закрылось или есть ошибка? Сообщи нам', plan: 'План устарел или есть ошибка? Сообщи нам' };
   function reportBox(kind, id, title) {
@@ -779,11 +715,11 @@
     const fresh = byNewest(pool.filter(isNew));
     if (fresh.length < 3) return '';
     return `<section class="feed-rail" aria-labelledby="nplTitle">
-      <div class="feed-head"><h3 id="nplTitle">✨ Новые места</h3><button type="button" class="mini" data-pc-new>Все новые · ${fresh.length}</button></div>
+      <div class="feed-head"><h3 id="nplTitle">Новые места</h3><button type="button" class="mini" data-pc-new>Все новые</button></div>
       <div class="rail">${fresh.slice(0, RAIL_N).map(p => { const ph = K.photo(p);
         return `<button type="button" class="fy-card" data-pid="${esc(p.id)}">
-          ${ph ? `<span class="fy-ph"><img src="${esc(ph.t)}" alt="" loading="lazy" decoding="async"></span>` : `<span class="fy-ph cover ${cvOf(p)}"><span class="cv-e" aria-hidden="true">${esc(p.emoji)}</span></span>`}
-          <b>${esc(p.name)}</b><small>${esc(String(p.kind || '').split(' · ')[0])} · ${esc(K.metroText(p.metro))}</small></button>`; }).join('')}</div>
+          ${ph ? `<span class="fy-ph"><img src="${esc(ph.t)}" alt="" loading="lazy" decoding="async"></span>` : noPh('fy-ph', placeCat(p))}
+          <b>${esc(p.name)}</b><small>${esc(kindUp(p.kind))}</small></button>`; }).join('')}</div>
     </section>`;
   }
   /* Под фильтрами мест: бюджет на человека и «По рейтингу» */
@@ -841,12 +777,10 @@
     base.forEach(p => { cnt[p.okr] = (cnt[p.okr] || 0) + 1; });
     const nl = near ? esc(near.label || 'Рядом') : '';
     $('#pokrs').setAttribute('aria-label', ctxt('okrs'));
-    $('#pokrs').innerHTML = (near ? `<button type="button" data-near class="near on" aria-pressed="true" aria-label="Рядом: ${nl}. Нажми, чтобы сбросить">📍 ${nl} <span aria-hidden="true">✕</span></button>`
-      : '<button type="button" data-near class="near" aria-pressed="false">📍 Рядом со мной</button>') + OKRS.filter(([id]) => id === 'all' || cnt[id] || id === pokr).map(([id, label]) =>
+    $('#pokrs').innerHTML = (near ? `<button type="button" data-near class="near on" aria-pressed="true" aria-label="Рядом: ${nl}. Нажми, чтобы сбросить">${nl} <span aria-hidden="true">✕</span></button>`
+      : '<button type="button" data-near class="near" aria-pressed="false">Рядом со мной</button>') + OKRS.filter(([id]) => id === 'all' || cnt[id] || id === pokr).map(([id, label]) =>
       `<button type="button" data-po="${id}" class="${id === pokr ? 'on' : ''}" aria-pressed="${id === pokr}">${label}<span class="n">${id === 'all' ? base.length : (cnt[id] || 0)}</span></button>`).join('');
     PLIST = list;
-    if (pview === 'map') renderMap();
-    $('#pcount').textContent = `${list.length} ${plural(list.length, 'место', 'места', 'мест')}`;
     // название обрезается многоточием, а значки Michelin и промокода стоят отдельно и не съедают его;
     // в подписи метро — первым: его чаще всего ищут глазами, и на узком экране оно не должно обрезаться
     // «Новые места» — только когда человек просто листает весь каталог
@@ -854,14 +788,15 @@
     $('#plist').innerHTML = list.length ? list.slice(0, plimit).map((p, i) => `
       <button type="button" class="pl-item${promoOf(p.id) ? ' has-promo' : ''}" data-pid="${esc(p.id)}">
         ${emoTile(p)}
-        <span class="pl-main"><span class="pl-name"><span class="nm">${esc(p.name)}</span>${p.mich ? '<span class="mich" title="' + MICH[p.mich] + '">M</span>' : ''}${promoOf(p.id) ? '<span class="promo-tag" title="Есть промокод">🎁</span>' : ''}${placeRate(p.id)}</span><span class="pl-sub">${p.dist != null ? `<b class="dist">${distText(p.dist)}</b> · ` : ''}${esc(K.metroText(p.metro))} · ${buzzOn(p) ? '🔥 ' : ''}${ohBadge(p)}${listHints(p)}${esc(p.kind)}</span></span>
-        ${priceTag(p.price, freeWalk(p))}
-      </button>` + (i === NEWP_AT - 1 ? rail : '')).join('') + (pcat === 'saved' ? favHint('place', fe) + (CO ? '<button type="button" class="mini share-list" data-share-list>🔗 Поделиться списком</button>' : '') : '')
-      : pcat === 'saved' ? (fe ? favHint('place', fe) : '<p class="pl-empty">Здесь появятся места, которые ты сохранишь значком 🔖 в карточке.</p>')
+        <span class="pl-main"><span class="pl-name"><span class="nm">${esc(p.name)}</span>${p.mich ? '<span class="mich" title="' + MICH[p.mich] + '">M</span>' : ''}${promoOf(p.id) ? '<span class="promo-tag" title="Есть промокод">промокод</span>' : ''}${placeRate(p.id)}</span>
+          <span class="pl-sub">${esc(kindUp(p.kind))}</span>
+          ${facts([p.dist != null ? `<b class="dist">${distText(p.dist)}</b>` : metroFact(p), priceTag(p.price, freeWalk(p)), ohBadge(p)])}</span>
+      </button>` + (i === NEWP_AT - 1 ? rail : '')).join('') + (pcat === 'saved' ? favHint('place', fe) + (CO ? '<button type="button" class="mini share-list" data-share-list>Поделиться списком</button>' : '') : '')
+      : pcat === 'saved' ? (fe ? favHint('place', fe) : '<p class="pl-empty">Здесь появятся места, которые ты сохранишь в карточке.</p>')
       : bud ? '<p class="pl-empty">В этом бюджете ничего не нашлось — попробуй «любой» или другую категорию.</p>'
       : '<p class="pl-empty">Ничего не нашлось. Попробуй другое слово или категорию.</p>';
     const rest = list.length - Math.min(plimit, list.length);
-    $('#pmore').classList.toggle('hidden', rest <= 0 || pview === 'map');
+    $('#pmore').classList.toggle('hidden', rest <= 0);
     $('#pmore').textContent = `Показать ещё ${Math.min(rest, PMORE)} из ${rest}`;
   }
   /* «Похожие рядом»: та же категория в пределах ~3 км, близкие признаки и то, что нравится человеку */
@@ -877,12 +812,24 @@
     }).filter(Boolean).sort((a, b) => b[1] - a[1]).slice(0, n).map(x => x[0]);
   }
 
+  /* Низ карточки места и плана: сколько стоит и одно действие — закреплены, видны на любой глубине */
+  const sheetCta = (price, href) => { const [, sum, per] = /^(.*?)(?: (на (?:двоих|человека)))?$/.exec(price);
+    return `<div class="sheet-cta"><span><b>${esc(sum)}</b>${per ? ` <small>${esc(per)}</small>` : ''}</span><a class="btn primary" data-act="create" href="${href}">${HERO[mode].call}</a></div>`; };
+
   /* ---------- карточка места ----------
      .sheet-slot — места для блоков, которые добавляются отдельно: data-slot="rating" (оценка под заголовком),
      "reviews" (отзывы), "events" (события в этом месте). Пустые слоты не видны. */
   /* so — параметры шторки (adopt: занять текущую запись истории) */
-  const placeCols = id => { const cs = CO ? safe(() => CO.ofPlace(id, { city, mode }), []).slice(0, 3) : [];
-    return cs.length ? `<div class="in-plans"><p class="k">Входит в подборки</p>${cs.map(c => `<button type="button" class="chip" data-open-col="${esc(c.id)}">${esc(c.emoji)} ${esc(c.title)}</button>`).join('')}</div>` : ''; };
+  /* Планы и подборки с этим местом — одной группой */
+  const placeIn = (id, plans) => { const cols = CO ? safe(() => CO.ofPlace(id, { city, mode }), []).slice(0, 2) : [], head = plans.length ? (cols.length ? 'Планы и подборки' : 'Готовые планы') : 'Подборки';
+    return plans.length + cols.length ? `<div class="in-plans"><p class="k">${head}</p>${plans.map(s => `<button type="button" class="chip" data-open-plan="${esc(s.id)}">${esc(s.title)}</button>`).join('')}${cols.map(c =>
+      `<button type="button" class="chip" data-open-col="${esc(c.id)}">${esc(c.title)}</button>`).join('')}</div>` : ''; };
+  /* Факты места парами «подпись — значение»: глаз находит часы или адрес, не читая остальное */
+  const specs = p => { const st = safe(() => K.openState(p), null);
+    const rows = [st ? ['Часы', `<span class="${st.open ? 'on' : 'off'}">${esc(K.openText(st))}</span>`] : null,
+      p.metro ? [K.isMetro(p.metro) ? 'Метро' : 'Станция', K.isMetro(p.metro) ? metroFact(p) : esc(p.metro.replace(/\s*\((?:ж\/д|МЦД[^)]*)\)$/, ''))] : null,
+      p.addr ? ['Адрес', esc(p.addr)] : null, ['Отзывы', yaLink(p, 'Яндекс Карты')]].filter(Boolean);
+    return `<dl class="specs">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`; };
   function openPlace(id, so) {
     const p = K.placeById(id);
     if (!p || p.adult) return false;
@@ -892,40 +839,29 @@
     // планы только текущего режима: у чужих — другие кнопки и другой конструктор
     const inPlans = modePlans().filter(s => s.stops.includes(id));
     const ph = K.photo(p);
-    const okr = p.okr && OKR_NAME[p.okr] && p.okr !== 'all' ? ' · ' + esc(OKR_NAME[p.okr]) : '';
     openSheet(`
-      ${ph ? heroPh(p, p.name) : placeCover(p)}
-      <p class="eyebrow">${esc(p.kind)} · <span title="${esc(freeWalk(p) ? 'вход свободный' : K.priceHint(p.price))}">${freeWalk(p) ? 'бесплатно' : K.priceText(p.price)}</span>${okr}</p>
-      <div class="ttl-row"><h3>${esc(p.name)}</h3>${favBtn('place:' + id)}</div>
+      ${ph ? heroPh(p, p.name) : ''}
+      <div class="ttl-row"><h3>${esc(p.name)}</h3>${favBtn('place:' + id)}<p class="ttl-sub">${esc(kindUp(p.kind))}</p></div>
       ${p.mich ? `<p class="mich-line"><span class="mich">M</span>${MICH[p.mich]}</p>` : ''}
-      ${sheetHints(K.placeHints(p).filter(h => h !== 'michelin' && !(h === 'first' && mode !== 'date')))}
-      ${buzzOn(p) ? '<p class="buzz-line">🔥 Обсуждают на этой неделе</p>' : ''}
-      ${ohLine(p)}
+      ${buzzOn(p) ? '<p class="buzz-line">Обсуждают на этой неделе</p>' : ''}
       <div class="sheet-slot" data-slot="rating">${ratingLine('place', id)}</div>
-      ${promoBox(promoOf(id))}
       <p class="why">${esc(p.note)}</p>
-      ${K.catOf(p) !== 'walk' ? budgetEst(p.price) : ''}
-      <div class="stop solo">
-        <span class="k">${esc(K.metroText(p.metro))}</span>
-        <span class="addr">${esc(p.addr)}</span>
-        ${yaLink(p)}
-      </div>
+      ${promoBox(promoOf(id))}
+      ${specs(p)}
       <div class="sheet-slot" data-slot="events">${placeEvents(id)}</div>
-      ${inPlans.length ? `<div class="in-plans"><p class="k">Есть в готовых планах</p>${inPlans.map(s =>
-        `<button type="button" class="chip" data-open-plan="${esc(s.id)}">${esc(s.title)}</button>`).join('')}</div>` : ''}
-      ${placeCols(id)}
+      ${placeIn(id, inPlans)}
       ${similar.length ? `<div class="in-plans"><p class="k">Похожие рядом</p>${similar.map(x =>
-        `<button type="button" class="chip" data-open-place="${esc(x.id)}">${esc(x.emoji)} ${esc(x.name)}</button>`).join('')}</div>` : ''}
+        `<button type="button" class="chip" data-open-place="${esc(x.id)}">${esc(x.name)}</button>`).join('')}</div>` : ''}
       <div class="sheet-actions">
-        <a class="btn primary wide" data-act="create" href="${createUrl(mode, 'p-' + id)}">${HERO[mode].call}${I('arrow')}</a>
         <div class="row two">
           <a class="btn ghost" data-act="route" href="${K.routeUrl([p])}" target="_blank" rel="noopener">${I('route')}Как добраться</a>
           <button type="button" class="btn ghost" data-share="place=${encodeURIComponent(id)}" data-title="${esc(p.name)}">${I('share')}Поделиться</button>
         </div>
-        ${p.tel || p.site ? `<div class="row two">${p.tel ? `<a class="btn ghost" data-act="call" href="${esc(K.telHref(p.tel))}">📞 Позвонить</a>` : ''}${p.site ? `<a class="btn ghost" data-act="site" href="${esc(p.site)}" target="_blank" rel="noopener nofollow">🌐 Сайт</a>` : ''}</div>` : ''}
+        ${p.tel || p.site ? `<div class="row two">${p.tel ? `<a class="btn ghost" data-act="call" href="${esc(K.telHref(p.tel))}">${I('phone')}Позвонить</a>` : ''}${p.site ? `<a class="btn ghost" data-act="site" href="${esc(p.site)}" target="_blank" rel="noopener nofollow">${I('globe')}Сайт</a>` : ''}</div>` : ''}
       </div>
       <div class="sheet-slot" data-slot="reviews"></div>
-      ${reportBox('place', id, p.name)}`, Object.assign({ kind: 'place', id, url: sheetUrl('place=' + encodeURIComponent(id)) }, so));
+      ${reportBox('place', id, p.name)}
+      ${sheetCta(estText(p.price, freeWalk(p)), createUrl(mode, 'p-' + id))}`, Object.assign({ kind: 'place', id, url: sheetUrl('place=' + encodeURIComponent(id)) }, so));
     T.ev('open_place', { kind: 'place', id, mode });
     mountReviews(id, p, so && so.reviews);
     return true;
@@ -965,7 +901,7 @@
     if (!A || typeof A.upcoming !== 'function') return '';
     const evs = safe(() => A.upcoming({ city: K.cityOf(id) }), []).filter(e => e.place === id).slice(0, 3);
     return evs.length ? `<div class="in-plans"><p class="k">Скоро здесь</p>${evs.map(e =>
-      `<button type="button" class="chip ev-row" data-open-event="${esc(e.id)}"><span class="ev-e" aria-hidden="true">${esc(e.emoji || '📅')}</span><span><b>${esc(e.title)}</b> <small>${esc(evWhen(e))}</small></span></button>`).join('')}</div>` : '';
+      `<button type="button" class="chip ev-row" data-open-event="${esc(e.id)}"><span><b>${esc(e.title)}</b> <small>${esc(evWhen(e))}</small></span></button>`).join('')}</div>` : '';
   }
   /* Фото крупно — отдельный диалог поверх карточки: листается вбок (и стрелками ← →), Esc, × и нажатие закрывают,
      фокус возвращается к превью */
@@ -1007,7 +943,7 @@
     $('#fyNote').textContent = likes.length ? `Подобрали по тому, что ты открываешь и сохраняешь: ты любишь ${likes.join(' и ')}.` : 'Подобрали по тому, что ты открываешь и сохраняешь.';
     $('#foryou').innerHTML = picks.map(p => { const { st } = planMeta(p); const ph = K.planPhoto(p);
       return `<button type="button" class="fy-card" data-plan="${esc(p.id)}">
-        ${ph ? `<span class="fy-ph"><img src="${esc(ph.t)}" alt="" loading="lazy" decoding="async"></span>` : `<span class="fy-ph cover ${cvOf(st[0])}" aria-hidden="true">${coverEmo(st, p)}</span>`}
+        ${ph ? `<span class="fy-ph"><img src="${esc(ph.t)}" alt="" loading="lazy" decoding="async"></span>` : noPh('fy-ph', planCat(st))}
         <b>${esc(p.title)}</b><small>${esc(st.map(x => x.name).join(' → '))}</small></button>`; }).join('');
   }
   /* Показы карточек: увидел ≥ 1,5 с и не открыл — модель учтёт это слабым «не интересно» */
@@ -1050,35 +986,29 @@
       <span class="dot${i ? ' o' : ''}"></span>
       <div class="stop${pr ? ' has-promo' : ''}">
         ${stopPh(p)}
-        <b>${esc(p.name)}${pr ? ' <span class="promo-tag">🎁 промокод</span>' : ''}</b>
-        <span class="k">${esc(p.kind)} · ${esc(K.metroText(p.metro))} · <span title="${esc(freeWalk(p) ? 'вход свободный' : K.priceHint(p.price))}">${freeWalk(p) ? 'бесплатно' : K.priceText(p.price)}</span></span>
-        ${ohLine(p)}
+        <b>${esc(p.name)}${pr ? ' <span class="promo-tag">промокод</span>' : ''}</b>
+        <span class="stop-kind">${esc(kindUp(p.kind))}</span>
+        ${facts([metroFact(p), freeWalk(p) ? 'бесплатно' : esc(K.priceText(p.price)), ohFact(p)])}
         ${RV ? `<span class="stop-rate"><span data-rate-place="${esc(ids[i])}">${safe(() => RV.badge(ids[i]), '')}</span><button type="button" class="stop-rv" data-open-place="${esc(ids[i])}" data-rv>Отзывы<span class="vh"> о месте «${esc(p.name)}»</span></button></span>` : ''}
         <p>${esc(p.note)}</p>
         ${promoBox(pr)}
-        <span class="addr">${esc(p.addr)}</span>
-        ${yaLink(p, true)}
+        ${yaLink(p, p.addr)}
       </div>`; }).join('');
-    const anyPh = st.some(p => K.photo(p));
     openSheet(`
-      ${anyPh ? '' : `<div class="hero-cv cover ${cvOf(st[0])}" aria-hidden="true">${coverEmo(st, plan)}</div>`}
-      <p class="eyebrow">${[esc(plan.when), esc(estText(price, st.every(freeWalk)))].filter(Boolean).join(' · ')}</p>
       <div class="ttl-row"><h3>${esc(plan.title)}</h3>${favBtn('plan:' + plan.id)}</div>
-      ${sheetHints(K.planHints(plan).filter(h => !(h === 'first' && mode !== 'date')))}
       <div class="sheet-slot" data-slot="rating">${ratingLine('plan', plan.id)}</div>
       <p class="why">${esc(plan.why)}</p>
       ${homeRiskHtml(plan, st)}
-      ${st.some(p => K.catOf(p) !== 'walk') ? budgetEst(price) : ''}
       <div class="itin">${parts}</div>
       <div class="sheet-actions">
-        <a class="btn primary wide" data-act="create" href="${createUrl(mode, plan.id)}">${HERO[mode].call}${I('arrow')}</a>
         <div class="row two">
           <a class="btn ghost" data-act="route" href="${K.routeUrl(st)}" target="_blank" rel="noopener">${I('route')}${st.length > 1 ? 'Маршрут' : 'Как добраться'}</a>
           <button type="button" class="btn ghost" data-share="plan=${encodeURIComponent(plan.id)}" data-title="${esc(plan.title)}">${I('share')}Поделиться</button>
         </div>
         ${cardBtns('plan', plan.id)}
       </div>
-      ${reportBox('plan', plan.id, plan.title)}`, Object.assign({ kind: 'plan', id: plan.id, url: sheetUrl('plan=' + encodeURIComponent(plan.id)) }, so));
+      ${reportBox('plan', plan.id, plan.title)}
+      ${sheetCta(estText(price, st.every(freeWalk), plan.mode), createUrl(mode, plan.id))}`, Object.assign({ kind: 'plan', id: plan.id, url: sheetUrl('plan=' + encodeURIComponent(plan.id)) }, so));
     T.ev('open_plan', { kind: 'plan', id: plan.id, mode, src: (so && so.src) || undefined });
     return true;
   }
@@ -1086,7 +1016,7 @@
   function renderMain() {
     document.documentElement.dataset.mode = mode;
     document.documentElement.dataset.acc = K.MODES[mode].acc || '';
-    renderModes(); renderHero(); renderAsk(); renderForYou(); renderCards();
+    renderHero(); renderAsk(); renderForYou(); renderCards();
     renderAfTab(); renderAfisha();
     $('#adultLink').href = 'adult.html?m=' + mode + (cityParam() ? '&city=' + city : '');
   }
@@ -1107,10 +1037,6 @@
     renderPlaces();
     syncUrl();
   }
-  $('#modes').addEventListener('click', e => {
-    const b = e.target.closest('button[data-m]');
-    if (b) setMode(b.dataset.m);
-  });
 
   /* ---------- город: переключатель в шапке, смена города, «Похоже, ты в Петербурге» ---------- */
   /* Смена города — как перезагрузка с ?city=: всё на странице заново для нового города. Сбрасываем округ, точку «Рядом»
@@ -1134,7 +1060,6 @@
     cityToUrl();
     pokr = 'all'; plimit = PSTEP; climit = CSTEP;
     near = safe(() => G.saved(city), null);
-    setPicking(false);
     locating++;   // ответ геолокации для прежнего города уже не нужен
     Q = null;
     if (quizRes) { quizRes = null; renderQuizRes(); }
@@ -1147,7 +1072,6 @@
     renderMain();
     renderPlaces();
     renderPromo();
-    renderLegend();
     syncUrl();
     if (!WX) loadWx();
     try { document.dispatchEvent(new CustomEvent('kuda-city', { detail: { city } })); } catch (e) { /* старый браузер */ }
@@ -1173,11 +1097,10 @@
       }
     }
     if (sw) sw.innerHTML = `<button type="button" class="city" id="cityBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="cityMenu" aria-label="Город: ${esc(conf.name)}. Сменить город" title="Сменить город">` +
-      `<span class="city-pin" aria-hidden="true">📍</span><span class="l-long">${esc(conf.name)}</span><span class="l-short">${esc(CITY_SHORT[city] || conf.name)}</span>${CHEV}</button>` +
+      `<span class="l-long">${esc(conf.name)}</span><span class="l-short">${esc(CITY_SHORT[city] || conf.name)}</span>${CHEV}</button>` +
       `<div class="city-menu" id="cityMenu" role="menu" aria-label="Город" hidden>${CITY_IDS.map(c => { const x = K.cityConf(c);
         return `<button type="button" role="menuitemradio" aria-checked="${c === city}" data-city="${c}" tabindex="-1"><span>${esc(x.name)}</span>${c === city ? I('check') : ''}</button>`; }).join('')}</div>`;
     setText('#heroCity', conf.in);
-    setText('#placesNote', ctxt('note'));
     const seo = $('#seoLink');
     if (seo) { seo.href = conf.seo + '/'; seo.textContent = 'Подборки ' + ctxt('po'); }
     // заголовок вкладки и описание — под город; поисковикам без JavaScript — общий текст про оба города из start.html
@@ -1265,7 +1188,7 @@
     el.className = 'city-ask';
     el.id = 'cityAsk';
     el.setAttribute('role', 'status');
-    el.innerHTML = `<span class="ca-t"><span aria-hidden="true">📍</span> Похоже, ты ${esc(conf.in)} — переключить?</span>` +
+    el.innerHTML = `<span class="ca-t">Похоже, ты ${esc(conf.in)} — переключить?</span>` +
       `<button type="button" class="mini accent" data-city-go="${c}" data-city-for="ask">Переключить</button>` +
       `<button type="button" class="ca-x" data-ask-x="${c}" aria-label="Не переключать, остаться: ${esc(cityConf().name)}">${I('x')}</button>`;
     top.insertAdjacentElement('afterend', el);
@@ -1307,7 +1230,6 @@
   function setNear(p) {
     near = p;
     G.save(p, city);
-    setPicking(false);
     pokr = 'all'; plimit = PSTEP;
     // прокручиваем, когда шторка закрылась и история вернулась назад — иначе браузер вернёт старую прокрутку
     closeSheet(() => {
@@ -1320,9 +1242,8 @@
   /* Окно выбора открывается сразу; геолокация идёт параллельно и сама подставит точку, если успеет */
   let locating = 0, farPt = null;
   function toggleNear() {
-    setPicking(false);
     if (near) { near = null; G.save(null, city); renderPlaces(); return; }
-    openNearPicker('Определяем, где ты… Можно не ждать — выбери станцию метро или точку на карте.', true);
+    openNearPicker('Определяем, где ты… Можно не ждать — выбери станцию метро.', true);
     const run = ++locating;
     G.locate(city).then(p => {
       if (run !== locating || $('#sheet').dataset.kind !== 'near' || !SH.isOpen()) return;
@@ -1343,7 +1264,6 @@
   }
   /* Запасной путь: станция метро или точка на карте */
   function openNearPicker(msg, busy) {
-    setPicking(false);   // окно выбора открыли заново — прежний режим «точка на карте» больше не действует
     const st = safe(() => G.stations(city), []);
     openSheet(`
       <h3>Откуда искать?</h3>
@@ -1527,7 +1447,6 @@
   });
   // Esc в режиме «точка на карте» — отмена (шторку закрывает сама шторка)
   addEventListener('keydown', e => {
-    if (e.key === 'Escape' && picking && !SH.isOpen()) setPicking(false);
   });
 
   /* ---------- оценки гостей (assets/reviews.js): пришли рейтинги — дописываем значки на месте, без перерисовки карточек ---------- */
@@ -1609,28 +1528,28 @@
     } catch (e) { return null; } finally { clearTimeout(timer); }
   }
   /* Погода текущего города; пока грузилась, город сменили — ответ не нужен */
-  function loadWx() { const c = city; wxLoad(c).then(d => { if (d && c === city) { WX = d; renderWx(); renderNow(); } }); }
-  /* Коды WMO: 51–57 морось, 61–67 дождь, 71–77 снег, 80–82 ливень, 85–86 снегопад, 95–99 гроза → [эмодзи, что, обещают что] */
+  function loadWx() { const c = city; wxLoad(c).then(d => { if (d && c === city) { WX = d; renderBridges(); renderNow(); } }); }
+  /* Коды WMO: 51–57 морось, 61–67 дождь, 71–77 снег, 80–82 ливень, 85–86 снегопад, 95–99 гроза → [что, обещают что] */
   function wxWord(c) {
     if (c == null) return null;
-    if (c >= 95 && c <= 99) return ['⛈️', 'гроза', 'грозу'];
-    if (c === 56 || c === 57 || c === 66 || c === 67) return ['🌧️', 'ледяной дождь', 'ледяной дождь'];
-    if ((c >= 71 && c <= 77) || c === 85 || c === 86) return ['🌨️', 'снег', 'снег'];
-    if (c >= 51 && c <= 55) return ['🌦️', 'морось', 'морось'];
-    if ((c >= 61 && c <= 65) || (c >= 80 && c <= 82)) return ['🌧️', 'дождь', 'дождь'];
+    if (c >= 95 && c <= 99) return ['гроза', 'грозу'];
+    if (c === 56 || c === 57 || c === 66 || c === 67) return ['ледяной дождь', 'ледяной дождь'];
+    if ((c >= 71 && c <= 77) || c === 85 || c === 86) return ['снег', 'снег'];
+    if (c >= 51 && c <= 55) return ['морось', 'морось'];
+    if ((c >= 61 && c <= 65) || (c >= 80 && c <= 82)) return ['дождь', 'дождь'];
     return null;
   }
   /* Осадки в этот день: обещают с вероятностью от 60 % или от 2 мм */
   const wxWetDay = d => !!d && !!wxWord(d.code) && ((d.pp != null && d.pp >= 60) || (d.ps != null && d.ps >= 2));
   // знак — по округлённому значению: −0,4° — это «0°», а не «−0°»
   const tempText = t => { if (t == null) return ''; const r = Math.round(t); return (r > 0 ? '+' : r < 0 ? '−' : '') + Math.abs(r) + '°'; };
-  /* Сегодня: { emoji, text } или null — идёт дождь или снег, их обещают или мороз от −10° */
+  /* Сегодня: { text } или null — идёт дождь или снег, их обещают или мороз от −10° */
   function wxHint(w) {
     if (!w || w.day !== todayYmd) return null;
     const t = tempText(w.t), now = wxWord(w.code), day = w.days && w.days[todayYmd];
-    if (now) return { emoji: now[0], text: `Сегодня ${t ? t + ' и ' : ''}${now[1]}` };
-    if (wxWetDay(day)) { const f = wxWord(day.code); return { emoji: f[0], text: `Сегодня ${t ? t + ', ' : ''}обещают ${f[2]}` }; }
-    if (w.t != null && w.t <= -10) return { emoji: '🥶', text: `Сегодня ${t}` };
+    if (now) return { text: `Сегодня ${t ? t + ' и ' : ''}${now[0]}` };
+    if (wxWetDay(day)) { const f = wxWord(day.code); return { text: `Сегодня ${t ? t + ', ' : ''}обещают ${f[1]}` }; }
+    if (w.t != null && w.t <= -10) return { text: `Сегодня ${t}` };
     return null;
   }
   /* Ближайшие выходные (в субботу — сб и вс, в воскресенье — только оно) */
@@ -1640,29 +1559,6 @@
     const sat = n + (6 - wd);
     return [K.numDay(sat), K.numDay(sat + 1)];
   }
-  function renderWx() {
-    renderBridges();
-    const box = $('#wx');
-    if (!box) return;
-    const h = wxHint(WX), n = h ? modePlans().filter(indoorPlan).length : 0;
-    box.classList.toggle('hidden', !n);
-    if (!n) { box.innerHTML = ''; return; }
-    const on = flt === 'rain';
-    box.innerHTML = `<button type="button" class="wx-btn${on ? ' on' : ''}" data-wx aria-pressed="${on}"><span class="wx-e" aria-hidden="true">${h.emoji}</span>` +
-      `<span class="wx-t">${esc(h.text)} — вот планы под крышей</span><span class="wx-go" aria-hidden="true">${on ? I('check') + '<span class="wx-gt">Показаны</span>' : '<span class="wx-gt">Показать</span>' + I('arrow')}</span></button>`;
-  }
-  const wxBox = $('#wx');
-  if (wxBox) wxBox.addEventListener('click', e => {
-    if (!e.target.closest('[data-wx]')) return;
-    const on = flt !== 'rain';
-    flt = on ? 'rain' : 'all'; climit = CSTEP;
-    renderCards();
-    syncUrl();
-    const nb = $('#wx [data-wx]');
-    if (nb) nb.focus({ preventScroll: true });
-    if (on) T.ev('weather', { v: WX && WX.code != null ? String(WX.code) : '', mode });
-  });
-
   /* ---------- афиша (assets/afisha.js) ---------- */
   const WD_S = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
   const MON_S = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
@@ -1683,7 +1579,7 @@
      «Вся афиша» и «Готовые планы» — прокрутка, когда шторка закрылась; место рядом с событием — карточка места */
   function afOpts(id, so) {
     return {
-      mode, city,
+      mode, city, col: QS.get('col') || '',   // ?col=football: к этому моменту адрес уже очищен
       openSheet: (html, o) => {
         const eid = (o && o.id) || id;
         return openSheet(html, Object.assign({}, o, { url: eid ? sheetUrl('event=' + encodeURIComponent(eid)) : undefined }, so && so.adopt ? { adopt: true } : null));
@@ -1707,40 +1603,30 @@
   /* Афиша сама берёт события города интерфейса (K.city()); списки ещё раз сверяем с городом страницы — на всякий случай */
   const here = list => (Array.isArray(list) ? list : []).filter(e => e && K.inCity(e, city));
   const afCount = (m, when) => safe(() => (when ? here(A.upcoming({ mode: m, when, city })).length : A.count({ mode: m, city })), 0);
-  /* Вкладка «Афиша» — когда есть хоть одно событие; на ней число событий этой недели под текущий повод */
+  /* Вкладка «Афиша» — когда есть хоть одно событие */
   function renderAfTab() {
     const tab = $('#tabEvents'), blk = $('#eventsBlock');
     if (!A || !tab || !blk) return;
     const any = afCount('') > 0;
     tab.classList.toggle('hidden', !any);
     blk.classList.toggle('hidden', !any);
-    const wk = any && typeof A.upcoming === 'function' ? afCount(mode, 'week') : 0;
-    tab.innerHTML = 'Афиша' + (wk ? `<span class="tab-n" aria-hidden="true">${wk}</span>` : '');
-    if (wk) tab.setAttribute('aria-label', `Афиша: ${wk} ${plural(wk, 'событие', 'события', 'событий')} на этой неделе`);
-    else tab.removeAttribute('aria-label');
-    const n = any ? afCount(mode) : 0;
-    setText('#ecount', n ? `${n} ${plural(n, 'событие', 'события', 'событий')}` : '');
   }
-  /* Лента «Ближайшие события» и вкладка — после первой отрисовки (afReady), дальше — при смене повода */
+  /* Афиша — после первой отрисовки (afReady), дальше — при смене повода */
   let afReady = false;
   function renderAfisha() {
     if (!A || !afReady) return;
-    const blk = $('#eventsBlock'), host = $('#afisha'), sh = $('#shelf');
+    const blk = $('#eventsBlock'), host = $('#afisha');
     if (host && blk && !blk.classList.contains('hidden')) safe(() => A.mount(host, afOpts()));
-    if (sh && typeof A.shelf === 'function') {
-      sh.classList.remove('hidden'); sh.classList.remove('wait');
-      safe(() => A.shelf(sh, Object.assign(afOpts(), { limit: 8 })));
-    }
   }
   function bootAfisha() { if (A && !afReady) { afReady = true; renderAfisha(); } }
   document.addEventListener('kuda-afisha', renderAfTab);   // вкладка висела открытой: прошедшее афиша убрала сама
 
   /* ---------- «Подобрать за 10 секунд»: с кем, бюджет, когда (+ где) → три лучших плана и два события ---------- */
   const QZ = [
-    { k: 'who', q: 'С кем идёшь?', o: [['date', '💕', 'На свидание'], ['guys', '🍻', 'С друзьями'], ['girls', '💅', 'С подругами']] },
-    { k: 'bud', q: 'Бюджет на человека', o: [['1', '💸', `до 1${NB}500${NB}₽`], ['2', '💳', `до 3${NB}000${NB}₽`], ['0', '✨', 'Неважно']] },
-    { k: 'when', q: 'Когда?', o: [['eve', '🌆', 'Сегодня вечером'], ['tom', '📅', 'Завтра вечером'], ['day', '☀️', 'На выходных днём'], ['late', '🌙', 'Поздно, после 22:00']] },
-    { k: 'where', q: 'Где удобнее?', o: [['any', '🗺️', 'Неважно'], ['near', '📍', 'Рядом со мной']] },
+    { k: 'who', q: 'С кем идёшь?', o: [['date', 'На свидание'], ['guys', 'С друзьями'], ['girls', 'С подругами']] },
+    { k: 'bud', q: 'Бюджет на человека', o: [['1', `до 1${NB}500${NB}₽`], ['2', `до 3${NB}000${NB}₽`], ['0', 'Неважно']] },
+    { k: 'when', q: 'Когда?', o: [['eve', 'Сегодня вечером'], ['tom', 'Завтра вечером'], ['day', 'На выходных днём'], ['late', 'Поздно, после 22:00']] },
+    { k: 'where', q: 'Где удобнее?', o: [['any', 'Неважно'], ['near', 'Рядом со мной']] },
   ];
   const WHEN_SUM = { eve: 'сегодня вечером', tom: 'завтра вечером', day: 'на выходных днём', late: 'поздно вечером' };
   /* Время дня плана под ответ «когда» */
@@ -1753,11 +1639,10 @@
   let Q = null, quizRes = null;
   function quizHtml(msg) {
     const s = QZ[Q.step];
-    return `<p class="eyebrow">Подобрать за 10 секунд · ${Q.step + 1} из ${QZ.length}</p>
-      <div class="qz-prog" aria-hidden="true">${QZ.map((x, i) => `<i${i <= Q.step ? ' class="on"' : ''}></i>`).join('')}</div>
+    return `<div class="qz-prog" role="img" aria-label="Вопрос ${Q.step + 1} из ${QZ.length}">${QZ.map((x, i) => `<i${i <= Q.step ? ' class="on"' : ''}></i>`).join('')}</div>
       <h3 id="qzQ" tabindex="-1">${s.q}</h3>
-      <div class="qz-opts" role="group" aria-labelledby="qzQ">${s.o.map(([v, e, t]) =>
-        `<button type="button" class="qz-opt" data-qz="${s.k}" data-v="${v}"><span class="qz-e" aria-hidden="true">${e}</span><span>${t}</span></button>`).join('')}</div>
+      <div class="qz-opts" role="group" aria-labelledby="qzQ">${s.o.map(([v, t]) =>
+        `<button type="button" class="qz-opt" data-qz="${s.k}" data-v="${v}">${t}</button>`).join('')}</div>
       ${s.k === 'where' && QZ_OKRS.length ? `<div class="qz-okrs" role="group" aria-label="Или ${ctxt('okr')}">${QZ_OKRS.map(o =>
         `<button type="button" class="chip" data-qz="where" data-v="${o}">${OKR_NAME[o]}</button>`).join('')}</div>` : ''}
       <p class="muted qz-msg${Q.busy ? ' busy' : ''}" role="status">${esc(msg || '')}</p>
@@ -1885,16 +1770,16 @@
   }
   const qrPlan = p => { const { st, price } = planMeta(p), ph = K.planPhoto(p), free = st.every(freeWalk);
     return `<button type="button" class="qr-it" data-plan="${esc(p.id)}">
-      ${ph ? `<span class="qr-ph"><img src="${esc(ph.t)}" alt="" loading="lazy" decoding="async"></span>` : `<span class="qr-ph cover ${cvOf(st[0])}"><span class="cv-e" aria-hidden="true">${esc(p.emoji || (st[0] && st[0].emoji) || '📍')}</span></span>`}
+      ${ph ? `<span class="qr-ph"><img src="${esc(ph.t)}" alt="" loading="lazy" decoding="async"></span>` : noPh('qr-ph', planCat(st))}
       <span class="qr-main"><b>${esc(p.title)}</b><small>${esc(st.map(x => x.name).join(' → '))}</small>
-        <span class="qr-meta">${esc(p.when)} · ${esc(estText(price, free))}${RV ? ` <span data-rate-plan="${esc(p.id)}">${safe(() => RV.planBadge(p), '')}</span>` : ''}</span>${quizRes && quizRes.why && quizRes.why.get(p.id) ? whyHtml(quizRes.why.get(p.id)) : ''}</span>
+        <span class="qr-meta">${esc(estText(price, free))}${RV ? ` <span data-rate-plan="${esc(p.id)}">${safe(() => RV.planBadge(p), '')}</span>` : ''}</span>${quizRes && quizRes.why && quizRes.why.get(p.id) ? whyHtml(quizRes.why.get(p.id)) : ''}</span>
     </button>`; };
-  /* значок события: фото площадки (K.evPhoto), иначе эмодзи жанра */
+  /* значок события: фото площадки (K.evPhoto), иначе иконка жанра */
   const evTile = (e, cls) => { const ph = K.evPhoto ? K.evPhoto(e) : null;
-    return ph ? `<span class="${cls} evp" aria-hidden="true"><img src="${esc(ph.t)}" alt="" loading="lazy" decoding="async"></span>` : `<span class="${cls} afc-${esc(e.cat || 'other')}" aria-hidden="true">${esc(e.emoji || '📅')}</span>`; };
+    return ph ? `<span class="${cls} evp" aria-hidden="true"><img src="${esc(ph.t)}" alt="" loading="lazy" decoding="async"></span>` : noPh(cls, e.cat); };
   const qrEvent = e => `<button type="button" class="qr-it" data-open-event="${esc(e.id)}">
       ${evTile(e, 'qr-ph')}
-      <span class="qr-main"><b>${esc(e.title)}</b><small>${esc(evWhen(e, true))}${e.venue ? ' · ' + esc(e.venue) : ''}</small></span>
+      <span class="qr-main"><b>${esc(e.title)}</b>${facts([esc(evWhen(e, true)), esc(e.venue || '')])}</span>
     </button>`;
   function renderQuizRes() {
     const box = $('#quizRes');
@@ -1903,16 +1788,16 @@
     if (!quizRes) { box.innerHTML = ''; return; }
     const { q, plans, events, total } = quizRes;
     const sum = [K.MODES[q.who].label, q.bud ? BUDGETS.find(b => b[0] === q.bud)[1] + ' на человека' : 'любой бюджет', WHEN_SUM[q.when],
-      q.where === 'near' ? 'рядом с тобой' : OKR_NAME[q.where] || ''].filter(Boolean).join(' · ');
+      q.where === 'near' ? 'рядом с тобой' : OKR_NAME[q.where] || ''].filter(Boolean).join(', ');
     const evHead = q.when === 'day' ? 'В афише на выходных' : !events.every(e => e.next === todayYmd) ? 'Ближайшие события'
       : events.some(e => e.long) ? 'Сегодня в афише' : q.when === 'late' ? 'В афише сегодня ночью' : 'В афише сегодня вечером';
     box.innerHTML = `
-      <div class="qr-head"><h3 id="qrTitle" tabindex="-1">${I('bolt')}Подобрали для тебя</h3>
+      <div class="qr-head"><h3 id="qrTitle" tabindex="-1">Подобрали для тебя</h3>
         <button type="button" class="qr-x" data-q-close aria-label="Скрыть подборку">${I('x')}</button></div>
       <p class="qr-sum">${esc(sum)}</p>
       ${plans.length ? `<div class="qr-list">${plans.map(qrPlan).join('')}</div>` : '<p class="pl-empty">Под такие ответы планов не нашлось — попробуй другой бюджет или время.</p>'}
-      ${events.length ? `<p class="qr-k">${evHead}</p><div class="qr-list">${events.map(qrEvent).join('')}</div>` : ''}
-      <div class="qr-foot">${total > plans.length ? `<button type="button" class="btn ghost" data-q-all>Все подходящие · ${total}</button>` : ''}<button type="button" class="btn ghost" data-q-again>${I('redo')}Заново</button></div>`;
+      ${events.length ? `<h3 class="qr-k">${evHead}</h3><div class="qr-list">${events.map(qrEvent).join('')}</div>` : ''}
+      <div class="qr-foot">${total > plans.length ? `<button type="button" class="btn ghost" data-q-all>Все подходящие</button>` : ''}<button type="button" class="btn ghost" data-q-again>${I('redo')}Заново</button></div>`;
   }
   /* «Все подходящие планы»: бюджет и время дня из ответов — в фильтры каталога */
   function quizApply() {
@@ -1949,6 +1834,8 @@
   const PK = window.KudaPick && typeof window.KudaPick.plans === 'function' ? window.KudaPick : null;
   const ASK_WHEN = ['сейчас', 'сегодня вечером', 'завтра', 'на выходных'];
   const ASK_MAX = 120, NOW_MAX = 9;
+  /* В поле — целый пример запроса: видно, что понимаем фразу, а не одно слово */
+  const ASK_EG = { date: 'Ужин на двоих вечером', guys: 'Баня в субботу', girls: 'Бранч в субботу' };
   let askQ = '', askN = 3, askLoc = 0;
   const askHas = (text, tok) => IN.norm(text).includes(IN.norm(tok));
   /* Убрать слово запроса — без учёта регистра и «ё» */
@@ -1957,6 +1844,48 @@
     return text.replace(new RegExp('(^|[\\s,.;])' + body + '(?=$|[\\s,.;!?])', 'i'), '$1')
       .replace(/\s*,(\s*,)+/g, ',').replace(/^[\s,.;]+|[\s,.;]+$/g, '').replace(/\s{2,}/g, ' ');
   }
+  /* Убрать распознанное условие: ищем самый короткий кусок запроса, без которого этот чип пропадает, а остальные остаются */
+  function askWithout(text, label) {
+    if (!IN) return '';
+    const parse = t => { const q = IN.parse(t, { city }); return { chips: q.chips.map(c => c.t), words: q.words }; };
+    const was = parse(text), rest = was.chips.filter(t => t !== label);
+    const tidy = t => t.replace(/\s+/g, ' ').replace(/^[\s,.;]+|[\s,.;]+$/g, '').replace(/\s+(?:в|во|на|с|со|у|к|и|от|до|не)$/i, '');
+    const fits = (t, strict, may) => { const got = t ? parse(t) : { chips: [], words: [] }; return !got.chips.includes(label) && rest.every(x => x === may || got.chips.includes(x)) && (!strict || got.words.every(x => was.words.includes(x))); };
+    // деньги — вместе с числом: без «до» в запросе остались бы голые «1500»
+    const noSum = tidy(text.replace(/(^|[\s,])(?:до|не дороже|не больше|максимум|в пределах|бюджет(?:\s+до)?)\s+\d[\d\s]*(?:[.,]\d)?\s*(?:к|т|р|₽|тыс[а-яё]*|руб[а-яё]*)?(?=[\s,.;]|$)/i, '$1'));
+    if (/₽$/.test(label) && noSum !== tidy(text) && fits(noSum)) return noSum;
+    const w = text.split(/\s+/), PREP = /^(?:в|во|на|с|со|у|к|и|от|до|для|без)$/i,
+      ADJ = /^(?:жив|больш|небольш|маленьк|красив|хорош|крут|классн|уютн|интересн|вкусн|отличн|прикольн)[а-яё]{2,3}$/i;
+    // вырезаем слова вместе с предлогом перед ними: «концерт в субботу недорого» → «концерт недорого»
+    // с определением перед ними — если остальные условия целы: «бар с живой музыкой» → «бар», а не «бар с живой»
+    const cut = (i, n, adj) => { let a = i; if (adj) while (a > 0 && ADJ.test(w[a - 1])) a--; while (a > 0 && PREP.test(w[a - 1])) a--; return tidy(w.slice(0, a).concat(w.slice(i + n)).join(' ')); };
+    // сначала — без обрывков («день рождения» целиком, а не «рождения»), потом — как получится
+    for (const strict of [true, false]) for (let n = 1; n <= Math.min(5, w.length); n++) for (let i = 0; i + n <= w.length; i++) {
+      const t = cut(i, n), a = cut(i, n, true);
+      if (a !== t && fits(a, strict, 'красиво')) return a;   // «кафе с красивым видом» → «кафе»: «красиво» уходит вместе с видом
+      if (fits(t, strict)) return t;
+    }
+    // «музей бесплатно» без «культура»: слово дало сразу два условия — убираем оба, остальное оставляем
+    for (const strict of [true, false]) for (let n = 1; n < w.length; n++) for (let i = 0; i + n <= w.length; i++) {
+      const t = cut(i, n), got = t && parse(t);
+      if (got && got.chips.length && !got.chips.includes(label) && (!strict || got.words.every(x => was.words.includes(x)))) return t;
+    }
+    return '';
+  }
+  /* Подходящие планы под запрос: названо что-то конкретное — только те, где это есть */
+  const askSkip = () => new Set((T.noList ? T.noList('plan') : []).concat(T.beenList ? T.beenList('plan') : []));
+  const askSpecific = q => q.words.length || q.tags.length || q.cats.length || q.kinds.length || q.ev.length || q.hints.length || q.free;
+  function askCount(text) {
+    const q = IN.parse(text, { city }), found = safe(() => PK.plans(q, pickCtx({ limit: 60, skip: askSkip(), anyMode: !q.mode })), []);
+    return (askSpecific(q) ? found.filter(r => r.match) : found).length;
+  }
+  /* Ничего не нашлось: какое одно условие убрать, чтобы нашлось, — до двух кнопок «Без «до 1 500 ₽»: 7 планов» */
+  function relaxHtml(q) {
+    if (!asksMany(q)) return '';
+    const ways = q.chips.map(c => [c.t, askWithout(askQ, c.t)]).filter(x => x[1]).map(([t, text]) => [t, askCount(text)]).filter(x => x[1]).sort((a, b) => b[1] - a[1]).slice(0, 2);
+    return ways.length ? `<div class="now-relax">${ways.map(([t, n]) => `<button type="button" class="btn ghost" data-chip-x="${esc(t)}">Без «${esc(t)}»: ${n < 60 ? n : '60+'} ${plural(n, 'план', 'плана', 'планов')}</button>`).join('')}</div>` : '';
+  }
+  const asksMany = q => q.chips.length > 1;
   function askToggle(tok) {
     if (askHas(askQ, tok)) askQ = askCut(askQ, tok);
     else {
@@ -1972,6 +1901,9 @@
     syncUrl();
   }
   function renderAsk() {
+    safe(() => sessionStorage.setItem('kuda-ask', askQ));   // текст запроса — только в этой вкладке: переживает обновление, в адрес не попадает
+    const inp = $('#askQ');
+    if (inp) inp.placeholder = ASK_EG[mode];
     $$('#askChips [data-tok]').forEach(b => { const on = !!IN && askHas(askQ, b.dataset.tok); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
     renderNow();
   }
@@ -2005,28 +1937,22 @@
     const d = mo.day === td ? 'сегодня' : mo.day === tm ? 'завтра' : IN.dayText(mo.day);
     return `Куда пойти ${d} ${w}`.trim();
   }
-  function nowSub(mo, q) {
-    const parts = [];
+  function nowSub(mo) {
     const w = mo.day === todayYmd ? wxHint(WX) : null;
-    if (w) parts.push(w.emoji + NB + w.text);
-    parts.push('учитываем часы работы' + (q.indoor || w ? ' и погоду' : ''));
-    if ((T.taste && T.taste()) || T.ready()) parts.push('твой вкус');
-    return parts.join(' · ');
+    return w ? w.text : '';
   }
-  const whyHtml = why => why.length ? `<span class="now-why">${why.map(w => `<span>${esc(w.e)}${NB}${esc(w.t)}</span>`).join('')}</span>` : '';
-  // значок на фото первого плана: он — главный вариант, два других — запасные
-  const BEST = '<span class="now-best">Лучшее сейчас</span>';
+  const whyHtml = why => why.length ? `<span class="now-why">${why.map(w => `<span>${esc(w.t.replace(/^≈\s*/, ''))}</span>`).join('')}</span>` : '';
   function nowPlanHtml(r, i) {
-    const p = r.plan, { st } = planMeta(p), ph = K.planPhoto(p);
+    const p = r.plan, { st, price } = planMeta(p), ph = K.planPhoto(p);
     // нажали «Не то» — спрашиваем почему: от ответа зависит, что поменять (бюджет, расстояние, формат или «уже были»)
     if (noAsk === p.id) return `<div class="now-it now-noask" role="group" aria-label="Почему не подходит «${esc(p.title)}»">
       <p><b>Почему не то?</b><small>${esc(p.title)}</small></p>
-      <div class="rate-row"><button type="button" data-no-why="price">💸 Дорого</button><button type="button" data-no-why="far">🚇 Далеко</button><button type="button" data-no-why="format">🙅 Не наш формат</button><button type="button" data-no-why="been">✅ Уже были</button><button type="button" class="link" data-no-why="cancel">Отмена</button></div></div>`;
-    const other = p.mode && p.mode !== mode && K.MODES[p.mode] ? ' · ' + K.MODES[p.mode].label : '';
+      <div class="rate-row"><button type="button" data-no-why="price">Дорого</button><button type="button" data-no-why="far">Далеко</button><button type="button" data-no-why="format">Не наш формат</button><button type="button" data-no-why="been">Уже были</button><button type="button" class="link" data-no-why="cancel">Отмена</button></div></div>`;
+    const other = p.mode && p.mode !== mode && K.MODES[p.mode] ? ` (${K.MODES[p.mode].label.toLowerCase()})` : '';
     return `<div class="now-it">
       <button type="button" class="qr-it now-main" data-plan="${esc(p.id)}">
-        ${ph ? `<span class="qr-ph"><img src="${esc(i === 0 ? ph.s : ph.t)}" alt="" loading="lazy" decoding="async">${i === 0 ? BEST + phBadge(st) : ''}</span>` : `<span class="qr-ph cover ${cvOf(st[0])}"><span class="cv-e" aria-hidden="true">${esc(p.emoji || (st[0] && st[0].emoji) || '📍')}</span>${i === 0 ? BEST : ''}</span>`}
-        <span class="qr-main"><b>${esc(p.title)}</b><small>${esc(st.map(x => x.name).join(' → ') + other)}</small>${whyHtml(r.why)}</span>
+        ${ph ? `<span class="qr-ph"><img src="${esc(i === 0 ? ph.s : ph.t)}" alt="" loading="lazy" decoding="async">${i === 0 ? phBadge(st) : ''}</span>` : noPh('qr-ph', planCat(st))}
+        <span class="qr-main"><b>${esc(p.title)}</b><small>${esc(st.map(x => x.name).join(' → ') + other)}</small>${facts([esc(estText(price, st.every(freeWalk), p.mode)), metroFact(st[0]), ...r.why.map(w => w.t).filter(t => !/₽|бесплатно/.test(t)).slice(0, 2).map(esc)])}</span>
       </button>
       <button type="button" class="now-no" data-no="${esc(p.id)}" aria-label="Не то: ${esc(p.title)} — показать другое" title="Не то — показать другое">${I('x')}</button>
     </div>`;
@@ -2036,8 +1962,8 @@
       <span class="qr-main"><b>${esc(r.ev.title)}</b>${r.ev.venue ? `<small>${esc(r.ev.venue)}</small>` : ''}${whyHtml(r.why)}</span></button>`;
   const nowPlaceHtml = r => { const p = r.place, ph = K.photo(p);
     return `<button type="button" class="qr-it" data-place="${esc(p.id)}">
-      ${ph ? `<span class="qr-ph"><img src="${esc(ph.t)}" alt="" loading="lazy" decoding="async"></span>` : `<span class="qr-ph cover ${cvOf(p)}"><span class="cv-e" aria-hidden="true">${esc(p.emoji || '📍')}</span></span>`}
-      <span class="qr-main"><b>${esc(p.name)}</b><small>${esc([p.kind, K.metroText(p.metro)].filter(Boolean).join(' · '))}</small>${whyHtml(r.why)}</span></button>`; };
+      ${ph ? `<span class="qr-ph"><img src="${esc(ph.t)}" alt="" loading="lazy" decoding="async"></span>` : noPh('qr-ph', placeCat(p))}
+      <span class="qr-main"><b>${esc(p.name)}</b>${facts([esc(kindUp(p.kind)), metroFact(p)])}${whyHtml(r.why)}</span></button>`; };
   /* «Рядом со мной» в запросе, а точки ещё нет — спрашиваем браузер один раз */
   function askLocate() {
     if (askLoc || !G || typeof G.locate !== 'function') return;
@@ -2060,16 +1986,13 @@
      Отбор общий на день (жанр, цена, погода, часы работы), свои интересы из афиши и вкус его подстраивают. Считаем заново,
      только когда меняются город, режим, день, погода или интересы */
   let topSig = '';
-  const DAY_W = ['воскресенье', 'понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота'];
-  function topCover(x, big) {
+  function topCover(x) {
     if (x.kind === 'event') {
-      const when = big ? (x.why.find(w => w.e === '📅') || {}).t || '' : '';
       const ph = K.evPhoto ? K.evPhoto(x.ev) : null;
-      return `<span class="${big ? 'top-ph' : 'fy-ph'} ${ph ? 'evp' : 'afc-' + esc(x.ev.cat || 'other')}">${ph ? `<img src="${esc(big ? ph.s : ph.t)}" alt="" loading="lazy" decoding="async">` : `<span class="e" aria-hidden="true">${esc(x.ev.emoji || '🎫')}</span>`}${when ? `<span class="top-date" aria-hidden="true">${esc(when)}</span>` : ''}</span>`;
+      return ph ? `<span class="fy-ph evp"><img src="${esc(ph.t)}" alt="" loading="lazy" decoding="async"></span>` : noPh('fy-ph', x.ev.cat);
     }
     const { st } = planMeta(x.plan), ph = K.planPhoto(x.plan);
-    return ph ? `<span class="${big ? 'top-ph' : 'fy-ph'}"><img src="${esc(big ? ph.s : ph.t)}" alt="" loading="lazy" decoding="async">${big ? phBadge(st) : ''}</span>`
-      : `<span class="${big ? 'top-ph' : 'fy-ph'} cover ${cvOf(st[0])}">${coverEmo(st, x.plan)}</span>`;
+    return ph ? `<span class="fy-ph"><img src="${esc(ph.t)}" alt="" loading="lazy" decoding="async"></span>` : noPh('fy-ph', planCat(st));
   }
   const topAttr = x => (x.kind === 'event' ? `data-open-event="${esc(x.ev.id)}"` : `data-plan="${esc(x.plan.id)}"`);
   const topTitle = x => (x.kind === 'event' ? x.ev.title : x.plan.title);
@@ -2084,15 +2007,14 @@
     topSig = sig;
     const R = safe(() => PK.top(pickCtx({ interest: T.interestOf || null })), null);
     if (!R || !R.day) { blk.classList.add('hidden'); return; }
-    const d = new Date(Date.now() + 3 * 3600e3), when = `${DAY_W[d.getUTCDay()]}, ${d.getUTCDate()} ${MON_G[d.getUTCMonth()]}`;
-    const x = R.day;
-    const key = y => topAttr(y), list = [x].concat(R.week.filter(y => key(y) !== key(x))).slice(0, 7);
+    // то, что уже стоит главным вариантом выше, здесь не повторяем
+    const x = R.day, shownNow = new Set($$('#now .now-main').map(b => b.dataset.plan));
+    const key = y => topAttr(y), list = [x].concat(R.week.filter(y => key(y) !== key(x))).filter(y => y.kind === 'event' || !shownNow.has(y.plan.id)).slice(0, 7);
+    const fact = y => (y.kind === 'event' ? evWhen(y.ev) || topSub(y) : topSub(y));
     box.innerHTML = `
-      <div class="block-head"><h2 id="topTitle">Выбор недели</h2><span class="top-when">${esc(when)}</span></div>
-      <div class="rail top-rail">${list.map((y, i) => `<button type="button" class="fy-card${i ? '' : ' top-first'}" ${topAttr(y)}>
-        ${topCover(y)}<i class="top-n" aria-hidden="true">${i ? i + 1 : 'сегодня'}</i>
-        <b>${esc(topTitle(y))}</b><small>${esc(i ? (y.why.find(w => w.e === '📅' || w.e === '🔔') || y.why[0] || { t: topSub(y) }).t : topSub(y) || (y.why[0] || {}).t || '')}</small></button>`).join('')}</div>
-      <p class="block-note top-note"><a href="rules.html#top">Как выбираем</a></p>`;
+      <div class="block-head"><h2 id="topTitle">Выбор недели</h2><a class="quiet" href="rules.html#top">Как выбираем</a></div>
+      <div class="rail top-rail">${list.map(y => `<button type="button" class="fy-card" ${topAttr(y)}>
+        ${topCover(y)}<b>${esc(topTitle(y))}</b><small>${esc(fact(y))}</small></button>`).join('')}</div>`;
     blk.classList.remove('hidden');
   }
   const TASTE_SKIP = 'kuda-taste-skip';
@@ -2109,17 +2031,17 @@
     if (q.city && q.city !== city && isCity(q.city)) { setCity(q.city); return; }
     if (q.near && !near) askLocate();
     const asked = !!askQ.trim();
-    const skip = new Set((T.noList ? T.noList('plan') : []).concat(T.beenList ? T.beenList('plan') : []));
+    const skip = askSkip();
     // без запроса — только свой режим; спросили «компы» на вкладке «Свидание» — смотрим планы всех режимов
     // с запасом: сначала фильтр «что назвали», потом askN — иначе подходящие планы терялись за лимитом
     const found = safe(() => PK.plans(q, pickCtx({ limit: Math.max(30, askN), skip, anyMode: asked && !q.mode })), []);
     // назвали что-то конкретное (слова, настроение, раздел, жанр) — только планы, где это есть; иначе честное «не нашлось»
-    const specific = q.words.length || q.tags.length || q.cats.length || q.kinds.length || q.ev.length || q.hints.length;
+    const specific = askSpecific(q);
     // точных нет, а остальное в запросе понятно — лучшие по остальному с честной пометкой вместо «ничего не нашлось»
     const strict = specific ? found.filter(r => r.match) : found;
     const soft = !!specific && !strict.length && found.length > 0 && (q.chips.length > 0 || q.kinds.length > 0);
-    // без запроса — один фаворит: личный подбор уже делает колода над лентой; «Ещё варианты» раскрывает остальные
-    const lim = asked ? askN : askN - 2;
+    // один главный и один запасной: с двумя вариантами выбирают чаще, чем с тремя и больше (docs/ux-research.md); остальные — «Ещё варианты»
+    const lim = asked ? askN : askN - 1;
     const pool = soft ? found : strict, plans = pool.slice(0, lim);
     // выбирают глазами: крупная карточка «Лучшее сейчас» без фото проигрывает — если среди первых трёх есть план с фото
     // почти той же оценки (разница до 1,5), он встаёт первым
@@ -2133,17 +2055,17 @@
     const mo = PK.moment(q);
     // слова запроса нашлись в местах, а в планах — нет: места показываем первыми
     const placesFirst = (q.words.length || q.kinds.length) && pls.length && (soft || !plans.length);
-    const got = asked && q.chips.length ? `<p class="now-got"><span class="k">Понял так:</span>${q.chips.map(c => `<span>${esc(c.e)}${NB}${esc(c.t)}</span>`).join('')}</p>` : '';
+    const got = asked && q.chips.length ? `<div class="now-got" role="group" aria-label="Условия запроса">${q.chips.map(c => `<button type="button" data-chip-x="${esc(c.t)}" aria-label="Убрать условие: ${esc(c.t)}">${esc(c.t)}${I('x')}</button>`).join('')}</div>` : '';
     const locMsg = q.near && !near ? `<p class="muted now-msg" role="status">${askLoc === 2 ? 'Не получилось узнать, где ты, — напиши станцию метро, например «у Чистых прудов».' : 'Определяем, где ты…'}</p>` : '';
     const prof = T.taste ? T.taste() : null;
     const taste = asked ? '' : prof ? profileLine(prof)
-      : !tasteSkipped() ? `<div class="now-taste"><p><b>С кем сегодня?</b>Один тап — и подборка станет под вас. Ответ остаётся только в этом браузере.</p>
-          <div class="tq-quick" role="group" aria-label="С кем идёшь">${QUICK_WHO.map(([v, e, t]) => `<button type="button" data-quick-who="${v}">${t}</button>`).join('')}</div>
+      : !tasteSkipped() ? `<div class="now-taste"><p><b>Для кого подбираем?</b></p>
+          <div class="tq-quick" role="group" aria-label="С кем идёшь">${QUICK_WHO.map(([v, t]) => `<button type="button" data-quick-who="${v}">${t}</button>`).join('')}</div>
           <button type="button" class="link" data-taste-skip>Не сейчас</button></div>` : '';
     const rate = asked ? '' : rateCard();
     const planBlock = plans.length ? `<div class="qr-list">${plans.map(nowPlanHtml).join('')}</div>`
-      : `<p class="pl-empty">${pls.length || evs.length ? 'Готовых планов под это нет — ниже места и события.' : 'Под такой запрос ничего не нашлось — убери пару слов или нажми «Очистить».'}</p>`;
-    const placeBlock = pls.length ? `<p class="qr-k">Места</p><div class="qr-list">${pls.map(nowPlaceHtml).join('')}</div>` : '';
+      : `<p class="pl-empty">${pls.length || evs.length ? 'Готовых планов под это нет' + (placesFirst ? '' : ' — ниже ' + [pls.length && 'места', evs.length && 'события'].filter(Boolean).join(' и ')) + '.' : 'Под такой запрос ничего не нашлось.'}</p>${relaxHtml(q)}`;
+    const placeBlock = pls.length ? `<h3 class="qr-k">Места</h3><div class="qr-list">${pls.map(nowPlaceHtml).join('')}</div>` : '';
     // в приглашение — до шести подходящих планов, а не только три на экране: у того, кого зовут, должен быть выбор
     // точных мало — добираем лучшими из той же выдачи (found уже отсортирован по запросу, часам и вкусу)
     const ids = [...new Set(plans.concat(pool, found).map(r => r.plan.id))].slice(0, Math.max(plans.length, 6)), group = mode !== 'date';
@@ -2153,17 +2075,16 @@
     const learned = (T.taste && T.taste()) || T.ready();
     box.innerHTML = `
       <div class="now-head"><h2 id="nowTitle">${esc(asked ? 'Что нашлось' : nowTitle(mo))}</h2>${asked ? `<button type="button" class="mini" data-now-clear>${I('x')}Очистить</button>` : ''}</div>
-      ${asked ? got : `<p class="now-sub">${esc(nowSub(mo, q))}</p>`}${locMsg}${rate}${prof ? taste : ''}
-      ${placesFirst ? placeBlock : ''}${soft ? `<p class="now-soft" role="status"><b>${q.words.length || q.kinds.length ? `Про «${esc((q.words.length ? q.words : q.kinds).join(' '))}» готовых планов нет` : 'Точно под это готовых планов нет'}</b>Ниже — ближайшее по остальным словам запроса. Уберёшь лишнее слово — найдётся больше.</p>` : ''}${planBlock}
+      ${asked ? got : nowSub(mo) ? `<p class="now-sub">${esc(nowSub(mo))}</p>` : ''}${locMsg}${rate}${prof ? taste : ''}
+      ${placesFirst ? placeBlock : ''}${soft ? `<p class="now-soft" role="status"><b>${q.words.length || q.kinds.length ? `Про «${esc((q.words.length ? q.words : q.kinds).join(' '))}» готовых планов нет` : 'Точно под это готовых планов нет'}</b>Ниже — ближайшее по остальным словам запроса.</p>${relaxHtml(q)}` : ''}${planBlock}
       <div class="qr-foot">
-        ${pool.length > lim && askN < NOW_MAX ? `<button type="button" class="btn ghost" data-now-more>${I('redo')}Ещё варианты</button>` : ''}
-        ${inv && plans.length > 1 ? `<a class="btn ghost" href="${esc(inv)}" data-now-invite>${group ? '🗳️ Голосовать за эти' : '💌 Пусть выберет из этих'}</a>` : ''}
-        ${tgPollUrl(ids) ? `<a class="btn ghost" href="${esc(tgPollUrl(ids))}" target="_blank" rel="noopener" data-now-tg>${document.documentElement.classList.contains('tg') ? '🗳️ Голосование в чат' : '✈️ Голосование в Telegram'}</a>` : ''}
+        ${pool.length > lim && askN < NOW_MAX ? `<button type="button" class="btn ghost" data-now-more>Ещё варианты</button>` : ''}
+        ${inv && plans.length > 1 ? `<a class="btn ghost" href="${esc(inv)}" data-now-invite>${group ? 'Голосовать' : 'Пусть выберет'}</a>` : ''}
       </div>
       ${prof ? '' : taste /* знакомство — под планами: первым экраном фото «Лучшего сейчас», а не анкета */}
-      ${evs.length ? `<p class="qr-k">В афише</p><div class="qr-list">${evs.map(nowEventHtml).join('')}</div>` : ''}
+      ${evs.length ? `<h3 class="qr-k">В афише</h3><div class="qr-list">${evs.map(nowEventHtml).join('')}</div>` : ''}
       ${placesFirst ? '' : placeBlock}
-      <p class="now-foot"><button type="button" class="link" data-taste>${prof ? 'Мой профиль' : 'Рассказать о себе'}</button> · <button type="button" class="link" data-remind>🔔 Напоминать о ${mode === 'date' ? 'свиданиях' : 'встречах'}</button> · <a href="rules.html">Как работают рекомендации</a>${learned ? ' · <button type="button" class="link" data-now-reset>Забыть мои вкусы</button>' : ''}</p>`;
+      <p class="now-foot">${tgPollUrl(ids) ? `<a href="${esc(tgPollUrl(ids))}" target="_blank" rel="noopener" data-now-tg>${document.documentElement.classList.contains('tg') ? 'Голосование в чат' : 'Голосование в Telegram'}</a>` : ''}<button type="button" class="link" data-taste>${prof ? 'Мой профиль' : 'Рассказать о себе'}</button><button type="button" class="link" data-remind>Напоминать о ${mode === 'date' ? 'свиданиях' : 'встречах'}</button><a href="rules.html">Как работают рекомендации</a>${learned ? '<button type="button" class="link" data-now-reset>Забыть мои вкусы</button>' : ''}</p>`;
     renderTop();
   }
 
@@ -2172,33 +2093,33 @@
      откуда обычно едешь и — для свиданий — имена для приглашений. Каждый шаг можно пропустить; «Мой профиль» — пройти заново
      с прежними ответами. Сам опрос не открывается: при первом входе в подборке — один вопрос «С кем сегодня?» (сначала польза,
      потом вопросы), после ответа — «Ещё 3 вопроса — подберу точнее» */
-  const LIKES = [['culture', '🏛️', 'Музеи и выставки'], ['theatre', '🎭', 'Театр'], ['concert', '🎤', 'Концерты'], ['standup', '🎙️', 'Стендап'],
-    ['walk', '🌳', 'Прогулки и парки'], ['view', '🏙️', 'Красивые виды'], ['food', '🍽️', 'Вкусно поесть'], ['bar', '🍷', 'Бары и вино'],
-    ['coffee', '☕', 'Кофе и десерты'], ['active', '⚡', 'Что-то активное'], ['banya', '🧖', 'Баня и спа'], ['kino', '🎬', 'Кино'],
-    ['karaoke', '🎶', 'Караоке'], ['quest', '🔐', 'Квесты'], ['pc', '🎮', 'Компы и игры'], ['books', '📚', 'Книжные']];
-  const MOODS = [['talk', '💬', 'Тихо, чтобы поговорить'], ['party', '🎉', 'Весело и шумно'], ['romantic', '✨', 'Романтично, красиво'], ['fresh', '🆕', 'Новое, где ещё не были']];
-  const AVOID = [['sober', '🚫', 'Без алкоголя'], ['loud', '🔇', 'Без шума и толпы'], ['outdoor', '🧥', 'Недолго на улице'], ['late', '🌙', 'Не допоздна'], ['far', '🚇', 'Недалеко от дома']];
-  const LABEL = Object.fromEntries(LIKES.concat(MOODS, AVOID).map(([k, e, t]) => [k, [e, t]]));
+  const LIKES = [['culture', 'Музеи и выставки'], ['theatre', 'Театр'], ['concert', 'Концерты'], ['standup', 'Стендап'],
+    ['walk', 'Прогулки и парки'], ['view', 'Красивые виды'], ['food', 'Вкусно поесть'], ['bar', 'Бары и вино'],
+    ['coffee', 'Кофе и десерты'], ['active', 'Что-то активное'], ['banya', 'Баня и спа'], ['kino', 'Кино'],
+    ['karaoke', 'Караоке'], ['quest', 'Квесты'], ['pc', 'Компы и игры'], ['books', 'Книжные']];
+  const MOODS = [['talk', 'Тихо, чтобы поговорить'], ['party', 'Весело и шумно'], ['romantic', 'Романтично, красиво'], ['fresh', 'Новое, где ещё не были']];
+  const AVOID = [['sober', 'Без алкоголя'], ['loud', 'Без шума и толпы'], ['outdoor', 'Недолго на улице'], ['late', 'Не допоздна'], ['far', 'Недалеко от дома']];
+  const LABEL = Object.fromEntries(LIKES.concat(MOODS, AVOID));
   const TQ_STEPS = ['hi', 'who', 'stage', 'likes', 'mood', 'bud', 'avoid', 'station', 'names'];
   let TQ = null;
   const tqSkip = id => (id === 'stage' && (TQ.who !== 'date' || TQ.stage === 'first')) || (id === 'names' && TQ.who !== 'date') || (id === 'hi' && TQ.edit);
   const tqVisible = () => TQ_STEPS.filter(id => !tqSkip(id));
   function tasteHtml() {
     const steps = tqVisible(), id = TQ_STEPS[TQ.step], n = steps.length, i = steps.indexOf(id), pair = TQ.who === 'date' || (!TQ.who && mode === 'date');
-    const head = id === 'hi' ? '' : `<p class="eyebrow">Знакомство · ${i + (steps[0] === 'hi' ? 0 : 1)} из ${n - (steps[0] === 'hi' ? 1 : 0)}</p><div class="qz-prog" aria-hidden="true">${steps.filter(x => x !== 'hi').map((x, k) => `<i${k < i + (steps[0] === 'hi' ? 0 : 1) ? ' class="on"' : ''}></i>`).join('')}</div>`;
-    const one = (opts, key) => `<div class="qz-opts" role="group" aria-labelledby="tqQ">${opts.map(([v, e, t]) => `<button type="button" class="qz-opt${String(TQ[key]) === String(v) ? ' on' : ''}" data-tq-one="${key}" data-v="${v}"><span class="qz-e" aria-hidden="true">${e}</span><span>${esc(t)}</span></button>`).join('')}</div>`;
-    const many = (opts, key) => `<div class="tq-chips" role="group" aria-labelledby="tqQ">${opts.map(([v, e, t]) => { const on = TQ[key].has(v); return `<button type="button" class="tq-chip${on ? ' on' : ''}" aria-pressed="${on}" data-tq-many="${key}" data-v="${v}">${e}${NB}${esc(t)}</button>`; }).join('')}</div>`;
+    const head = id === 'hi' ? '' : `<div class="qz-prog" aria-hidden="true">${steps.filter(x => x !== 'hi').map((x, k) => `<i${k < i + (steps[0] === 'hi' ? 0 : 1) ? ' class="on"' : ''}></i>`).join('')}</div>`;
+    const one = (opts, key) => `<div class="qz-opts" role="group" aria-labelledby="tqQ">${opts.map(([v, t]) => `<button type="button" class="qz-opt${String(TQ[key]) === String(v) ? ' on' : ''}" data-tq-one="${key}" data-v="${v}">${esc(t)}</button>`).join('')}</div>`;
+    const many = (opts, key) => `<div class="tq-chips" role="group" aria-labelledby="tqQ">${opts.map(([v, t]) => { const on = TQ[key].has(v); return `<button type="button" class="tq-chip${on ? ' on' : ''}" aria-pressed="${on}" data-tq-many="${key}" data-v="${v}">${esc(t)}</button>`; }).join('')}</div>`;
     const nav = (next, skip) => `<div class="row two tq-nav"><button type="button" class="btn ghost" data-tq-back${TQ.step ? '' : ' disabled'}>${I('arrow')}Назад</button><button type="button" class="btn primary" data-tq-next>${next || 'Дальше'}</button></div>${skip ? `<button type="button" class="link qz-back" data-tq-next>${skip}</button>` : ''}`;
-    if (id === 'hi') return `<div class="tq-hi"><span class="tq-hi-e" aria-hidden="true">👋</span><h3 id="tqQ" tabindex="-1">Давай познакомимся</h3>
-      <p class="muted">Несколько коротких вопросов — с кем ходишь, что вам нравится и чего не надо. Потом подборка, квиз и «Удиви меня» будут под вас. Ответы остаются только в этом браузере, их можно поменять в любой момент.</p>
-      <div class="row two"><button type="button" class="btn ghost" data-tq-later>Позже</button><button type="button" class="btn primary" data-tq-next>Поехали</button></div></div>`;
-    if (id === 'who') return `${head}<h3 id="tqQ" tabindex="-1">С кем ты чаще ходишь куда-то?</h3>${one([['date', '💕', 'Со второй половинкой'], ['first', '💘', 'Хожу на первые свидания'], ['guys', '🍻', 'С друзьями'], ['girls', '💅', 'С подругами']], 'whoKey')}${nav('', 'Пропустить')}`;
-    if (id === 'stage') return `${head}<h3 id="tqQ" tabindex="-1">Вы вместе…</h3>${one([['new', '🌱', 'Недавно — всё только начинается'], ['long', '🏡', 'Давно — хочется нового и необычного']], 'stage')}${nav('', 'Пропустить')}`;
+    if (id === 'hi') return `<div class="tq-hi"><h3 id="tqQ" tabindex="-1">Расскажи о себе</h3>
+      <p class="muted">Несколько коротких вопросов, и подборка будет под вас. Ответы остаются в этом браузере.</p>
+      <div class="row two"><button type="button" class="btn ghost" data-tq-later>Позже</button><button type="button" class="btn primary" data-tq-next>Начать</button></div></div>`;
+    if (id === 'who') return `${head}<h3 id="tqQ" tabindex="-1">С кем ты чаще ходишь куда-то?</h3>${one([['date', 'Со второй половинкой'], ['first', 'Хожу на первые свидания'], ['guys', 'С друзьями'], ['girls', 'С подругами']], 'whoKey')}${nav('', 'Пропустить')}`;
+    if (id === 'stage') return `${head}<h3 id="tqQ" tabindex="-1">Вы вместе…</h3>${one([['new', 'Недавно — всё только начинается'], ['long', 'Давно — хочется нового и необычного']], 'stage')}${nav('', 'Пропустить')}`;
     if (id === 'likes') return `${head}<h3 id="tqQ" tabindex="-1">${pair ? 'Что нравится вам двоим?' : 'Что любит ваша компания?'}</h3><p class="muted">${pair ? 'Подумай и о том, куда хочется сводить вторую половинку.' : 'Отметь всё, что заходит.'} Можно несколько.</p>${many(LIKES, 'likes')}${nav()}`;
     if (id === 'mood') return `${head}<h3 id="tqQ" tabindex="-1">Какое настроение вам ближе?</h3>${many(MOODS, 'mood')}${nav()}`;
     if (id === 'bud') return `${head}<h3 id="tqQ" tabindex="-1">Сколько обычно тратите?</h3>${one(pair
-      ? [['1', '💸', `До 3${NB}000${NB}₽ на двоих`], ['2', '💳', `3–6${NB}тыс.${NB}₽ на двоих`], ['3', '⭐', 'Можно и дороже'], ['0', '🤷', 'По-разному']]
-      : [['1', '💸', `До 1${NB}500${NB}₽ на человека`], ['2', '💳', `1${NB}500–3${NB}000${NB}₽ на человека`], ['3', '⭐', 'Можно и дороже'], ['0', '🤷', 'По-разному']], 'bud')}${nav('', 'Пропустить')}`;
+      ? [['1', `До 3${NB}000${NB}₽ на двоих`], ['2', `3–6${NB}тыс.${NB}₽ на двоих`], ['3', 'Можно и дороже'], ['0', 'По-разному']]
+      : [['1', `До 1${NB}500${NB}₽ на человека`], ['2', `1${NB}500–3${NB}000${NB}₽ на человека`], ['3', 'Можно и дороже'], ['0', 'По-разному']], 'bud')}${nav('', 'Пропустить')}`;
     if (id === 'avoid') return `${head}<h3 id="tqQ" tabindex="-1">Чего точно не надо?</h3>${many(AVOID, 'avoid')}${nav('', TQ.avoid.size ? '' : 'Ничего такого')}`;
     if (id === 'station') {
       return `${head}<h3 id="tqQ" tabindex="-1">Откуда обычно едешь?</h3>
@@ -2283,20 +2204,20 @@
     }
   });
   /* Строка «Под вас: …» под заголовком подборки — что запомнили, и «Изменить» */
-  const QUICK_WHO = [['date', '💕', 'Вторая половинка'], ['first', '💘', 'Первое свидание'], ['guys', '🍻', 'Друзья'], ['girls', '💅', 'Подруги']];
+  const QUICK_WHO = [['date', 'Вторая половинка'], ['first', 'Первое свидание'], ['guys', 'Друзья'], ['girls', 'Подруги']];
   function profileLine(t) {
-    const out = [];
-    if (t.stage === 'first') out.push(['💘', 'первые свидания']); else if (t.stage === 'long') out.push(['🏡', 'давно вместе']);
-    (t.likes || []).slice(0, 3).forEach(k => LABEL[k] && out.push([LABEL[k][0], LABEL[k][1].toLowerCase()]));
-    if ((t.likes || []).length > 3) out.push(['', '+' + ((t.likes || []).length - 3)]);
-    (t.mood || []).slice(0, 1).forEach(k => LABEL[k] && out.push([LABEL[k][0], LABEL[k][1].toLowerCase()]));
-    if (t.bud) out.push(['💸', t.bud === 1 ? (mode === 'date' ? `до 3${NB}000${NB}₽ на двоих` : `до 1${NB}500${NB}₽`) : t.bud === 2 ? (mode === 'date' ? `до 6${NB}000${NB}₽ на двоих` : `до 3${NB}000${NB}₽`) : 'можно дороже']);
-    (t.avoid || []).forEach(k => LABEL[k] && out.push([LABEL[k][0], LABEL[k][1].toLowerCase()]));
-    const more = !(t.likes || []).length && !(t.mood || []).length && !(t.avoid || []).length
-      ? `<button type="button" class="link" data-taste-edit>Ещё 3 вопроса — подберу точнее</button>` : `<button type="button" class="link" data-taste-edit>Изменить</button>`;
-    if (t.who && !out.length) out.push([(QUICK_WHO.find(x => x[0] === (t.stage === 'first' ? 'first' : t.who)) || [])[1] || '', ((QUICK_WHO.find(x => x[0] === (t.stage === 'first' ? 'first' : t.who)) || [])[2] || '').toLowerCase()]);
-    if (!out.length) return '';
-    return `<p class="now-got now-me"><span class="k">Под вас:</span>${out.map(([e, x]) => `<span>${e ? esc(e) + NB : ''}${esc(x)}</span>`).join('')}${more}</p>`;
+    const low = k => LABEL[k] && LABEL[k].toLowerCase(), likes = t.likes || [], out = [];
+    if (t.stage === 'first') out.push('первые свидания'); else if (t.stage === 'long') out.push('давно вместе');
+    out.push(...likes.slice(0, 3).map(low));
+    if (likes.length > 3) out.push('и ещё ' + (likes.length - 3));
+    out.push(...(t.mood || []).slice(0, 1).map(low));
+    if (t.bud) out.push(t.bud === 1 ? (mode === 'date' ? `до 3${NB}000${NB}₽ на двоих` : `до 1${NB}500${NB}₽`) : t.bud === 2 ? (mode === 'date' ? `до 6${NB}000${NB}₽ на двоих` : `до 3${NB}000${NB}₽`) : 'можно дороже');
+    out.push(...(t.avoid || []).map(low));
+    if (t.who && !out.length) out.push(((QUICK_WHO.find(x => x[0] === t.who) || [])[1] || '').toLowerCase());
+    const list = out.filter(Boolean);
+    if (!list.length) return '';
+    const more = likes.length || (t.mood || []).length || (t.avoid || []).length ? 'Изменить' : 'Уточнить вкусы';
+    return `<p class="now-got now-me">${list.map(x => `<span>${esc(x)}</span>`).join('')}<button type="button" class="link" data-taste-edit>${more}</button></p>`;
   }
 
   /* ---------- «Как прошло?»: после похода — один тап (KudaTrack.pendingVisit / rate) ----------
@@ -2307,7 +2228,7 @@
     const p = v && K.planById(v.id);
     if (!p || K.cityOf(p) !== city) return '';
     return `<div class="now-rate" data-rate-id="${esc(p.id)}"><p><b>Как прошло: «${esc(p.title)}»?</b><small>Ответ поможет подбирать точнее</small></p>
-      <div class="rate-row"><button type="button" data-rate="great">😍 Отлично</button><button type="button" data-rate="ok">🙂 Нормально</button><button type="button" data-rate="bad">😕 Не наше</button><button type="button" data-rate="skip">Не ходили</button></div></div>`;
+      <div class="rate-row"><button type="button" data-rate="great">Отлично</button><button type="button" data-rate="ok">Нормально</button><button type="button" data-rate="bad">Не наше</button><button type="button" data-rate="skip">Не ходили</button></div></div>`;
   }
 
   /* ---------- «Не то» с причиной: дорого, далеко, не наш формат, уже были ---------- */
@@ -2336,7 +2257,7 @@
     const pair = mode === 'date';
     const pick = (k, opts) => `<div class="tq-chips" role="group">${opts.map(([v, t]) => `<button type="button" class="tq-chip${String(RM[k]) === String(v) ? ' on' : ''}" aria-pressed="${String(RM[k]) === String(v)}" data-rm="${k}" data-v="${v}">${esc(t)}</button>`).join('')}</div>`;
     const links = remindLinks();
-    return `<p class="eyebrow">Напоминание</p><h3 id="rmQ" tabindex="-1">${pair ? 'Как часто напоминать о свидании?' : 'Как часто собираться?'}</h3>
+    return `<h3 id="rmQ" tabindex="-1">${pair ? 'Как часто напоминать о свидании?' : 'Как часто собираться?'}</h3>
       ${pick('every', [[1, 'Каждую неделю'], [2, 'Раз в две недели'], [4, 'Раз в месяц']])}
       <p class="muted">В какой день?</p>${pick('wd', [[4, 'Четверг'], [5, 'Пятница'], [6, 'Суббота'], [0, 'Воскресенье']])}
       <p class="muted">Событие появится в твоём календаре и напомнит в 12:00 — со ссылкой на подборку. Удалить его можно там же, как обычное событие.</p>
@@ -2423,6 +2344,8 @@
     if (t.closest('[data-taste-edit]')) { openTaste({ edit: true }); return; }
     if (t.closest('[data-remind]')) { openRemind(); return; }
     if (t.closest('[data-now-more]')) { askN = Math.min(NOW_MAX, askN + 3); renderNow(); return; }
+    const cx = t.closest('[data-chip-x]');
+    if (cx) { askQ = askWithout(askQ, cx.dataset.chipX); $('#askQ').value = askQ; askN = 3; renderAsk(); syncUrl(); T.ev('ask_chip', { v: 'off', mode }); return; }
     if (t.closest('[data-now-clear]')) { askQ = ''; $('#askQ').value = ''; askN = 3; renderAsk(); syncUrl(); $('#askQ').focus(); return; }
     if (t.closest('[data-taste]')) { openTaste({ edit: !!(T.taste && T.taste()) }); return; }
     const qw = t.closest('[data-quick-who]');
@@ -2451,10 +2374,10 @@
   function midwayHtml() {
     const names = MW ? MW.names(city) : [];
     const sel = i => `<select class="field mid-st" aria-label="Станция ${i + 1}"><option value="">${i < 2 ? 'станция' : 'ещё станция'}</option>${names.map(n => `<option>${esc(n)}</option>`).join('')}</select>`;
-    return `<p class="eyebrow">Встретимся посередине</p><h3>Откуда едете?</h3>
-      <p class="why">Отметь станции метро, откуда поедет каждый, — подберём планы, куда всем ехать недолго.</p>
+    return `<h3>Откуда едете?</h3>
+      <p class="why">Подберём планы, куда всем ехать недолго.</p>
       <div class="mid-grid">${[0, 1, 2, 3, 4, 5].map(sel).join('')}</div>
-      <div class="sheet-actions"><button type="button" class="btn primary wide" data-mid-go>Подобрать планы${I('arrow')}</button></div>
+      <div class="sheet-actions"><button type="button" class="btn primary wide" data-mid-go>Подобрать планы</button></div>
       <div class="mid-res" aria-live="polite"></div>`;
   }
   function midwayGo() {
@@ -2468,7 +2391,7 @@
       const max = Math.max(...t), i = t.indexOf(max);
       return { pl, max, avg: Math.round(t.reduce((a, b) => a + b, 0) / t.length), far: st[i] };
     }).filter(Boolean).sort((a, b) => a.max - b.max || a.avg - b.avg).slice(0, 5);
-    box.innerHTML = rows.length ? `<div class="col-list">${rows.map(r => `<button type="button" class="col-it" data-open-plan="${esc(r.pl.id)}"><span class="ce" aria-hidden="true">${esc(r.pl.emoji || '📍')}</span><span><b>${esc(r.pl.title)}</b><small>🚇 ≈ ${r.avg} мин в среднем · дольше всех — от «${esc(r.far)}», ${r.max} мин</small></span></button>`).join('')}</div>`
+    box.innerHTML = rows.length ? `<div class="col-list">${rows.map(r => `<button type="button" class="col-it" data-open-plan="${esc(r.pl.id)}">${colIco({ kind: 'plan', x: r.pl })}<span><b>${esc(r.pl.title)}</b><small>${r.avg} мин в среднем, дольше всех ехать от «${esc(r.far)}»: ${r.max} мин</small></span></button>`).join('')}</div>`
       : '<p class="pl-empty">Не нашли подходящих планов — попробуй другой повод.</p>';
     T.ev('midway', { n: String(st.length), mode });
   }
@@ -2483,10 +2406,9 @@
     if (!on) return;
     const sup = CFG.support || {};
     const contact = sup.email ? `mailto:${sup.email}?subject=${encodeURIComponent('Промокод для гостей')}` : 'partners.html';
-    $('#promoCount').textContent = `${PROMOS.length} ${plural(PROMOS.length, 'место', 'места', 'мест')}`;
     $('#promoList').innerHTML = `<div class="plist">${PROMOS.map(x => { const p = K.placeById(x.place);
       return `<button type="button" class="pl-item has-promo" data-pid="${esc(x.place)}">${emoTile(p)}
-        <span class="pl-main"><span class="pl-name"><span class="nm">${esc(p.name)}</span></span><span class="pl-sub">🎁 ${esc(x.title)}${x.until ? ' · до ' + esc(untilText(x.until)) : ''}</span>${adLine(x)}</span>
+        <span class="pl-main"><span class="pl-name"><span class="nm">${esc(p.name)}</span></span><span class="pl-sub">${esc(x.title)}${x.until ? ', до ' + esc(untilText(x.until)) : ''}</span>${adLine(x)}</span>
         ${priceTag(p.price)}</button>`; }).join('')}</div>
       <p class="promo-biz">Вы заведение? <a href="${esc(contact)}">Разместить промокод</a></p>`;
   }
@@ -2639,7 +2561,7 @@
     const top = $('.top');
     if (!top || $('#guestStrip')) return;
     top.insertAdjacentHTML('afterend', `<div class="guest-strip" id="guestStrip" role="note"><p>Тебя позвали через «${esc((CFG.site && CFG.site.name) || 'Куда идём?')}». Своё приглашение — за 30 секунд</p>
-      <a class="btn primary sm" href="${createUrl(mode)}">Сделать</a><button type="button" class="icon-btn" aria-label="Скрыть">✕</button></div>`);
+      <a class="btn primary sm" href="${createUrl(mode)}">Сделать</a><button type="button" class="icon-btn" aria-label="Скрыть">${I('x')}</button></div>`);
     $('#guestStrip button').onclick = () => { safe(() => localStorage.setItem('kuda-guest-off', '1')); $('#guestStrip').remove(); };
     T.ev('guest_cta', { mode });
   }
@@ -2656,7 +2578,7 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountPwa); else setTimeout(mountPwa, 0);
 
   /* Для модулей страницы и проверок: та же шторка, режим, уведомление */
-  window.KudaHub = { openSheet, closeSheet, mode: () => mode, city: () => city, setCity, toast, openPlace, openPlan, openEvent, openQuiz, openCol, addOpener };
+  window.KudaHub = { openSheet, closeSheet, mode: () => mode, city: () => city, setCity, toast, openPlace, openPlan, openEvent, openQuiz, openCol, addOpener, setMode, inviteUrl: nowInviteUrl };
 
   /* Параметры ссылки: m — режим, city — город (spb; у Москвы нет), f — фильтр планов (f=cheap из старых ссылок — то же, что b=1),
      b — бюджет на человека (1 | 2), cat/okr — раздел каталога (okr — округ или район этого города), tab — вкладка
@@ -2669,17 +2591,13 @@
   if (['1', '2'].includes(QS.get('b'))) bud = +QS.get('b');
   else if (QS.get('f') === 'cheap') bud = 1;   // старый фильтр «Недорого»
   WX = wxCached(city);                         // погода из кэша — сразу, без сдвига страницы
-  // лента событий появится после первой отрисовки — держим под неё место, чтобы планы не прыгали
-  if (A && $('#shelf') && afCount(mode) > 0) { $('#shelf').classList.remove('hidden'); $('#shelf').classList.add('wait'); }
   if (PCATS.some(c => c[0] === QS.get('cat'))) pcat = QS.get('cat');
   // раздел, где в этом городе пусто (?cat=michelin у Петербурга), — не держим; округ — только из списка этого города
   if (!['all', 'saved'].includes(pcat) && !PLACES.some(p => inPcat(pcat, p))) pcat = 'all';
   if (OKRS.some(o => o[0] === QS.get('okr'))) pokr = QS.get('okr');
-  askQ = String(QS.get('q') || '').slice(0, ASK_MAX);
+  askQ = String(QS.get('q') || safe(() => sessionStorage.getItem('kuda-ask')) || '').slice(0, ASK_MAX);
   if ($('#askQ')) $('#askQ').value = askQ;
-  $('#heroCat').innerHTML = K.catSVG('normal');
   renderCityUi();
-  renderLegend();
   renderCounts();
   applyLiveCopy();
   apply();

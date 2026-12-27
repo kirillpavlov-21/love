@@ -40,7 +40,7 @@
   .rv-line .rv-dot { display: none; }
   .rv-bars { flex: 1; min-width: 0; }
 }
-.rv-subs { margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted-2, #C9C5D2); }
+.rv-subs { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted-2, #C9C5D2); }
 .rv-subs b { color: var(--text, #F4F1EA); font-weight: 700; }
 .rv-cloud { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .rv-tag { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 99px; background: var(--rv-bg); font-size: 13px; color: #CFCAD8; }
@@ -63,8 +63,8 @@
 .rv-itag, .rv-fit { padding: 3px 9px; border-radius: 99px; background: var(--rv-bg-2); font-size: 12px; line-height: 1.4; color: #CFCAD8; }
 .rv-fit { color: var(--accent, #FF6F91); font-weight: 600; }
 .rv-text { margin: 0; font-size: 14px; line-height: 1.5; color: #D8D4DF; white-space: pre-line; overflow-wrap: anywhere; }
-.rv-reply { padding: 10px 12px; border-left: 2px solid var(--accent, #FF6F91); border-radius: 0 12px 12px 0; background: var(--rv-bg-2); }
-.rv-reply b { display: block; margin-bottom: 4px; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted, #A39EAE); }
+.rv-reply { padding: 10px 12px; border-radius: 12px; background: var(--rv-bg-2); }
+.rv-reply b { display: block; margin-bottom: 4px; font-size: 14px; font-weight: 600; color: var(--muted, #A39EAE); }
 .rv-reply p { margin: 0; font-size: 14px; line-height: 1.5; color: #D8D4DF; white-space: pre-line; overflow-wrap: anywhere; }
 .rv-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 13px; color: var(--muted, #A39EAE); }
 .rv-mine { color: var(--accent, #FF6F91); font-weight: 600; }

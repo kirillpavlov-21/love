@@ -224,7 +224,7 @@
       const hi = Math.max(...pr), lo = Math.min(...pr);
       money = hi <= 1 ? `до 1${NB}500${NB}₽` : hi === 2 ? `до 3${NB}000${NB}₽` : lo >= 3 ? `от 3${NB}000${NB}₽` : 'на любой бюджет';
     } else if (evs.length && evs.every(r => Array.isArray(r.x.price) && +r.x.price[0] === 0 && (r.x.price[1] == null || +r.x.price[1] === 0))) money = 'бесплатно';
-    return [n + NB + plural(n, noun), money].filter(Boolean).join(' · ');
+    return [n + NB + plural(n, noun), money].filter(Boolean).join(', ');
   }
 
   /* ---------- свой список в ссылке: id через запятую → base64url ---------- */

@@ -36,7 +36,7 @@ export const MERGE_JS = `(function (A) {
   for (id in K.places) if (own.call(K.places, id) && K.places[id] && K.places[id].closed) closed[id] = 1;
   for (i = K.scenarios.length - 1; i >= 0; i--) {
     stops = (K.scenarios[i] && K.scenarios[i].stops) || [];
-    for (j = 0; j < stops.length; j++) if (closed[stops[j]]) { K.scenarios.splice(i, 1); break; }
+    for (j = 0; j < stops.length; j++) if (closed[stops[j]]) { (K.closedPlans = K.closedPlans || {})[K.scenarios[i].id] = { emoji: K.scenarios[i].emoji, title: K.scenarios[i].title }; K.scenarios.splice(i, 1); break; }
   }
   for (i = K.adult.length - 1; i >= 0; i--) if (closed[K.adult[i]]) K.adult.splice(i, 1);
   // «Обсуждают»: неделя ISO (2026-W42), когда о месте писали три источника и больше

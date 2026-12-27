@@ -42,14 +42,14 @@
     // «Назад» — пока открыта шторка; большая кнопка внизу — голосование, когда шторок нет и вариантов хотя бы два
     const main = at('6.1') && W.MainButton;
     if (main) {
-      safe(() => W.MainButton.setParams(Object.assign({ text: '🗳️ Голосование в чат', color: ACCENT, text_color: ON_ACCENT }, at('7.10') ? { has_shine_effect: true } : null)));
+      safe(() => W.MainButton.setParams(Object.assign({ text: 'Голосование в чат', color: ACCENT, text_color: ON_ACCENT }, at('7.10') ? { has_shine_effect: true } : null)));
       W.MainButton.onClick(() => { const a = pollLink(); if (a) vote(a); });
     }
     // вторая кнопка внизу — «Позвать»: приглашение сразу с этими планами («Пусть выберет из этих»)
     const inviteLink = () => document.querySelector('a[data-now-invite]');
     const sec = at('7.10') && W.SecondaryButton;
     if (sec) {
-      safe(() => W.SecondaryButton.setParams({ text: '💌 Позвать', position: 'left' }));
+      safe(() => W.SecondaryButton.setParams({ text: 'Позвать', position: 'left' }));
       W.SecondaryButton.onClick(() => { const a = inviteLink(); if (a) { haptic('light'); location.href = a.href; } });
     }
     if (at('6.1')) W.BackButton.onClick(() => { haptic('light'); history.back(); });

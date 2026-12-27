@@ -46,7 +46,7 @@
     b.setAttribute('role', 'dialog');
     b.setAttribute('aria-label', 'Тестирование сайта');
     b.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:1200;max-width:460px;margin:0 auto;padding:16px;border-radius:18px;background:var(--surface,#1A1920);border:1px solid var(--line-2,rgba(244,241,234,.16));color:var(--text,#F4F1EA);font:500 14px/1.45 var(--body,system-ui,sans-serif);box-shadow:0 18px 48px rgba(0,0,0,.5)';
-    b.innerHTML = '<p style="margin:0 0 12px"><b style="display:block;margin-bottom:4px;font-size:15px">Ты в тесте «Куда идём?» 🙌</b>Смотрим, как ты пользуешься сайтом: куда нажимаешь и где путаешься (Яндекс Метрика, на главной — запись экрана). То, что ты вводишь в поля, имена и тексты приглашений не записываются. Код теста: <b>' +
+    b.innerHTML = '<p style="margin:0 0 12px"><b style="display:block;margin-bottom:4px;font-size:15px">Ты в тесте «Куда идём?»</b>Смотрим, как ты пользуешься сайтом: куда нажимаешь и где путаешься (Яндекс Метрика, на главной — запись экрана). То, что ты вводишь в поля, имена и тексты приглашений не записываются. Код теста: <b>' +
       t.code + '</b>.</p><div style="display:flex;gap:8px"><button type="button" data-t="ok" style="flex:1;min-height:44px;border:0;border-radius:12px;background:var(--accent,#FF6F91);color:var(--on-accent,#1C0A10);font:700 15px var(--body,system-ui,sans-serif);cursor:pointer">Согласен</button>' +
       '<button type="button" data-t="no" style="min-height:44px;padding:0 16px;border:1px solid var(--line-2,rgba(244,241,234,.16));border-radius:12px;background:transparent;color:inherit;font:600 15px var(--body,system-ui,sans-serif);cursor:pointer">Не хочу</button></div>';
     b.addEventListener('click', e => {
@@ -345,10 +345,19 @@
   }
   const noList = kind => { const no = LS.get(K_NO, {}), d = today(); return Object.keys(no).filter(k => k.startsWith(kind + ':') && d - no[k] <= NO_DAYS).map(k => k.slice(kind.length + 1)); };
 
+  /* Отмена свайпа в игре «Куда пойдём?»: снимок всего, что меняют «Хочу» и «Не то» (сохранённое, 30 дней «не показывать»,
+     модель вкуса, интересы), и возврат к нему */
+  const UNDO_KEYS = [K_FAV, K_NO, K_MODEL, K_ONCE, K_INT, K_LOG];
+  const snapshot = () => ({ ls: UNDO_KEYS.map(k => [k, LS.get(k, null)]), m: JSON.stringify(M) });
+  function restore(s) {
+    s.ls.forEach(([k, v]) => { if (v == null) LS.del(k); else LS.set(k, v); });
+    M = JSON.parse(s.m);
+  }
+
   /* «Сбросить»: стираем журнал, модель, вкус и память о пролистанных карточках — и в хранилище, и в памяти страницы */
   function reset() { [K_LOG, K_MODEL, K_ONCE, 'kuda-neg', K_TASTE, K_NO, 'kuda-taste-skip', K_BEEN, K_RATED, K_INT, 'kuda-shown'].forEach(LS.del); M = { v: 1, w: {}, b: 0, pos: 0, neg: 0 }; seenNeg = {}; }
 
   if (consent() === 'all') loadMetrika();
   window.KudaTrack = { setCat, ev, invited, skipped, score, ready, forYou, topLikes, favs, isFav, toggleFav, consent, setConsent, reset, featsOf,
-    taste, setTaste, tweakTaste, notThis, noList, been, beenList, pendingVisit, rate, interestOf, interests, eventKeys, tester };
+    taste, setTaste, tweakTaste, notThis, noList, snapshot, restore, been, beenList, pendingVisit, rate, interestOf, interests, eventKeys, tester };
 })();

@@ -152,6 +152,8 @@ const joinRu = a => (a = a.filter(Boolean), a.length <= 1 ? a[0] || '' : a.slice
 const q = s => (/[«»"]/.test(s) ? s : `«${s}»`);
 const names = (list, k = 3) => joinRu(list.slice(0, k).map(x => q(x.name || x.title)));
 const uniqBy = (list, key = x => x.id) => { const seen = new Set(); return list.filter(x => !seen.has(key(x)) && seen.add(key(x))); };
+/* тип места без хвоста: «Лаунж-бар · караоке» → «Лаунж-бар» (как kindUp на главной) */
+const kindUp = p => String((p && p.kind) || '').split(' · ')[0];
 const cap1 = s => s.charAt(0).toUpperCase() + s.slice(1);
 /* глагол в числе: «1 план начинается», «5 планов начинаются» */
 const V = (n, one, many) => (plural(n, [one, many, many]));
@@ -192,6 +194,7 @@ const CAT_BY_KIND = [
   ['culture', /музе|театр|кино|галере|планетар|концерт|дом культуры|культурн|центр|искусств|лекторий|архитектур/i],
   ['walk', /парк|сад|набереж|усадьб|заповедник|смотров|квартал|дизайн-завод|креатив/i], ['bar', /бар|паб|лаунж|винотек|крафт/i],
 ];
+const catIcon = c => (DK && DK.catIcon ? DK.catIcon(c) : '');
 const catOf = p => { try { if (DK && DK.catOf) return DK.catOf(p); } catch (e) { /* ниже */ } return p.cat || p.c || (CAT_BY_KIND.find(([, rx]) => rx.test(p.kind || '')) || ['food'])[0]; };
 /* Подсказки без привязки ко дню сборки: сезонные (🎃 🍂 🎄) shared.js отдаёт только в свой срок, а сезонным
    подборкам они нужны круглый год (страница «Осень» не должна пропадать из индекса в декабре).
@@ -608,7 +611,7 @@ function evWhen(e) {
 function credit(ph) {
   if (!ph) return '';
   // Flickr, «сайт места» (лицензии нет — только источник) или Commons
-  const src = ph.src ? ' · ' + esc(ph.src) : /wikimedia\.org/.test(ph.u) ? ' · Wikimedia Commons' : '';
+  const src = ph.src ? (ph.src === ph.a ? '' : ', ' + esc(ph.src)) : /wikimedia\.org/.test(ph.u) ? ', Wikimedia Commons' : '';
   // без страницы источника (снимок фотографа из его соцсетей) — автор без ссылки
   const who = /^https:\/\//i.test(ph.u || '') ? `<a href="${esc(ph.u)}" target="_blank" rel="noopener">${esc(ph.a)}</a>` : esc(ph.a);
   return `<p class="cr">Фото${ph.b ? ' здания' : ''}: ${who}${ph.l ? ', ' + esc(ph.l) : ''}${src}</p>`;
@@ -732,7 +735,7 @@ function buildCity(cid) {
       slug: 'svidanie', group: 'occasion', label: 'Свидание', mode: 'date',
       title: `Куда сходить на свидание ${C.in}: ${N(plans.length, W_.readyPlan)}`,
       desc: `${N(plans.length, W_.plan)} для свидания ${C.in}: прогулка, музей или шоу и ужин рядом, маршрут пешком. Выбери план и позови игрой-приглашением.`,
-      h1: `Куда сходить на свидание ${C.in}`, eyebrow: `Подборка · данные на ${dm(DATA_DATE)}`,
+      h1: `Куда сходить на свидание ${C.in}`, asof: `Данные на ${dm(DATA_DATE)}`,
       lead: `Здесь ${N(plans.length, W_.plan)} для двоих: прогулка, музей или шоу, а рядом — где поужинать, обычно не дальше 20 минут пешком. ${cap1(N(budget, W_.plan))} ${V(budget, 'укладывается', 'укладываются')} примерно в 1 500 ₽ на человека, ${num(first)} мы отметили как удачные для первого свидания.${evs.length ? ` Ещё ${N(evs.length, W_.event)} на ближайшие две недели — концерты, спектакли и выставки, куда удобно сходить вдвоём.` : ''} Понравился план — нажми «Позвать сюда»: соберётся приглашение-игра, а ответ с днём и временем вернётся к тебе.`,
       stats: [N(plans.length, W_.plan), N(stops.length, W_.place), evStat(evs.length)],
       app: { href: 'start.html?m=date', text: 'Все планы для свидания' }, invite: { href: 'create.html?mode=date', text: 'Позвать игрой' },
@@ -752,7 +755,7 @@ function buildCity(cid) {
       slug: 'pervoe-svidanie', group: 'occasion', label: 'Первое свидание', mode: 'date',
       title: `Первое свидание ${C.in}: ${N(plans.length + places.length, ['идея', 'идеи', 'идей'])}, где можно поговорить`,
       desc: `Куда пойти на первое свидание ${C.in}: тихие кофейни и винные бары, прогулки и небольшие музеи, где есть о чём поговорить. Готовые планы с маршрутом.`,
-      h1: `Первое свидание ${C.in}: где можно спокойно поговорить`, eyebrow: `Подборка · данные на ${dm(DATA_DATE)}`,
+      h1: `Первое свидание ${C.in}: где можно спокойно поговорить`, asof: `Данные на ${dm(DATA_DATE)}`,
       lead: `На первой встрече важнее всего слышать друг друга и легко находить темы для разговора. Здесь ${N(plans.length, W_.plan)} и ${N(places.length, W_.place)}, которые мы отметили как подходящие для первого свидания: камерные кафе и винные бары, прогулки по набережным и паркам, небольшие музеи.${cheap ? ` ${cap1(N(cheap, W_.place))} из подборки — ${V(cheap, 'недорогое', 'недорогие')}, примерно до 1 500 ₽ на человека.` : ''} Если разговор пойдёт хорошо, в каждом плане рядом есть вторая точка.`,
       stats: [N(plans.length, W_.plan), N(places.length, W_.place)],
       app: { href: plansHref('date', 'first'), text: 'Планы для первого свидания' }, invite: { href: 'create.html?mode=date', text: 'Позвать игрой' },
@@ -771,7 +774,7 @@ function buildCity(cid) {
       slug: 'nedorogoe-svidanie', group: 'occasion', label: 'Недорогое свидание', mode: 'date',
       title: `Недорогое свидание ${C.in}: ${N(plans.length, W_.plan)} до 1 500 ₽ на человека`,
       desc: 'Свидание без больших трат: парки, бесплатные смотровые и выставки, недорогие кафе. Готовые планы с маршрутом и ценами-ориентирами.',
-      h1: `Недорогое свидание ${C.in}`, eyebrow: `Подборка · данные на ${dm(DATA_DATE)}`,
+      h1: `Недорогое свидание ${C.in}`, asof: `Данные на ${dm(DATA_DATE)}`,
       lead: `${cap1(N(plans.length, W_.plan))}, где каждая остановка обходится примерно до 1 500 ₽ на человека, а часть и вовсе бесплатна: парки, набережные, смотровые площадки. Ниже — ещё ${N(places.length, W_.place)} для свидания с таким же чеком${free.length ? ` и ${N(free.length, W_.event)} с бесплатным входом в ближайшие две недели` : ''}. Цены — ориентир: меню и билеты лучше проверить перед выходом.`,
       stats: [N(plans.length, W_.plan), N(places.length, W_.place), free.length ? N(free.length, ['бесплатное событие', 'бесплатных события', 'бесплатных событий']) : ''],
       app: CHEAP_Q ? { href: plansHref('date', CHEAP_Q.f, CHEAP_Q.b), text: 'Недорогие планы' } : { href: plansHref('date'), text: 'Все планы для свидания' }, invite: { href: 'create.html?mode=date', text: 'Позвать игрой' },
@@ -791,7 +794,7 @@ function buildCity(cid) {
       slug: 's-druzyami', group: 'occasion', label: 'С друзьями', mode: 'guys',
       title: `Куда пойти с друзьями ${C.in}: ${N(plans.length, W_.plan)} для компании`,
       desc: `Бани, бары, караоке, боулинг, квесты и компьютерные клубы — готовые планы для компании ${C.in}. Кинь ссылку в чат, и все отметят, куда и когда могут.`,
-      h1: `Куда пойти с друзьями ${C.in}`, eyebrow: `Подборка для компании · данные на ${dm(DATA_DATE)}`,
+      h1: `Куда пойти с друзьями ${C.in}`, asof: `Данные на ${dm(DATA_DATE)}`,
       lead: `${cap1(N(plans.length, W_.plan))} для компании: бани, бары и раковарни, боулинг, тиры, караоке и компьютерные клубы. Ниже — ещё ${N(places.length, W_.place)}, куда удобно идти большой компанией${evs.length ? `, и ${N(evs.length, W_.event)} на ближайшие две недели` : ''}. Отметь пару вариантов и кинь ссылку в общий чат: каждый выберет, куда и в какие дни может.`,
       stats: [N(plans.length, W_.plan), N(places.length, W_.place), evStat(evs.length)],
       app: { href: 'start.html?m=guys', text: 'Все планы для компании' }, invite: { href: 'create.html?mode=guys', text: 'Собрать компанию' },
@@ -811,7 +814,7 @@ function buildCity(cid) {
       slug: 'devichnik', group: 'occasion', label: 'Девичник', mode: 'girls',
       title: `Девичник ${C.in}: ${N(plans.length, ['идея', 'идеи', 'идей'])}, куда пойти с подругами`,
       desc: `Бранчи, спа и бани, мастер-классы, караоке и бары — готовые планы для девичника ${C.in}. Каждая отметит места и дни, которые ей подходят.`,
-      h1: `Девичник ${C.in}: куда пойти с подругами`, eyebrow: `Подборка для девичника · данные на ${dm(DATA_DATE)}`,
+      h1: `Девичник ${C.in}: куда пойти с подругами`, asof: `Данные на ${dm(DATA_DATE)}`,
       lead: `${cap1(N(plans.length, W_.plan))} для девичника и вечера с подругами: бранчи и кофейни, спа и бани, мастер-классы, караоке и бары. Ниже — самые популярные места из этих планов (всего их ${num(places.length)})${evs.length ? ` и ${N(evs.length, W_.event)} на ближайшие две недели` : ''}. Отметь пару вариантов и отправь ссылку подругам: каждая выберет, что ей нравится и когда удобно, — без двухсот сообщений в чате.`,
       stats: [N(plans.length, W_.plan), N(places.length, W_.place), evStat(evs.length)],
       app: { href: 'start.html?m=girls', text: 'Все планы для девичника' }, invite: { href: 'create.html?mode=girls', text: 'Собрать подруг' },
@@ -833,7 +836,7 @@ function buildCity(cid) {
       slug: 'segodnya', group: 'occasion', label: 'Сегодня', mode: 'date', changefreq: 'daily', count: 'events',
       title: `Куда сходить сегодня ${C.in} — ${dm(TODAY)}`,
       desc: `Что идёт ${C.in} ${dm(TODAY)}: концерты, спектакли, стендап и выставки на сегодня и ближайшие выходные, плюс готовые планы на вечер.`,
-      h1: `Куда сходить сегодня ${C.in}`, eyebrow: `Афиша на ${WD_ACC[dow(TODAY)]}, ${dm(TODAY)}`,
+      h1: `Куда сходить сегодня ${C.in}`, asof: `Афиша на ${WD_ACC[dow(TODAY)]}, ${dm(TODAY)}`,
       lead: `${cap1(WD[dow(TODAY)])}, ${dm(TODAY)}. ${today.length ? `Сегодня в нашей афише ${evMix(today)}.` : 'На сегодня в нашей афише событий нет.'}${wlabel && weekend.length ? ` ${wdays.length === 2 ? `На выходных, ${dRange(wdays[0], wdays[1])},` : 'Завтра'} — ещё ${N(weekend.length, W_.event)}.` : ''} Если не хочется покупать билеты, у нас ${N(plans.length, W_.readyPlan)} на вечер: место, ужин рядом и маршрут.`,
       stats: [`сегодня: ${N(today.length, W_.event)}`, weekend.length ? `${wdays.length === 2 ? 'выходные' : 'завтра'}: ${N(weekend.length, W_.event)}` : '', N(plans.length, W_.plan)],
       app: afishaCta(''), invite: { href: 'create.html?mode=date', text: 'Позвать игрой' },
@@ -853,7 +856,7 @@ function buildCity(cid) {
       slug: 'vyhodnye', group: 'occasion', label: 'Выходные', mode: 'date', changefreq: 'daily', count: 'events',
       title: `Куда сходить в выходные ${C.in}: афиша на ${range}`,
       desc: `Афиша выходных ${range}: концерты, спектакли, стендап и выставки — и готовые дневные планы: прогулка, музей и обед рядом.`,
-      h1: `Чем заняться в выходные ${C.in}`, eyebrow: `Выходные ${range}`,
+      h1: `Чем заняться в выходные ${C.in}`, asof: `Выходные ${range}`,
       lead: `${evs.length ? `На выходных, ${range}, в нашей афише ${evMix(evs)}.` : `Афиша на ${range} пока пустая.`} А если хочется просто выбраться из дома, у нас ${N(plans.length, W_.plan)} на день: парк, усадьба или музей, а потом обед или кофе рядом.`,
       stats: [evStat(evs.length), N(plans.length, W_.plan)],
       app: { href: plansHref('', 'day'), text: 'Планы на день' }, invite: { href: 'create.html?mode=guys', text: 'Собрать компанию' },
@@ -874,7 +877,7 @@ function buildCity(cid) {
       slug: 'vecherom-posle-raboty', group: 'occasion', label: 'После работы', mode: 'date',
       title: `Куда сходить вечером после работы ${C.in}: ${N(plans.length, ['короткий план', 'коротких плана', 'коротких планов'])}`,
       desc: `Короткие планы на будний вечер ${C.in}: одна-две точки рядом, без дорогого чека. Бары, ужин, стендап и кино рядом с центром.`,
-      h1: 'Куда сходить вечером после работы', eyebrow: `Будний вечер · данные на ${dm(DATA_DATE)}`,
+      h1: 'Куда сходить вечером после работы', asof: `Данные на ${dm(DATA_DATE)}`,
       lead: `В будний вечер не хочется ехать через весь город. Здесь ${N(plans.length, ['короткий план', 'коротких плана', 'коротких планов'])}: одна-две точки рядом друг с другом и чек примерно до 3 000 ₽ на человека, ${num(center)} из них — в центре.${evs.length ? ` Ниже — ${N(evs.length, ['вечернее событие', 'вечерних события', 'вечерних событий'])} в ближайшие будни.` : ''}`,
       stats: [N(plans.length, W_.plan), evStat(evs.length)],
       app: { href: plansHref('', 'eve'), text: 'Планы на вечер' }, invite: { href: 'create.html?mode=date', text: 'Позвать игрой' },
@@ -894,7 +897,7 @@ function buildCity(cid) {
       slug: 'pozdno-vecherom', group: 'occasion', label: 'Поздно вечером', mode: 'guys',
       title: `Куда пойти ночью ${C.in}: бары, караоке и круглосуточные клубы`,
       desc: `Ночные планы ${C.dat}, места, которые работают допоздна, и круглосуточные компьютерные клубы. Часы работы проверь перед выходом.`,
-      h1: 'Куда пойти поздно вечером и ночью', eyebrow: `${C.night} · данные на ${dm(DATA_DATE)}`,
+      h1: 'Куда пойти поздно вечером и ночью', asof: `Данные на ${dm(DATA_DATE)}`,
       lead: `Вечер затянулся, а расходиться рано? ${joinRu([plans.length ? N(plans.length, ['ночной план', 'ночных плана', 'ночных планов']) : '', late.length ? N(late.length, ['место с работой допоздна', 'места с работой допоздна', 'мест с работой допоздна']) : ''])
         .replace(/^./, c => 'Здесь ' + c)}${clubs.length ? `${plans.length || late.length ? ', а для геймеров — ' : 'Здесь '}${N(clubs.length, ['круглосуточный компьютерный клуб', 'круглосуточных компьютерных клуба', 'круглосуточных компьютерных клубов'])}` : ''}.${evs.length ? ` В афише — ${N(evs.length, W_.event)} с началом после 21:00.` : ''} Часы работы меняются по дням недели и сезонам — перед выходом проверь их в Яндекс Картах.${C.nightNote}`,
       stats: [N(plans.length, W_.plan), late.length ? N(late.length, W_.place) : '', N(clubs.length, W_.club)],
@@ -929,7 +932,7 @@ function buildCity(cid) {
       slug: 'halloween', group: 'season', label: `Хэллоуин ${Y}`, mode: 'guys', changefreq: 'daily',
       title: `Хэллоуин ${Y} ${C.in}: куда сходить 31 октября`,
       desc: `Куда пойти на Хэллоуин ${Y} ${C.in}: вечеринки и шоу с 30 октября по 1 ноября, места с мрачной атмосферой и готовые планы с маршрутом.`,
-      h1: `Хэллоуин ${Y} ${C.in}: куда сходить`, eyebrow: `31 октября, ${WD[dow(day)]}`,
+      h1: `Хэллоуин ${Y} ${C.in}: куда сходить`, asof: `31 октября, ${WD[dow(day)]}`,
       lead: `В ${Y} году Хэллоуин выпадает на ${WD_ACC[dow(day)]}. Мы собрали ${N(plans.length, W_.plan)} с подходящей атмосферой и ${N(places.length, W_.place)} — например, ${names(places)}.${evs.length ? ` В афише с 30 октября по 1 ноября — ${evMix(evs)}.${themed.length ? ' Тематические — в начале списка.' : ''}` : ''} Зови игрой на свидание или собери компанию голосованием.`,
       stats: [N(plans.length, W_.plan), N(places.length, W_.place), evStat(evs.length)],
       app: live ? { href: plansHref('', 'halloween'), text: 'Планы на Хэллоуин' } : { href: plansHref(''), text: 'Все планы' }, invite: { href: 'create.html?mode=guys', text: 'Собрать компанию' },
@@ -954,7 +957,7 @@ function buildCity(cid) {
       slug: 'novyj-god', group: 'season', label: `Новый год ${Y}`, mode: 'date', changefreq: 'daily',
       title: `Куда сходить на Новый год ${Y} ${C.in}: концерты, шоу и катки`,
       desc: `Новогодние концерты, ледовые шоу и вечеринки ${C.in} с 20 декабря по 14 января, а ещё катки и тёплые места на праздники.`,
-      h1: `Куда сходить на Новый год ${Y} ${C.in}`, eyebrow: `20 декабря — 14 января`,
+      h1: `Куда сходить на Новый год ${Y} ${C.in}`, asof: `20 декабря — 14 января`,
       lead: `${evs.length ? `С 20 декабря по 14 января в нашей афише ${evMix(evs)}.` : 'Новогодняя афиша пока собирается.'}${warm.length ? ` Ниже — ${N(warm.length, W_.place)} для праздничной прогулки, где зимой заливают каток или украшают всё к празднику.` : ''}${TODAY < `${Y - 1}-12-01` ? ' Афиша пополняется регулярно — загляни ближе к праздникам.' : ''}`,
       stats: [evStat(evs.length), warm.length ? N(warm.length, W_.place) : ''],
       app: afishaCta(''), invite: { href: 'create.html?mode=date', text: 'Позвать игрой' },
@@ -972,7 +975,7 @@ function buildCity(cid) {
       slug: 'katki', group: 'season', label: 'Катки', mode: 'date',
       title: `Катки ${C.in}: ${N(RINKS.length, W_.place)}, где зимой заливают лёд`,
       desc: `Где покататься на коньках ${C.in}: катки в парках и на прудах, а рядом — кафе, чтобы согреться. Готовые планы с маршрутом.`,
-      h1: `Катки ${C.in}`, eyebrow: `Зимний сезон · данные на ${dm(DATA_DATE)}`,
+      h1: `Катки ${C.in}`, asof: `Данные на ${dm(DATA_DATE)}`,
       lead: `${cap1(N(RINKS.length, W_.place))}, где зимой работает каток: ${names(RINKS, 4)}. Большие катки в парках обычно открываются в конце ноября или в декабре — даты и цены лучше уточнить на сайте парка.${plans.length ? ` А ещё ${N(plans.length, W_.plan)}, где рядом с катком есть куда зайти погреться.` : ''}`,
       stats: [N(RINKS.length, W_.place), plans.length ? N(plans.length, W_.plan) : ''],
       app: { href: 'start.html', text: 'Все планы' }, invite: { href: 'create.html?mode=date', text: 'Позвать игрой' },
@@ -990,7 +993,7 @@ function buildCity(cid) {
       slug: 'osen', group: 'season', label: 'Осень', mode: 'date',
       title: `Куда сходить осенью ${C.in}: ${N(plans.length, W_.plan)} для золотой осени`,
       desc: `Осенние прогулки ${C.dat}: парки, усадьбы и сады с жёлтыми аллеями, а после — горячий чай или ужин рядом. Готовые планы с маршрутом.`,
-      h1: `Куда сходить осенью ${C.in}`, eyebrow: `Сезон · данные на ${dm(DATA_DATE)}`,
+      h1: `Куда сходить осенью ${C.in}`, asof: `Данные на ${dm(DATA_DATE)}`,
       lead: `${cap1(N(plans.length, W_.plan))} и ${N(places.length, W_.place)}, где особенно красиво в сентябре и октябре: парки и усадьбы, сады и набережные — например, ${names(places)}. После прогулки — кофейня, чайная или ужин в паре минут ходьбы.`,
       stats: [N(plans.length, W_.plan), N(places.length, W_.place)],
       app: LIVE.has('autumn') ? { href: plansHref('', 'autumn'), text: 'Осенние планы' } : { href: plansHref(''), text: 'Все планы' }, invite: { href: 'create.html?mode=date', text: 'Позвать игрой' },
@@ -1008,7 +1011,7 @@ function buildCity(cid) {
       slug: 'zima', group: 'season', label: 'Зима', mode: 'date',
       title: `Куда сходить зимой ${C.in}: катки, бани и тёплые места`,
       desc: `Зимние идеи для ${C.gen}: катки, бани и спа, музеи и планы под крышей, когда на улице холодно.`,
-      h1: `Куда сходить зимой ${C.in}`, eyebrow: `Сезон · данные на ${dm(DATA_DATE)}`,
+      h1: `Куда сходить зимой ${C.in}`, asof: `Данные на ${dm(DATA_DATE)}`,
       lead: `Когда на улице холодно, выручают баня, музей или план целиком под крышей, а в ясный морозный день — каток. ${cap1(joinRu([plans.length ? N(plans.length, W_.plan) + ' без прогулок по улице' : '', BATHS.length ? N(BATHS.length, ['баня или спа', 'бани и спа', 'бань и спа']) : '', RINKS.length ? N(RINKS.length, W_.place) + ', где зимой заливают каток' : '']))}${museums ? `, а ещё ${N(museums, ['музей', 'музея', 'музеев'])} в каталоге` : ''}.`,
       stats: [N(plans.length, W_.plan), N(BATHS.length + RINKS.length, W_.place)],
       app: { href: plansHref('', 'rain'), text: 'Планы под крышей' }, invite: { href: 'create.html?mode=date', text: 'Позвать игрой' },
@@ -1030,7 +1033,7 @@ function buildCity(cid) {
     const ctx = { n: list.length, p1, p3, center, okrs, top: names(list), mich: list.filter(p => p.mich).length, list, plans };
     add({
       slug: o.slug, group: 'category', label: o.label, mode: o.mode || 'date',
-      title: o.title(ctx), desc: o.desc(ctx), h1: o.h1, eyebrow: `Места по типу · данные на ${dm(DATA_DATE)}`, lead: o.lead(ctx),
+      title: o.title(ctx), desc: o.desc(ctx), h1: o.h1, asof: `Данные на ${dm(DATA_DATE)}`, lead: o.lead(ctx),
       stats: [N(list.length, W_.place), plans.length ? N(plans.length, W_.plan) : '', okrs > 1 ? N(okrs, C.okrW) : '', ...(o.stats ? o.stats(ctx) : [])],
       app: o.app || { href: placesHref(o.mode || 'date', o.cat), text: 'Открыть в каталоге' }, invite: { href: `create.html?mode=${o.mode || 'date'}`, text: o.mode === 'guys' ? 'Собрать компанию' : 'Позвать игрой' },
       sections: [
@@ -1154,10 +1157,10 @@ function buildCity(cid) {
       slug, group: 'pc', label: o.short ? `${o.name} (${o.short})` : o.name, mode: 'guys', okr,
       title: `Компьютерные клубы ${o.loc}${o.short ? ` (${o.short})` : ''}: ${N(list.length, W_.club)}`,
       desc: `${cap1(N(list.length, W_.pcClub))} ${o.loc}: адреса, ближайшее метро${c24 ? ', круглосуточные клубы' : ''} и планы, где поесть после игры.`,
-      h1: `Компьютерные клубы ${o.loc}`, eyebrow: `Компьютерные клубы · ${o.short || o.name}`,
+      h1: `Компьютерные клубы ${o.loc}`, 
       lead: `${cap1(N(list.length, W_.pcClub))} ${o.loc}${c24 ? `, ${c24 === list.length ? 'все' : num(c24) + ' из них'} ${V(c24, 'работает', 'работают')} круглосуточно` : ''}.${topSt.length ? ` Больше всего клубов у ${topSt.length > 1 ? 'станций' : 'станции'} ${joinRu(topSt)}.` : ''} Цены и свободные места лучше уточнить у клуба: у сетей бывают ночные пакеты и скидки по будням.`,
       stats: [N(list.length, W_.club), c24 ? `${num(c24)} круглосуточно` : ''],
-      app: { href: placesHref('guys', 'pc', okr, true), text: 'Открыть на карте' }, invite: { href: 'create.html?mode=guys', text: 'Собрать пати' },
+      app: { href: placesHref('guys', 'pc', okr, true), text: 'Открыть список' }, invite: { href: 'create.html?mode=guys', text: 'Собрать пати' },
       sections: [
         sec('places', 'Клубы', list, CAP.places, morePlaces(list, 'guys', 'pc', okr, W_.club)),
         sec('plans', 'Планы: катка и поесть рядом', sortPlans(PLANS.filter(s => s.stops.some(id => list.some(p => p.id === id)))), 8, null),
@@ -1177,10 +1180,10 @@ function buildCity(cid) {
       slug, group: 'pc', label: `у м. ${stn.name}`, mode: 'guys', station: stn, near: stn, okr: stn.okr,
       title: `Компьютерные клубы у метро ${stn.name}: ${N(near.length, W_.club)} рядом`,
       desc: `${cap1(N(near.length, W_.pcClub))} в радиусе 1,5 км от метро «${stn.name}»: адреса, сколько идти пешком${c24 ? ', круглосуточные клубы' : ''}.`,
-      h1: `Компьютерные клубы у метро «${stn.name}»`, eyebrow: `Компьютерные клубы · ${metroText(stn.name)}`,
+      h1: `Компьютерные клубы у метро «${stn.name}»`, 
       lead: `В радиусе полутора километров от станции «${stn.name}» — ${N(near.length, W_.pcClub)}. Ближе всего «${first.name}», примерно ${N(walkMin(stn, first), W_.minute)} пешком${c24 ? `; ${c24 === near.length ? 'все клубы из списка работают' : `${num(c24)} из списка ${V(c24, 'работает', 'работают')}`} круглосуточно` : ''}. Время в пути считаем по прямой с запасом на улицы, так что это ориентир, а маршрут точно построят Яндекс Карты.`,
       stats: [N(near.length, W_.club), c24 ? `${num(c24)} круглосуточно` : ''],
-      app: { href: placesHref('guys', 'pc', stn.okr, true), text: 'Открыть на карте' }, invite: { href: 'create.html?mode=guys', text: 'Собрать пати' },
+      app: { href: placesHref('guys', 'pc', stn.okr, true), text: 'Открыть список' }, invite: { href: 'create.html?mode=guys', text: 'Собрать пати' },
       sections: [sec('places', `Клубы у метро «${stn.name}»`, near, CAP.places, null, 'По расстоянию от станции.')],
       related: ['kompyuternye-kluby'],
     });
@@ -1192,10 +1195,10 @@ function buildCity(cid) {
       slug: 'kompyuternye-kluby', group: 'category', label: 'Компьютерные клубы', mode: 'guys',
       title: `Компьютерные клубы ${C.gen}: ${N(list.length, W_.club)} у метро и по ${C.okrPl}`,
       desc: `${cap1(N(list.length, W_.pcClub))} ${C.inWide}: адреса, метро, круглосуточные клубы и клубы рядом с твоей станцией.`,
-      h1: `Компьютерные клубы ${C.gen}`, eyebrow: `Компьютерные клубы · данные на ${dm(DATA_DATE)}`,
+      h1: `Компьютерные клубы ${C.gen}`, asof: `Данные на ${dm(DATA_DATE)}`,
       lead: `В каталоге ${N(list.length, W_.pcClub)} ${C.pcWhere}, ${num(c24)} ${V(c24, 'работает', 'работают')} круглосуточно. Выбери свой ${C.okrOne} или станцию метро ниже — там клубы стоят по расстоянию. Цены и свободные места лучше уточнить у клуба: у сетей бывают ночные пакеты и скидки по будням.`,
       stats: [N(list.length, W_.club), `${num(c24)} круглосуточно`, N(pcMetroPages.length, ['станция', 'станции', 'станций'])],
-      app: { href: placesHref('guys', 'pc', '', true), text: 'Клубы на карте' }, invite: { href: 'create.html?mode=guys', text: 'Собрать пати' },
+      app: { href: placesHref('guys', 'pc', '', true), text: 'Все клубы' }, invite: { href: 'create.html?mode=guys', text: 'Собрать пати' },
       sections: [
         pcOkrPages.length ? { kind: 'links', h2: `Клубы по ${C.okrPl}`, all: pcOkrPages, items: pcOkrPages.map(x => ({ href: '@' + x.slug, slug: x.slug })), more: null } : null,
         pcMetroPages.length ? { kind: 'links', h2: 'Клубы у метро', all: pcMetroPages, items: pcMetroPages.map(x => ({ href: '@' + x.slug, slug: x.slug })), more: null } : null,
@@ -1226,7 +1229,7 @@ function buildCity(cid) {
       add({
         slug, group: 'afisha', label, mode, changefreq: 'daily', min: 0,
         title: `${h1}: афиша`, desc: `${h1}: даты, площадки, метро и цены со ссылками на официальные кассы. Афиша обновляется каждый день, а пока — готовые планы.`,
-        h1, eyebrow: `Афиша · обновлено ${dm(TODAY)}`,
+        h1, asof: `Обновлено ${dm(TODAY)}`,
         lead: `Сейчас в нашей афише нет ${forms[2]}: прошлые уже прошли, новые появятся при следующем обновлении.${plans.length ? ` А пока — ${N(plans.length, W_.readyPlan)}, где ${cat === 'exhibition' ? 'одна из точек — музей или галерея' : 'одна из точек — подходящая площадка'}.` : ''}`,
         stats: [], app: afishaCta(mode), invite: { href: `create.html?mode=${mode}`, text: 'Позвать игрой' },
         sections: [sec('plans', 'Готовые планы', plans, CAP.plans, morePlans(plans))], related,
@@ -1242,7 +1245,7 @@ function buildCity(cid) {
       slug, group: 'afisha', label, mode, changefreq: 'daily',
       title: `${h1}: афиша на ${range}`,
       desc: `${cap1(N(evs.length, forms))} ${C.in} ${evs[0].next === last ? dm(last) : `с ${dm(evs[0].next)} по ${dm(last)}`}: даты, площадки, метро и цены, ссылки на официальные кассы. Позови игрой или собери компанию.`,
-      h1, eyebrow: `Афиша · обновлено ${dm(TODAY)}`,
+      h1, asof: `Обновлено ${dm(TODAY)}`,
       lead: `${cap1(N(evs.length, forms))} ${evs[0].next === last ? dm(last) : `с ${dm(evs[0].next)} по ${dm(last)}`}${cat === 'exhibition' ? ' — те, что уже идут, и те, что скоро откроются' : ''}. ${free ? `${cap1(N(free, ['событие', 'события', 'событий']))} с бесплатным входом${min ? `, на остальные билеты — от ${num(min)} ₽` : ''}.` : min ? `Билеты — от ${num(min)} ₽.` : ''} Даты и цены сверяем с официальными страницами, ссылки на кассы — в карточках. Позови на ${what} игрой или собери компанию голосованием.`,
       stats: [N(evs.length, forms), free ? `${num(free)} бесплатно` : '', min ? `от ${num(min)} ₽` : ''],
       app: afishaCta(mode), invite: { href: `create.html?mode=${mode}`, text: 'Позвать игрой' }, min: 0,
@@ -1268,7 +1271,7 @@ function buildCity(cid) {
       desc: matches.length
         ? `Ближайшие футбольные матчи ${C.in}: даты, стадионы, метро и цены, ссылки на официальные кассы${bars.length ? ', а ещё бары, где показывают трансляции' : ''}. Собери компанию голосованием.`
         : `Где посмотреть футбол ${C.in}: спорт-бары и пабы с трансляциями. Расписание матчей появится здесь, как только его объявят.`,
-      h1: matches.length ? `Футбол ${C.in}: ближайшие матчи` : `Футбол ${C.in}: где смотреть матчи`, eyebrow: `Афиша · обновлено ${dm(TODAY)}`,
+      h1: matches.length ? `Футбол ${C.in}: ближайшие матчи` : `Футбол ${C.in}: где смотреть матчи`, asof: `Обновлено ${dm(TODAY)}`,
       lead: matches.length
         ? `${cap1(N(matches.length, W_.match))} ${when}${venues.length ? ` — ${venues.length > 1 ? 'на стадионах' : 'на стадионе'} ${joinRu(venues)}` : ''}. ${min ? `Билеты — от ${num(min)} ₽, ссылки на официальные кассы — в карточках.` : 'Ссылки на официальные кассы — в карточках.'}${bars.length ? ` Не достал билеты — ниже ${barsN}, где показывают трансляции.` : ''} Кинь ссылку в чат: каждый отметит, на какой матч может пойти.`
         : `Ближайших матчей в нашей афише пока нет: у лиги перерыв или расписание ещё не объявили. А посмотреть футбол компанией можно в ${barsN} — например, ${names(bars)}.`,
@@ -1303,10 +1306,10 @@ function buildCity(cid) {
       slug, group: 'okr', label: o.short ? `${o.name} (${o.short})` : o.name, mode: 'date', okr, min: 5,
       title: `Куда сходить ${o.loc}${o.short ? ` (${o.short})` : ''}: ${N(all.length, W_.place)} и ${N(plans.length, W_.plan)}`,
       desc: `Куда сходить ${o.loc}${areas ? ` (${areas})` : ''}: ${breakdown(all, 3)} — адреса, метро, цены и готовые планы на вечер с маршрутом.`,
-      h1: `Куда сходить ${o.loc}`, eyebrow: `Районы · ${o.short || o.name}`,
+      h1: `Куда сходить ${o.loc}`, 
       lead: `${cap1(N(all.length, W_.place))} ${o.loc}${areas ? ` (${areas})` : ''}: ${breakdown(all)}.${list.length ? ` Например, ${names(list)}.` : ''}${plans.length ? ` ${cap1(N(plans.length, W_.readyPlan))} ${V(plans.length, 'начинается', 'начинаются')} здесь.` : ''}${topSt.length ? ` Больше всего мест у ${topSt.length > 1 ? 'станций' : 'станции'} ${joinRu(topSt)}.` : ''}`,
       stats: [N(all.length, W_.place), plans.length ? N(plans.length, W_.plan) : '', clubs.length ? N(clubs.length, W_.club) : ''],
-      app: { href: placesHref('date', '', okr, true), text: 'Открыть на карте' }, invite: { href: 'create.html?mode=date', text: 'Позвать игрой' },
+      app: { href: placesHref('date', '', okr, true), text: 'Открыть список' }, invite: { href: 'create.html?mode=date', text: 'Позвать игрой' },
       sections: [
         sec('places', 'Места', list, CAP.places, morePlaces(list, 'date', '', okr)),
         sec('plans', 'Готовые планы', plans, 18, morePlans(plans)),
@@ -1333,10 +1336,10 @@ function buildCity(cid) {
       slug, group: 'metro', label: stn.name, mode: 'date', station: stn, okr: stn.okr, min: 3,
       title: `Куда сходить у метро ${stn.name}: ${N(all.length, W_.place)} рядом`,
       desc: `${cap1(breakdown(all, 3))} у метро «${stn.name}» — адреса, цены и готовые планы на вечер с маршрутом.`,
-      h1: `Куда сходить у метро «${stn.name}»`, eyebrow: `У метро${o ? ' · ' + (o.short || o.name) : ''}`,
+      h1: `Куда сходить у метро «${stn.name}»`, 
       lead: `Для ${N(all.length, ['места', 'мест', 'мест'])} из нашего каталога ближайшая станция — «${stn.name}»${o ? ` (${o.short || o.name})` : ''}: ${b}.${list.length ? ` Например, ${names(list)}.` : ''}${cheap ? ` Недорогих, примерно до 1 500 ₽ на человека, — ${num(cheap)}.` : ''}${plans.length ? ` ${cap1(N(plans.length, W_.readyPlan))} ${V(plans.length, 'проходит', 'проходят')} через эту станцию — например, ${q(plans[0].title)}, с маршрутом пешком между точками.` : ''}`,
       stats: [N(all.length, W_.place), plans.length ? N(plans.length, W_.plan) : ''],
-      app: { href: placesHref('date', '', stn.okr, true), text: 'Открыть на карте' }, invite: { href: 'create.html?mode=date', text: 'Позвать игрой' },
+      app: { href: placesHref('date', '', stn.okr, true), text: 'Открыть список' }, invite: { href: 'create.html?mode=date', text: 'Позвать игрой' },
       sections: [
         sec('places', `Места у метро «${stn.name}»`, list, CAP.places, null),
         sec('plans', 'Готовые планы', plans, 12, null),
@@ -1492,8 +1495,9 @@ function buildCity(cid) {
     if (target === '#index') return c.depth === 1 ? './' : up(c.depth - 1);
     return up(c.depth) + addCity(target, C.q);
   }
-  function thumb(ph, emoji, c) {
-    if (!ph) return `<span class="th" aria-hidden="true">${esc(emoji || '📍')}</span>`;
+  const fx = list => list.map(x => `<span>${x}</span>`).join(' ');
+  function thumb(ph, cat, c) {
+    if (!ph) return `<span class="th" aria-hidden="true">${catIcon(cat)}</span>`;
     const lazy = c.img++ >= 3 ? ' loading="lazy"' : '';
     return `<span class="th"><img src="${esc(href(ph.t, c))}" width="240" height="240" alt=""${lazy} decoding="async"></span>`;
   }
@@ -1507,14 +1511,14 @@ function buildCity(cid) {
   function itPlace(p, c) {
     const app = esc(href(L.place(p.id, c.mode), c)), inv = esc(href(L.invPlace(p.id, c.mode), c));
     const own = placeHref(p) ? esc(href(placeHref(p), c)) : app;
-    const meta = [esc(p.kind)];
+    const meta = [esc(kindUp(p))];
     if (c.near) meta.push(`≈\u00a0${N(walkMin(c.near, p), W_.minute)} пешком от метро`);
     else if (p.metro) meta.push(metroHtml(p.metro, c));
     meta.push(priceHtml(p.price));
     const tags = [p.mich && C.mich[p.mich] ? `<span class="tg mich">${C.mich[p.mich]}</span>` : '', is247(p) ? '<span class="tg">Круглосуточно</span>' : '', isNew(p) ? '<span class="tg new">Новое</span>' : ''].join('');
-    return `<li class="it"><div class="hd">${thumb(p.ph, p.emoji, c)}<div class="ti"><h3><a href="${own}">${esc(p.name)}</a></h3>` +
-      `<p class="meta">${meta.join(' · ')}</p></div></div><p class="ad">${esc(p.addr)}</p>${tags ? `<p class="tgs">${tags}</p>` : ''}${p.note ? `<p class="nt">${esc(p.note)}</p>` : ''}` +
-      `<p class="act"><a href="${app}">Подробнее и маршрут${forName(p.name)}</a><a class="pri" href="${inv}" rel="nofollow">Позвать сюда${forName(p.name)}</a></p>${credit(p.ph)}</li>`;
+    return `<li class="it"><div class="hd">${thumb(p.ph, p.c, c)}<div class="ti"><h3><a href="${own}">${esc(p.name)}</a></h3>` +
+      `<p class="meta">${fx(meta)}</p></div></div><p class="ad">${esc(p.addr)}</p>${tags ? `<p class="tgs">${tags}</p>` : ''}${p.note ? `<p class="nt">${esc(p.note)}</p>` : ''}` +
+      `<p class="act"><a href="${app}">Подробнее и маршрут${forName(p.name)}</a><a href="${inv}" rel="nofollow">Позвать сюда${forName(p.name)}</a></p>${credit(p.ph)}</li>`;
   }
   function itPlan(s, c) {
     const app = esc(href(L.plan(s), c)), inv = esc(href(L.invPlan(s), c)), ph = planPh(s);
@@ -1523,10 +1527,10 @@ function buildCity(cid) {
     // как на главной: тег drive или больше получаса пешком — на транспорте
     const leg = (a, b) => { const m = walkMin(a, b); return drive || m > 30 ? 'дальше на метро или такси' : `${N(m, W_.minute)} пешком`; };
     const stopName = p => (placeHref(p) && placeHref(p) !== '@' + c.slug ? `<a href="${esc(href(placeHref(p), c))}">${esc(p.name)}</a>` : esc(p.name));
-    const stops = s.st.map((p, i) => `<li>${i ? `<span class="wk">${leg(s.st[i - 1], p)}</span>` : ''}<b>${stopName(p)}</b> <span class="k">· ${esc(p.kind)}${i === 0 && p.metro ? ' · ' + metroHtml(p.metro, c) : ''}</span></li>`).join('');
-    return `<li class="it"><div class="hd">${thumb(ph, s.emoji, c)}<div class="ti"><h3><a href="${app}">${esc(s.title)}</a></h3><p class="meta">${meta.join(' · ')}</p></div></div>` +
+    const stops = s.st.map((p, i) => `<li>${i ? `<span class="wk">${leg(s.st[i - 1], p)}</span>` : ''}<b>${stopName(p)}</b> <span class="k">${esc(kindUp(p))}${i === 0 && p.metro ? ', ' + metroHtml(p.metro, c) : ''}</span></li>`).join('');
+    return `<li class="it"><div class="hd">${thumb(ph, s.st[0] && s.st[0].c, c)}<div class="ti"><h3><a href="${app}">${esc(s.title)}</a></h3><p class="meta">${fx(meta)}</p></div></div>` +
       `<ol class="stops">${stops}</ol>${s.why ? `<p class="nt">${esc(s.why)}</p>` : ''}` +
-      `<p class="act"><a href="${app}">Открыть план${forName(s.title)}</a><a class="pri" href="${inv}" rel="nofollow">Позвать сюда${forName(s.title)}</a></p>${credit(ph)}</li>`;
+      `<p class="act"><a href="${app}">Открыть план${forName(s.title)}</a><a href="${inv}" rel="nofollow">Позвать сюда${forName(s.title)}</a></p>${credit(ph)}</li>`;
   }
   function itEvent(e, c) {
     const m = evMode(e, c.mode);
@@ -1534,16 +1538,16 @@ function buildCity(cid) {
     const app = AFISHA_HUB ? esc(href(L.event(e, m), c)) : '', inv = esc(href(L.invEvent(e, m), c));
     const ext = e.url ? esc(e.url) : '';
     const title = app ? `<a href="${app}">${esc(e.title)}</a>` : ext ? `<a href="${ext}" target="_blank" rel="nofollow noopener">${esc(e.title)}<span class="vh"> (страница с билетами, откроется в новой вкладке)</span></a>` : esc(e.title);
-    const th = e.ph ? thumb(e.ph, e.emoji, c) : `<span class="th dt" aria-hidden="true"><b>${+e.next.slice(8, 10)}</b>${MON_S[+e.next.slice(5, 7) - 1]}</span>`;
+    const th = e.ph ? thumb(e.ph, e.cat, c) : `<span class="th dt" aria-hidden="true"><b>${+e.next.slice(8, 10)}</b>${MON_S[+e.next.slice(5, 7) - 1]}</span>`;
     const meta = [esc(isFootball(e) ? 'Футбол' : EV_CAT[e.cat] || 'Событие'), esc(evWhen(e))];
     // площадка из каталога — ссылкой на страницу места
     const vp = e.placeObj ? placeHref(e.placeObj) : null;
     const venue = vp && vp !== '@' + c.slug ? `<a href="${esc(href(vp, c))}">${esc(e.venue || e.placeObj.name)}</a>` : esc(e.venue || '');
     const where = [venue, e.metro ? metroHtml(e.metro, c) : '', esc(evPrice(e)), esc(e.age || '')].filter(Boolean);
-    return `<li class="it" data-end="${e.days[e.days.length - 1]}"><div class="hd">${th}<div class="ti"><h3>${title}</h3><p class="meta">${meta.join(' · ')}</p></div></div>` +
-      `${where.length ? `<p class="ad">${where.join(' · ')}</p>` : ''}${e.note ? `<p class="nt">${esc(e.note)}</p>` : ''}` +
-      `<p class="act">${app ? `<a href="${app}">Подробнее${forName(e.title)}</a>` : ''}<a class="pri" href="${inv}" rel="nofollow">Позвать сюда${forName(e.title)}</a>` +
-      `${ext ? `<a href="${ext}" target="_blank" rel="nofollow noopener">Билеты <span aria-hidden="true">↗</span><span class="vh">: ${esc(e.title)} (страница с билетами, откроется в новой вкладке)</span></a>` : ''}</p>${credit(e.ph)}</li>`;
+    return `<li class="it" data-end="${e.days[e.days.length - 1]}"><div class="hd">${th}<div class="ti"><h3>${title}</h3><p class="meta">${fx(meta)}</p></div></div>` +
+      `${where.length ? `<p class="ad">${fx(where)}</p>` : ''}${e.note ? `<p class="nt">${esc(e.note)}</p>` : ''}` +
+      `<p class="act">${app ? `<a href="${app}">Подробнее${forName(e.title)}</a>` : ''}<a href="${inv}" rel="nofollow">Позвать сюда${forName(e.title)}</a>` +
+      `${ext ? `<a href="${ext}" target="_blank" rel="nofollow noopener">Билеты<span class="vh">: ${esc(e.title)} (страница с билетами, откроется в новой вкладке)</span></a>` : ''}</p>${credit(e.ph)}</li>`;
   }
   /* short — внутри раздела «Клубы по округам / у метро», где приставка «Клубы» уже в заголовке */
   function relLink(slug, c, short) {
@@ -1615,7 +1619,7 @@ ${events ? staleNote(c) + '\n' : ''}${body}
 <footer class="foot">
 <nav class="fl" aria-label="Разделы сайта"><a href="${href('start.html', c)}">Главная</a><a href="${href('#index', c)}">Все подборки</a><a href="${href('@m', c)}">Все места</a>${other}<a href="${href('create.html', c)}" rel="nofollow">Конструктор приглашений</a><a href="${href('partners.html', c)}">Для заведений</a><a href="${href('privacy.html', c)}">Конфиденциальность</a>${rules}</nav>
 <p>Места проверяем каждый месяц. Часы работы лучше уточнить в Яндекс Картах перед выходом. Цена — ориентир на человека: ₽ — до 1 500 ₽, ₽₽ — 1 500–3 000 ₽, ₽₽₽ — дороже.</p>
-<p>Координаты © участники OpenStreetMap. Фото — Wikimedia Commons и Flickr под свободными лицензиями, а также с сайтов самих мест; автор или источник указаны под снимком.</p>
+<p>Координаты © участники OpenStreetMap. Фото — Wikimedia Commons и Flickr под свободными лицензиями, а также с сайтов и страниц самих мест; автор или источник указаны под снимком.</p>
 </footer>${events ? '\n' + staleJs() : ''}${tail ? '\n' + tail : ''}
 </body>
 </html>
@@ -1675,7 +1679,7 @@ ${events ? staleNote(c) + '\n' : ''}${body}
   function calBlock(s, c, id) {
     const u = icsUrl(s.ics);
     return `<section class="sec cal" aria-labelledby="${id}"><h2 id="${id}">${esc(s.h2)}</h2>${s.note ? `<p class="sn">${esc(s.note)}</p>` : ''}<p class="act">` +
-      `<a class="pri" href="${esc(webcal(u))}" rel="nofollow">Подписаться в календаре<span class="vh">: ${esc(s.what)}</span></a>` +
+      `<a href="${esc(webcal(u))}" rel="nofollow">Подписаться в календаре<span class="vh">: ${esc(s.what)}</span></a>` +
       `<a href="${esc('https://calendar.google.com/calendar/r?cid=' + enc(webcal(u)))}" target="_blank" rel="nofollow noopener">Google Календарь<span class="vh">: ${esc(s.what)} (откроется в новой вкладке)</span></a>` +
       `<a href="${esc(up(c.depth - 1) + s.ics)}" download rel="nofollow">Файл .ics<span class="vh">: ${esc(s.what)}</span></a></p></section>`;
   }
@@ -1715,18 +1719,20 @@ ${events ? staleNote(c) + '\n' : ''}${body}
   function nearList(list, c, from) {
     return `<ul class="near">${list.map(({ x, d }) => {
       const m = walkMin(from, x), how = m <= 30 ? `≈\u00a0${N(m, W_.minute)} пешком` : `≈\u00a0${(d / 1000).toFixed(1).replace('.', ',')}\u00a0км`;
-      return `<li><a href="${esc(href('@m/' + x.id, c))}">${thumb(x.ph, x.emoji, c)}<span class="nm"><b>${esc(x.name)}</b><span>${esc(x.kind)} · ${how}</span></span></a></li>`;
+      return `<li><a href="${esc(href('@m/' + x.id, c))}">${thumb(x.ph, x.c, c)}<span class="nm"><b>${esc(x.name)}</b><span class="meta">${fx([esc(kindUp(x)), how])}</span></span></a></li>`;
     }).join('')}</ul>`;
   }
   const colCount = col => joinRu(['places', 'plans', 'events'].map(k => [k, col.items.filter(it => it.kind === k).length]).filter(([, n]) => n)
     .map(([k, n]) => N(n, k === 'places' ? W_.place : k === 'plans' ? W_.plan : W_.event)));
-  const colChips = (list, c) => `<ul class="rel">${list.map(col => `<li><a href="${esc(href('@podborki/' + col.slug, c))}"><span aria-hidden="true">${esc(col.emoji)}</span> ${esc(col.title)} <span>${esc(colCount(col))}</span></a></li>`).join('')}</ul>`;
+  const colChips = (list, c) => `<ul class="rel">${list.map(col => `<li><a href="${esc(href('@podborki/' + col.slug, c))}">${esc(col.title)} <span>${esc(colCount(col))}</span></a></li>`).join('')}</ul>`;
   const ldTypeFull = p => { const t = ldType(p); return LOCAL_BIZ.has(t) || t === 'TouristAttraction' ? t : [t, 'TouristAttraction']; };
   function renderPlace(p, closed) {
     const mode = closed ? 'date' : placeMode(p);
     const c = { depth: 3, mode, slug: 'm/' + p.id, near: null, img: 3 };
     const url = pageUrl('m/' + p.id);
-    const o = OKR[p.okr] || null, okrSlug = okrSlugOf(p.okr), kindLc = lc1(String(p.kind || 'Место'));
+    const o = OKR[p.okr] || null, okrSlug = okrSlugOf(p.okr), kindLc = lc1(kindUp(p) || 'Место');
+    // «Пекарня «Печь!»» и так начинается с типа — второй раз не пишем
+    const named = p.name.toLowerCase().startsWith(kindLc.toLowerCase()) ? q(p.name) : `${kindLc} ${q(p.name)}`;
     const near = nearOf(p);
     const crumbs = [['Главная', href('start.html', c), appUrl('start.html')], [C.name, href('#index', c), pageUrl('')], ['Все места', href('@m', c), pageUrl('m')], [p.name, '', url]];
     const relHtml = slugs => { const s = uniqBy(slugs.filter(x => x && BY.has(x)), x => x).slice(0, 8); return s.length ? `<nav class="sec" aria-labelledby="s-rel"><h2 id="s-rel">Ещё подборки</h2><ul class="rel">${s.map(x => relLink(x, c)).join('')}<li><a href="${href('#index', c)}">Все подборки ${esc(C.dat)}</a></li></ul></nav>` : ''; };
@@ -1736,12 +1742,12 @@ ${events ? staleNote(c) + '\n' : ''}${body}
     ].join('\n');
     if (closed) {
       // место закрылось: страница остаётся для старых ссылок, но не индексируется; ведём к похожим рядом
-      const title = `${p.name}: закрылось`;
-      const hero = `<section class="hero"><p class="eyebrow">${esc(p.kind)}${o ? ' · ' + esc(o.short || o.name) : ''}</p><h1>${esc(`${p.name}: место закрылось`)}</h1>` +
-        `<p class="lead">${esc(`По нашим данным, ${kindLc} ${q(p.name)}${p.addr ? ` (${p.addr})` : ''} больше не работает, поэтому из каталога и планов мы его убрали. Ниже — похожие места рядом, которые работают.`)}</p>` +
+      const title = `${p.name}: место закрылось`;
+      const hero = `<section class="hero"><h1>${esc(title)}</h1>` +
+        `<p class="lead">${esc(`По нашим данным, ${named}${p.addr ? ` (${p.addr})` : ''} больше не работает: в каталоге и планах этого места уже нет. Ниже — похожие места рядом, которые работают.`)}</p>` +
         `<p class="cta"><a class="btn primary" href="${esc(href(placesHref(mode, catOf(p), '', false), c))}">Похожие места в каталоге</a><a class="btn ghost" href="${esc(href('create.html?mode=' + mode, c))}" rel="nofollow">Позвать игрой</a></p></section>`;
       const ld = { '@context': 'https://schema.org', '@graph': [{ '@type': 'WebPage', '@id': url + '#page', url, name: title, inLanguage: 'ru-RU', isPartOf: { '@type': 'WebSite', name: BRAND, url: BASE + 'start.html' }, breadcrumb: { '@id': url + '#breadcrumb' } }, crumbsLd(crumbs, url)] };
-      return doc({ depth: 3, url, title: `${title} | ${BRAND}`, desc: `${cap1(kindLc)} ${q(p.name)} ${C.in} закрылось. Похожие места рядом — с адресами, ценами и маршрутом.`, mode, ogImage: '', crumbs, robots: 'noindex, follow',
+      return doc({ depth: 3, url, title: `${title} | ${BRAND}`, desc: `${cap1(named)} ${C.in} больше не работает. Похожие места рядом — с адресами, ценами и маршрутом.`, mode, ogImage: '', crumbs, robots: 'noindex, follow',
         body: `${hero}\n${nearSecs('Похожие рядом', 'Что ещё рядом')}\n${relHtml([catSlugOf(p), okrSlug, isMetro(p.metro) ? metroSlugOf(p.metro) : null])}`, ld });
     }
     const plans = sortPlans(plansAt.get(p.id) || []);
@@ -1754,18 +1760,17 @@ ${events ? staleNote(c) + '\n' : ''}${body}
     const facts = [['Адрес', `${esc(p.addr)}<br><a href="${esc(mapU)}" target="_blank" rel="nofollow noopener">Открыть на Яндекс Картах<span class="vh"> (в новой вкладке)</span></a>`]];
     if (p.metro) facts.push([isMetro(p.metro) ? 'Метро' : 'Станция', metroHtml(p.metro, c)]);
     if (o) facts.push([cap1(C.okrOne), okrSlug ? `<a href="${esc(href('@' + okrSlug, c))}">${esc(o.name)}${o.short ? ` (${esc(o.short)})` : ''}</a>` : esc(o.name)]);
-    facts.push(['Цена', `<span aria-hidden="true">${'₽'.repeat(price)} · </span>${esc(PRICE_HINT[price])}`]);
-    if (hours) facts.push(['Часы работы', esc(hours.text) + (/^\d{4}-\d\d$/.test(p.ohChk || '') ? ` <span class="k">· проверили в ${MON_P[+p.ohChk.slice(5, 7) - 1]} ${p.ohChk.slice(0, 4)}</span>` : '')]);
+    if (hours) facts.push(['Часы работы', esc(hours.text) + (/^\d{4}-\d\d$/.test(p.ohChk || '') ? ` <span class="k">проверили в ${MON_P[+p.ohChk.slice(5, 7) - 1]} ${p.ohChk.slice(0, 4)}</span>` : '')]);
     if (tel) facts.push(['Телефон', `<a href="tel:${esc(tel)}">${esc(telText(tel))}</a>`]);
     if (site) facts.push(['Сайт', `<a href="${esc(site)}" target="_blank" rel="nofollow noopener">${esc(hostOf(site))}<span class="vh"> (в новой вкладке)</span></a>`]);
-    if (book) facts.push(['Бронь', `<a href="${esc(book)}" target="_blank" rel="nofollow noopener">Забронировать на сайте заведения<span class="vh"> (в новой вкладке)</span></a>${p.minBook ? ` <span class="k">· ${esc(clip(p.minBook, 40))}</span>` : ''}`]);
+    if (book) facts.push(['Бронь', `<a href="${esc(book)}" target="_blank" rel="nofollow noopener">Забронировать на сайте заведения<span class="vh"> (в новой вкладке)</span></a>${p.minBook ? ` <span class="k">${esc(clip(p.minBook, 40))}</span>` : ''}`]);
     if (/^\d{4}-\d\d$/.test(p.chk || '')) facts.push(['Проверено', `работает — проверили в ${MON_P[+p.chk.slice(5, 7) - 1]} ${p.chk.slice(0, 4)}`]);
     const factsHtml = `<section class="sec" aria-labelledby="s-info"><h2 id="s-info">Адрес и детали</h2><dl class="facts">${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`).join('')}</dl></section>`;
-    const stats = [`${'₽'.repeat(price)} · ${PRICE_HINT[price]}`, p.mich && C.mich[p.mich] ? C.mich[p.mich] : '', is247(p) ? 'Круглосуточно' : '', isNew(p) ? 'Новое в каталоге' : '',
+    const stats = [kindUp(p), PRICE_HINT[price], p.mich && C.mich[p.mich] ? C.mich[p.mich] : '', is247(p) ? 'Круглосуточно' : '', isNew(p) ? 'Новое в каталоге' : '',
       plans.length ? `в ${N(plans.length, ['плане', 'планах', 'планах'])}` : '', evs.length ? N(evs.length, W_.event) + ' в афише' : ''].filter(Boolean);
     const ph = p.ph;
     const photo = ph ? `<figure class="pph"><img src="${esc(href(ph.s, c))}" width="720" height="450" alt="${esc(`${p.name}, ${kindLc}`)}" fetchpriority="high" decoding="async"><figcaption>${credit(ph)}</figcaption></figure>\n` : '';
-    const hero = `<section class="hero"><p class="eyebrow">${esc(p.kind)}${o ? ' · ' + esc(o.short || o.name) : ''}</p><h1>${esc(p.name)}</h1>${p.note ? `<p class="lead">${esc(p.note)}</p>` : ''}` +
+    const hero = `<section class="hero"><h1>${esc(p.name)}</h1>${p.note ? `<p class="lead">${esc(p.note)}</p>` : ''}` +
       `<ul class="stats" aria-label="Коротко">${stats.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` +
       `<p class="cta"><a class="btn primary" data-m href="${esc(href(L.invPlace(p.id, mode), c))}" rel="nofollow">Позвать сюда<span class="vh">: ${esc(p.name)}</span></a>` +
       `<a class="btn ghost" data-m href="${esc(href(L.place(p.id, mode), c))}">Открыть в каталоге<span class="vh">: ${esc(p.name)}</span></a>` +
@@ -1779,7 +1784,7 @@ ${events ? staleNote(c) + '\n' : ''}${body}
     const rel = relHtml([catSlugOf(p), isView(p) ? 'krishi-i-panoramy' : null, isRink(p) ? 'katki' : null, isSportsBar(p) ? 'futbol' : null, has(p, 'first') ? 'pervoe-svidanie' : null,
       has(p, 'autumn') ? 'osen' : null, isMetro(p.metro) ? metroSlugOf(p.metro) : null, p.c === 'pc' && isMetro(p.metro) ? pcMetroSlug(p.metro) : null, okrSlug]);
     const title = `${p.name} — ${kindLc} ${C.in}${isMetro(p.metro) ? `, м.\u00a0${p.metro}` : ''}`;
-    const desc = clip(`${cap1(kindLc)} ${q(p.name)} ${C.in}: ${p.addr}${p.metro ? `, ${metroText(p.metro)}` : ''}. ${p.note || ''} ${PRICE_HINT[price] ? `Цена — ${PRICE_HINT[price]}.` : ''}`, 200);
+    const desc = clip(`${cap1(named)} ${C.in}: ${p.addr}${p.metro ? `, ${metroText(p.metro)}` : ''}. ${p.note || ''} ${PRICE_HINT[price] ? `Цена — ${PRICE_HINT[price]}.` : ''}`, 200);
     const place = ldPlace(p);
     place['@type'] = ldTypeFull(p);
     place['@id'] = url + '#place';
@@ -1813,8 +1818,8 @@ ${events ? staleNote(c) + '\n' : ''}${body}
       `<ul class="az">${list.map(p => `<li><a href="${esc(p.id)}/">${esc(p.name)}</a>${p.metro ? ` <span>${esc(metroText(p.metro))}</span>` : ''}</li>`).join('')}</ul></section>`).join('\n');
     const h1 = `Все места ${C.gen} от А до Я`;
     const lead = `${cap1(N(MP.length, W_.place))} ${C.in} и рядом: ${breakdown(MP)}. У каждого — своя страница: адрес, метро, цена, готовые планы с этим местом и что есть рядом. Места 18+ и закрывшиеся сюда не попадают.`;
-    const hero = `<section class="hero"><p class="eyebrow">${esc(C.name)} · каталог</p><h1>${esc(h1)}</h1><p class="lead">${esc(lead)}</p>` +
-      `<p class="cta"><a class="btn primary" href="${esc(href(placesHref('date', '', '', true), c))}">Все места на карте</a><a class="btn ghost" href="${href('#index', c)}">Подборки ${esc(C.dat)}</a></p></section>`;
+    const hero = `<section class="hero"><h1>${esc(h1)}</h1><p class="lead">${esc(lead)}</p>` +
+      `<p class="cta"><a class="btn primary" href="${esc(href(placesHref('date', '', '', true), c))}">Все места</a><a class="btn ghost" href="${href('#index', c)}">Подборки ${esc(C.dat)}</a></p></section>`;
     const ld = { '@context': 'https://schema.org', '@graph': [
       { '@type': 'CollectionPage', '@id': url + '#page', url, name: h1, description: lead, inLanguage: 'ru-RU', isPartOf: { '@type': 'WebSite', name: BRAND, url: BASE + 'start.html' }, breadcrumb: { '@id': url + '#breadcrumb' } },
       crumbsLd(crumbs, url)] };
@@ -1841,7 +1846,7 @@ ${events ? staleNote(c) + '\n' : ''}${body}
     const app = COL_HUB ? { href: `start.html?col=${enc(col.id)}&m=${col.mode}`, text: 'Открыть в приложении' } : { href: `start.html?m=${col.mode}`, text: 'Все планы' };
     const inv = COL_CREATE ? { href: `create.html?col=${enc(col.id)}&mode=${col.mode}`, text: 'Позвать по подборке' } : { href: `create.html?mode=${col.mode}`, text: col.mode === 'date' ? 'Позвать игрой' : 'Собрать компанию' };
     const stats = [n, colPrice(col), col.until ? `до ${dm(col.until)}` : ''].filter(Boolean);
-    const hero = `<section class="hero"><p class="eyebrow">Подборка редакции · ${esc(C.name)}</p><h1><span aria-hidden="true">${esc(col.emoji)}</span> ${esc(col.title)}</h1>` +
+    const hero = `<section class="hero"><h1>${esc(col.title)}</h1>` +
       `<p class="lead">${esc(col.lead || `${cap1(n)}: адреса, цены и маршрут. Выбери вариант и позови игрой или голосованием.`)}</p>` +
       `<ul class="stats" aria-label="Коротко">${stats.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` +
       `<p class="cta"><a class="btn primary" href="${esc(href(inv.href, c))}" rel="nofollow">${esc(inv.text)}</a><a class="btn ghost" href="${esc(href(app.href, c))}">${esc(app.text)}</a></p></section>`;
@@ -1858,15 +1863,17 @@ ${events ? staleNote(c) + '\n' : ''}${body}
       { '@type': 'ItemList', '@id': url + '#list', name: col.title, numberOfItems: items.length, itemListElement: items.map((it, i) => ({ '@type': 'ListItem', position: i + 1, item: it })) }] };
     return doc({ depth: 3, url, title: `${title} | ${BRAND}`, desc, mode: col.mode, ogImage: '', crumbs, events: col.items.some(it => it.kind === 'events'), body: `${hero}\n${secs}\n${cal}\n${rel}\n${HOW}`, ld });
   }
+  /* обложка подборки — фото первого её пункта, у которого оно есть */
+  const colPh = col => { for (const it of col.items) { const ph = it.kind === 'plans' ? planPh(it.x) : it.x.ph; if (ph) return ph; } return null; };
   function renderColsIndex() {
     const c = { depth: 2, mode: 'date', img: 0 };
     const url = pageUrl('podborki');
     const crumbs = [['Главная', href('start.html', c), appUrl('start.html')], [C.name, href('#index', c), pageUrl('')], ['Подборки редакции', '', url]];
     const h1 = `Подборки редакции ${C.in}`;
     const lead = `${cap1(N(COLS.length, ['подборка', 'подборки', 'подборок']))}, которые мы собрали сами: места, готовые планы и события на одну тему. Открой любую и позови по ней — игрой на свидание или голосованием для компании.`;
-    const list = `<section class="sec" aria-labelledby="s1"><h2 id="s1" class="vh">Подборки</h2><ol class="list">${COLS.map(col => `<li class="it"><div class="hd"><span class="th" aria-hidden="true">${esc(col.emoji)}</span><div class="ti"><h3><a href="${esc(col.slug)}/">${esc(col.title)}</a></h3>` +
-      `<p class="meta">${esc([colCount(col), colPrice(col), col.until ? `до ${dm(col.until)}` : ''].filter(Boolean).join(' · '))}</p></div></div>${col.lead ? `<p class="nt">${esc(clip(col.lead, 180))}</p>` : ''}</li>`).join('')}</ol></section>`;
-    const hero = `<section class="hero"><p class="eyebrow">${esc(C.name)} · ${N(COLS.length, ['подборка', 'подборки', 'подборок'])}</p><h1>${esc(h1)}</h1><p class="lead">${esc(lead)}</p></section>`;
+    const list = `<section class="sec" aria-labelledby="s1"><h2 id="s1" class="vh">Подборки</h2><ol class="list">${COLS.map(col => `<li class="it"><div class="hd">${thumb(colPh(col), '', c)}<div class="ti"><h3><a href="${esc(col.slug)}/">${esc(col.title)}</a></h3>` +
+      `<p class="meta">${fx([colCount(col), colPrice(col), col.until ? `до ${dm(col.until)}` : ''].filter(Boolean).map(esc))}</p></div></div>${col.lead ? `<p class="nt">${esc(clip(col.lead, 180))}</p>` : ''}</li>`).join('')}</ol></section>`;
+    const hero = `<section class="hero"><h1>${esc(h1)}</h1><p class="lead">${esc(lead)}</p></section>`;
     const ld = { '@context': 'https://schema.org', '@graph': [
       { '@type': 'CollectionPage', '@id': url + '#page', url, name: h1, description: lead, inLanguage: 'ru-RU', isPartOf: { '@type': 'WebSite', name: BRAND, url: BASE + 'start.html' }, breadcrumb: { '@id': url + '#breadcrumb' }, mainEntity: { '@id': url + '#list' } },
       crumbsLd(crumbs, url),
@@ -1883,8 +1890,8 @@ ${events ? staleNote(c) + '\n' : ''}${body}
     const crumbs = [['Главная', href('start.html', c), appUrl('start.html')], [C.name, href('#index', c), pageUrl('')],
       ...(parent && BY.has(parent) ? [[BY.get(parent).label, href('@' + parent, c), pageUrl(parent)]] : []),
       [pg.group === 'metro' ? 'У метро ' + pg.label : pg.group === 'pc' && pg.station ? 'У метро ' + pg.station.name : pg.label, '', url]];
-    const stats = pg.stats.filter(Boolean).map(x => `<li>${esc(x)}</li>`).join('');
-    const hero = `<section class="hero"><p class="eyebrow">${esc(pg.eyebrow)}</p><h1>${esc(pg.h1)}</h1><p class="lead">${esc(pg.lead)}</p>${stats ? `<ul class="stats" aria-label="Коротко">${stats}</ul>` : ''}` +
+    const stats = pg.stats.concat(pg.asof).filter(Boolean).map(x => `<li>${esc(x)}</li>`).join('');
+    const hero = `<section class="hero"><h1>${esc(pg.h1)}</h1><p class="lead">${esc(pg.lead)}</p>${stats ? `<ul class="stats" aria-label="Коротко">${stats}</ul>` : ''}` +
       `<p class="cta"><a class="btn primary" href="${esc(href(pg.app.href, c))}">${esc(pg.app.text)}</a>${pg.invite ? `<a class="btn ghost" href="${esc(href(pg.invite.href, c))}" rel="nofollow">${esc(pg.invite.text)}</a>` : ''}</p></section>`;
     const secs = pg.sections.map((s, i) => renderSection(s, c, i)).join('\n');
     const rel = pg.related.length ? `<nav class="sec" aria-labelledby="s-rel"><h2 id="s-rel">Ещё подборки</h2><ul class="rel">${pg.related.map(s => relLink(s, c)).join('')}<li><a href="${href('#index', c)}">Все подборки ${esc(C.dat)}</a></li></ul></nav>` : '';
@@ -1911,7 +1918,7 @@ ${events ? staleNote(c) + '\n' : ''}${body}
     }).join('\n');
     const total = { places: VP.length, plans: PLANS.length, events: EVENTS.length };
     const lead = `${cap1(N(total.places, W_.place))}, ${N(total.plans, W_.readyPlan)} и ${N(total.events, W_.event)} в афише — разложили по поводам, сезонам, ${C.okrPl} и станциям метро. В каждой подборке есть адреса, цены, маршрут и кнопка «Позвать сюда»: приглашение-игра для свидания или голосование для компании.`;
-    const hero = `<section class="hero"><p class="eyebrow">${esc(C.name)} · ${N(PAGES.length, ['подборка', 'подборки', 'подборок'])}</p><h1>${esc(`Куда сходить ${C.in}: все подборки`)}</h1><p class="lead">${esc(lead)}</p>` +
+    const hero = `<section class="hero"><h1>${esc(`Куда сходить ${C.in}: все подборки`)}</h1><p class="lead">${esc(lead)}</p>` +
       `<p class="cta"><a class="btn primary" href="${href('start.html', c)}">Открыть все планы</a><a class="btn ghost" href="${href('create.html', c)}" rel="nofollow">Позвать игрой</a></p></section>`;
     const ld = {
       '@context': 'https://schema.org',
@@ -1955,13 +1962,13 @@ const CSS = `/* Подборки «Куда идём?» (@OUT/**) — стиль
   --bg: #0F0E13; --surface: #1A1920; --surface-2: #22212A; --surface-3: #2A2932;
   --line: rgba(244, 241, 234, .08); --line-2: rgba(244, 241, 234, .16);
   --text: #F4F1EA; --muted: #A39EAE; --muted-2: #C9C5D2;
-  --accent: #FF6F91; --on-accent: #1C0A10; --glow: rgba(255, 111, 145, .28);
+  --accent: #FF6F91; --on-accent: #1C0A10;
   --display: 'Unbounded', 'Arial Black', system-ui, sans-serif;
   --body: 'Onest', system-ui, -apple-system, 'Segoe UI', sans-serif;
   color-scheme: dark;
 }
-html[data-mode="guys"] { --accent: #D7F25C; --on-accent: #15170A; --glow: rgba(215, 242, 92, .24); }
-html[data-mode="girls"] { --accent: #B9A1FF; --on-accent: #17102A; --glow: rgba(185, 161, 255, .28); }
+html[data-mode="guys"] { --accent: #D7F25C; --on-accent: #15170A; }
+html[data-mode="girls"] { --accent: #B9A1FF; --on-accent: #17102A; }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; background: var(--bg); }
 body { margin: 0 auto; max-width: 760px; min-height: 100vh; padding: 0 max(16px, env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); font: 400 16px/1.5 var(--body); color: var(--text); background: var(--bg); -webkit-font-smoothing: antialiased; overflow-wrap: break-word; }
@@ -1972,88 +1979,99 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-
 .skip { position: absolute; left: 12px; top: -80px; z-index: 9; padding: 10px 14px; border-radius: 12px; background: var(--accent); color: var(--on-accent); font-weight: 700; text-decoration: none; }
 .skip:focus { top: 12px; }
 [hidden] { display: none !important; }
-.stale { margin: 0 0 12px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line-2); background: var(--surface-2); font-size: 14px; line-height: 1.45; color: var(--muted-2); }
+.stale { margin: 0 0 12px; padding: 12px 14px; border-radius: 14px; background: var(--surface-2); font-size: 14px; line-height: 1.45; color: var(--muted-2); }
 
 .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: calc(16px + env(safe-area-inset-top)) 0 4px; }
 .logo { display: flex; align-items: center; gap: 10px; min-height: 44px; color: var(--text); text-decoration: none; font: 700 19px var(--display); letter-spacing: -.02em; }
 .logo svg { flex: none; width: 22px; height: 22px; color: var(--accent); }
-.city { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 99px; border: 1px solid var(--line-2); color: var(--text); font-size: 14px; font-weight: 500; text-decoration: none; }
+.city { display: inline-flex; align-items: center; min-height: 44px; color: var(--muted-2); font-size: 14px; font-weight: 500; text-decoration: none; }
 .crumbs ol { display: flex; flex-wrap: wrap; gap: 2px 6px; margin: 14px 0 12px; padding: 0; list-style: none; font-size: 13px; color: var(--muted); }
 .crumbs li + li::before { content: '/'; margin-right: 6px; opacity: .5; }
 .crumbs a { color: var(--muted-2); text-underline-offset: 3px; }
 
-.hero { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 12px; padding: 22px 18px 20px; border-radius: 26px; border: 1px solid var(--line);
-  background-color: var(--surface); background-image: linear-gradient(rgba(244, 241, 234, .045) 1px, transparent 1px), linear-gradient(90deg, rgba(244, 241, 234, .045) 1px, transparent 1px); background-size: 26px 26px; }
-.hero::before { content: ''; position: absolute; right: -70px; top: -80px; width: 260px; height: 260px; border-radius: 50%; background: radial-gradient(closest-side, var(--glow), transparent); pointer-events: none; }
-.hero > * { position: relative; margin: 0; }
-.eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+.hero { display: flex; flex-direction: column; gap: 12px; padding: 4px 0 6px; }
+.hero > * { margin: 0; }
 h1 { font: 700 26px/1.12 var(--display); letter-spacing: -.02em; text-wrap: balance; }
-.lead { max-width: 620px; font-size: 15px; line-height: 1.55; color: #B3AEBE; }
-.stats { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; list-style: none; }
-.stats li { padding: 6px 11px; border-radius: 99px; background: var(--surface-2); font-size: 13px; font-weight: 600; color: var(--muted-2); }
+.lead { font-size: 16px; line-height: 1.55; color: var(--muted-2); }
+.stats { display: flex; flex-wrap: wrap; gap: 4px 18px; padding: 0; list-style: none; font-size: 15px; color: var(--muted-2); }
 .cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px !important; }
 .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 20px; border-radius: 16px; border: 1px solid transparent; font: 700 15px var(--body); text-align: center; text-decoration: none; }
 .btn.primary { background: var(--accent); color: var(--on-accent); }
 .btn.ghost { border-color: var(--line-2); color: var(--text); font-weight: 600; }
 .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .cta .btn { flex: 1 1 200px; }
-@media (min-width: 620px) { .hero { padding: 30px; } h1 { font-size: 34px; } }
+@media (min-width: 620px) { h1 { font-size: 34px; } }
 
-.sec { margin-top: 30px; }
+.sec { margin-top: 40px; }
 .sec h2 { margin: 0 0 14px; font: 500 19px/1.25 var(--display); letter-spacing: -.01em; }
 .sec h2 .n { font: 500 13px var(--body); letter-spacing: 0; color: var(--muted); }
 .sn { margin: -6px 0 14px; font-size: 14px; color: var(--muted); }
-.list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
-.it { padding: 14px; border-radius: 18px; border: 1px solid var(--line); background: var(--surface); }
-.hd { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 12px; align-items: center; }
+.list { display: grid; gap: 34px; margin: 0; padding: 0; list-style: none; }
+.hd { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 14px; align-items: center; }
 .ti { min-width: 0; }
-.th { display: grid; place-items: center; width: 56px; height: 56px; overflow: hidden; border-radius: 14px; background: var(--surface-2); font-size: 26px; line-height: 1; }
+.th { display: grid; place-items: center; width: 84px; height: 84px; overflow: hidden; border-radius: 16px; background: var(--surface-2); color: var(--muted); line-height: 1; }
+.th .ic { width: 28px; height: 28px; }
 .th img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.th.dt { align-content: center; gap: 3px; background: var(--surface-3); font: 600 11px/1 var(--body); letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
-.th.dt b { font: 700 20px/1 var(--display); letter-spacing: 0; color: var(--text); }
-.it h3 { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.3; }
+.th.dt { align-content: center; gap: 3px; background: var(--surface-3); font: 500 14px/1 var(--body); color: var(--muted-2); }
+.th.dt b { font: 700 24px/1 var(--display); letter-spacing: 0; color: var(--text); }
+.it h3 { margin: 0; font-size: 17px; font-weight: 600; line-height: 1.3; }
 .it h3 a { color: var(--text); text-decoration: none; }
 .it h3 a:hover { text-decoration: underline; text-underline-offset: 3px; }
-.meta, .ad { margin: 4px 0 0; font-size: 13px; line-height: 1.4; color: var(--muted); }
+.meta, .ad { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 4px 0 0; font-size: 14px; line-height: 1.4; color: var(--muted); }
 .ad { margin-top: 10px; }
 .meta a, .ad a, .stops a { color: var(--muted-2); text-underline-offset: 2px; }
 .pr { font-weight: 600; color: var(--muted-2); }
-.tgs { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
-.tg { padding: 3px 8px; border-radius: 99px; background: var(--surface-2); font-size: 12px; font-weight: 600; color: var(--muted-2); }
-.tg.mich { background: rgba(230, 57, 70, .16); color: #FF7A84; }
-.tg.new { background: var(--glow); color: var(--text); }
-.nt { margin: 8px 0 0; font-size: 14px; line-height: 1.5; color: var(--muted-2); }
-.stops { display: grid; gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; font-size: 14px; line-height: 1.35; }
+.tgs { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 6px 0 0; }
+.tg { font-size: 14px; color: var(--muted-2); }
+.nt { margin: 8px 0 0; font-size: 15px; line-height: 1.5; color: var(--muted-2); }
+.stops { display: grid; gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; font-size: 15px; line-height: 1.35; }
 .stops li { position: relative; padding-left: 18px; }
-.stops li::before { content: ''; position: absolute; left: 1px; bottom: 5px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
-.stops li + li::before { background: transparent; box-shadow: inset 0 0 0 2px var(--accent); }
+.stops li::before { content: ''; position: absolute; left: 1px; bottom: 5px; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
 .stops .k { color: var(--muted); }
-.stops .wk { display: block; margin-bottom: 2px; font-size: 12px; color: var(--muted); }
+.stops .wk { display: block; margin-bottom: 2px; font-size: 14px; color: var(--muted); }
 .act { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
-.act a { flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line-2); color: var(--text); font-size: 14px; font-weight: 600; text-decoration: none; }
-.act a:hover { border-color: var(--muted); }
-.act a.pri { border-color: transparent; background: var(--accent); color: var(--on-accent); }
-.cr { margin: 8px 0 0; font-size: 11px; line-height: 1.35; color: var(--muted); }
+.act a { flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 14px; border-radius: 14px; background: var(--surface-2); color: var(--text); font-size: 15px; font-weight: 600; text-decoration: none; }
+.act a:hover { background: var(--surface-3); }
+.cr { margin: 8px 0 0; font-size: 12px; line-height: 1.35; color: var(--muted); }
 .cr a { color: inherit; }
 .more { margin: 14px 0 0; }
 .more .btn { width: 100%; }
 .rel { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.rel a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 99px; border: 1px solid var(--line-2); background: var(--surface); color: var(--text); font-size: 14px; font-weight: 600; text-decoration: none; }
+.rel a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 99px; background: var(--surface-2); color: var(--text); font-size: 15px; font-weight: 500; text-decoration: none; }
 .rel a span { font-weight: 500; color: var(--muted); }
-.rel a:hover { border-color: var(--muted); }
-.idx { display: grid; grid-template-columns: 1fr; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.rel a:hover { background: var(--surface-3); }
+.idx { display: grid; grid-template-columns: 1fr; gap: 0 28px; margin: 0; padding: 0; list-style: none; }
 @media (min-width: 560px) { .idx { grid-template-columns: 1fr 1fr; } }
-.idx a { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; min-height: 48px; padding: 13px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font-weight: 600; text-decoration: none; }
-.idx a span { flex: none; font-size: 13px; font-weight: 500; color: var(--muted); }
-.idx a:hover { border-color: var(--line-2); }
-.how ol { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; counter-reset: s; }
-.how li { counter-increment: s; display: grid; grid-template-columns: 34px 1fr; gap: 12px; align-items: start; padding: 14px; border-radius: 18px; border: 1px solid var(--line); background: var(--surface); font-size: 15px; line-height: 1.45; color: var(--muted-2); }
-.how li::before { content: counter(s); display: grid; place-items: center; width: 34px; height: 34px; border-radius: 12px; background: var(--surface-3); color: var(--accent); font: 700 15px var(--display); }
+.idx a { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; min-height: 48px; padding: 12px 0; border-bottom: 1px solid var(--line); color: var(--text); font-weight: 500; text-decoration: none; }
+.idx a span { flex: none; font-size: 14px; font-weight: 500; color: var(--muted); }
+.idx a:hover { border-color: var(--muted); }
+.how ol { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; counter-reset: s; }
+.how li { counter-increment: s; display: grid; grid-template-columns: 22px 1fr; gap: 12px; align-items: start; font-size: 15px; line-height: 1.45; color: var(--muted-2); }
+.how li::before { content: counter(s); color: var(--muted); font: 700 16px/1.4 var(--display); }
 .how b { color: var(--text); }
-.foot { margin-top: 36px; padding-top: 18px; border-top: 1px solid var(--line); text-align: center; font-size: 12px; line-height: 1.6; color: var(--muted); }
+/* страница места: фото, адрес и детали, «рядом», каталог от А до Я */
+.pph { margin: 0 0 16px; }
+.pph img { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; object-fit: cover; border-radius: 20px; background: var(--surface-2); }
+.facts { display: grid; gap: 12px; margin: 0; }
+.facts > div { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 12px; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; overflow-wrap: anywhere; }
+.facts dd a { color: var(--text); text-underline-offset: 3px; }
+.facts .k { color: var(--muted); }
+.near { display: grid; grid-template-columns: 1fr; gap: 16px 28px; margin: 0; padding: 0; list-style: none; }
+@media (min-width: 560px) { .near { grid-template-columns: 1fr 1fr; } }
+.near a { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 14px; align-items: center; color: var(--text); text-decoration: none; }
+.near b { display: block; font-weight: 600; }
+.near a:hover b { text-decoration: underline; text-underline-offset: 3px; }
+.az { columns: 2 260px; column-gap: 28px; margin: 0; padding: 0; list-style: none; }
+.az li { break-inside: avoid; padding: 6px 0; line-height: 1.35; }
+.az a { color: var(--text); text-decoration: none; }
+.az a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.az span { color: var(--muted); font-size: 14px; }
+.foot { margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 13px; line-height: 1.6; color: var(--muted); }
 .foot p { margin: 8px 0 0; }
-.fl { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; }
-.fl a { display: inline-flex; align-items: center; min-height: 32px; color: var(--muted-2); font-size: 13px; font-weight: 500; text-underline-offset: 3px; }
+.fl { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.fl a { display: inline-flex; align-items: center; min-height: 40px; color: var(--muted-2); font-size: 14px; font-weight: 500; text-underline-offset: 3px; }
 `;
 /* стиль города: тот же CSS, в шапке — папка города; версия в ссылке на стиль меняется только вместе с файлом */
 const cssOf = C => CSS.replace('@OUT', C.out);

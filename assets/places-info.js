@@ -430,7 +430,7 @@
   "nitka-gogolevsky": {"oh":"Mo-Fr 09:00-22:00; Sa,Su 10:00-22:00","ohChk":"2026-10","tel":"+79770893695","site":"https://nitkatea.com"},
   "nothing-fancy": {"oh":"Mo-Su 08:30-21:00","ohChk":"2026-10","tel":"+79160181167","site":"https://nothingfancy.ru"},
   "nouge": {"oh":"Mo-Th 14:00-24:00; Fr,Sa 14:00-02:00; Su 14:00-24:00","ohChk":"2026-10","tel":"+74953630254","site":"https://nouge.ru"},
-  "novaya-liga": {"oh":"Mo-Fr 07:00-24:00; Sa,Su 08:00-23:00","ohChk":"2026-10","tel":"+74953636939","site":"https://newligafitness.ru"},
+  "novaya-liga": {"tel":"+79645804466","site":"https://nlcurling.ru"},
   "novaya-opera": {"tel":"+74956941915","site":"https://novayaopera.ru"},
   "nove": {"oh":"Mo-Fr 09:00-23:00; Sa,Su 10:00-23:00","ohChk":"2026-10","tel":"+79160770999","site":"https://nove.rest"},
   "novikov": {"oh":"Mo-Su 10:00-22:00","ohChk":"2026-10","tel":"+74994553174","site":"https://novikovspace.com/?utm_campaign=nschool_all_yandexmaps_main&utm_medium=cpc&utm_source=geo_ads"},

@@ -44,7 +44,7 @@ input, textarea { font: inherit; -webkit-user-select: text; user-select: text; }
   display: flex; flex-direction: column;
   max-width: 480px; margin: 0 auto;
   overflow: hidden;
-  background: radial-gradient(120% 55% at 50% -12%, rgba(var(--rgb), .13), transparent 62%), var(--ground);
+  background: var(--ground);
 }
 @media (min-width: 620px) and (min-height: 700px) {
   body { background: #0A090D; }
@@ -52,19 +52,13 @@ input, textarea { font: inherit; -webkit-user-select: text; user-select: text; }
     box-shadow: 0 0 0 1px var(--line-1), 0 30px 80px rgba(0, 0, 0, .55); }
 }
 
-/* фон: сетка улиц и редкие огоньки */
-.bg {
-  position: absolute; inset: 0; pointer-events: none; overflow: hidden;
-  background-image: linear-gradient(rgba(244, 241, 234, .035) 1px, transparent 1px), linear-gradient(90deg, rgba(244, 241, 234, .035) 1px, transparent 1px);
-  background-size: 28px 28px;
-  -webkit-mask-image: linear-gradient(180deg, #000, transparent 55%);
-  mask-image: linear-gradient(180deg, #000, transparent 55%);
-}
+/* фон: редкие огоньки */
+.bg { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .blob { display: none; }
 .floaters i {
   position: absolute; bottom: -20px; left: var(--x);
   width: calc(var(--s) * .45); height: calc(var(--s) * .45); border-radius: 50%;
-  background: var(--accent); box-shadow: 0 0 10px var(--accent);
+  background: var(--accent);
   opacity: 0; animation: rise var(--t) linear var(--d) infinite;
 }
 @keyframes rise {
@@ -115,8 +109,7 @@ input, textarea { font: inherit; -webkit-user-select: text; user-select: text; }
 
 h1, h2, h3 { margin: 0; line-height: 1.12; font-family: var(--display); font-weight: 700; letter-spacing: -.02em; }
 .eyebrow, .lvl-tag, .badge {
-  display: block; margin: 0; font-family: var(--body); font-size: 12px; font-weight: 700;
-  letter-spacing: .14em; text-transform: uppercase; color: var(--accent);
+  display: block; margin: 0; font-family: var(--body); font-size: 15px; font-weight: 600; color: var(--muted);
 }
 .lvl-head { width: 100%; display: flex; flex-direction: column; gap: 6px; text-align: left; }
 .lvl-head h2 { font-size: 26px; }
@@ -220,11 +213,7 @@ html[data-acc="bow"] .cat .acc-bow { display: inline; }
 .title .hl { color: var(--accent); }
 .intro-mid { width: 100%; flex: 1 0 auto; display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .intro-mid .bubble { width: 100%; text-align: left; }
-.intro-cat { position: relative; isolation: isolate; width: min(56vw, 230px); margin: auto 0; }
-.intro-cat::before {
-  content: ''; position: absolute; z-index: -1; left: 50%; top: 50%; width: 130%; aspect-ratio: 1; transform: translate(-50%, -50%);
-  border-radius: 50%; background: radial-gradient(closest-side, rgba(var(--rgb), .28), rgba(var(--rgb), 0));
-}
+.intro-cat { width: min(56vw, 230px); margin: auto 0; }
 .s-intro .actions { align-items: stretch; }
 .s-intro .actions .btn { width: 100%; }
 
@@ -450,7 +439,6 @@ html[data-theme="sport"] .letter-stamp path { fill: var(--paper-ink); }
   box-shadow: 0 24px 50px rgba(0, 0, 0, .45); touch-action: none; will-change: transform;
   transition: transform .4s cubic-bezier(.2, .9, .3, 1.15), opacity .3s, background .3s;
 }
-.fcard::before { content: ''; position: absolute; left: 50%; top: 36%; width: 170px; height: 170px; margin: -85px 0 0 -85px; border-radius: 50%; background: radial-gradient(closest-side, rgba(var(--rgb), .28), rgba(var(--rgb), 0)); }
 .fcard .fe { position: relative; font-size: 84px; line-height: 1; margin-top: -30px; }
 .fcard .ft { position: relative; font-family: var(--display); font-size: 21px; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; margin-top: 34px; padding: 0 18px; text-align: center; }
 .fcard .fn { position: relative; font-size: 14px; font-weight: 500; line-height: 1.4; color: var(--muted-2); padding: 0 20px; text-align: center; }
@@ -495,7 +483,7 @@ html[data-theme="sport"] .letter-stamp path { fill: var(--paper-ink); }
 .t-names { display: flex; align-items: center; gap: 10px; padding: 18px 20px 8px; }
 .t-names > div:first-child, .t-names > div:last-child { flex: 0 1 auto; min-width: 0; }
 .t-names > div:last-child { text-align: right; }
-.t-names small, .t-row small { display: block; font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--paper-muted); }
+.t-names small, .t-row small { display: block; font-size: 13px; font-weight: 600; color: var(--paper-muted); }
 .t-names b { display: block; font-family: var(--display); font-size: 20px; font-weight: 700; letter-spacing: -.02em; overflow-wrap: anywhere; }
 .t-mid { flex: 1; position: relative; height: 24px; min-width: 50px; }
 .t-mid::before { content: ''; position: absolute; left: 2px; right: 2px; top: 50%; border-top: 2px dashed rgba(26, 18, 24, .25); }
@@ -619,7 +607,6 @@ html[data-theme="sport"] .t-mid svg path { fill: var(--paper-ink); }
 /* ---------- Карточка свайпа: картинка сверху фиксированной высоты, текст не выталкивает её за край ---------- */
 .fcard { justify-content: flex-start; gap: 8px; padding: 0 0 16px; }
 .fcard .fe { flex: none; margin: 0; padding-top: 13%; font-size: 76px; }
-.fcard::before { top: 25%; }
 .fcard .ft { flex: none; margin-top: 4px; font-size: 20px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: break-word; }
 .fcard .ft.s { font-size: 17px; }
 .fcard .ft.xs { font-size: 15px; -webkit-line-clamp: 4; }
@@ -755,7 +742,7 @@ form.name-box { margin: 0; }
 /* бронь */
 .book-wrap { width: 100%; margin-top: 10px; }
 .book-box { margin-top: 8px; padding: 12px; border-radius: 16px; border: 1px solid var(--line-1); background: var(--surface); display: grid; gap: 8px; text-align: left; }
-.book-box .k { margin: 0; font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--muted); letter-spacing: .04em; }
+.book-box .k { margin: 0; font-size: 14px; font-weight: 600; color: var(--muted); }
 .book-text { margin: 0; font-size: 15px; line-height: 1.45; }
 .book-acts { display: flex; flex-wrap: wrap; gap: 8px; }
 .book-acts .btn { flex: 1 1 140px; }
