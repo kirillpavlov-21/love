@@ -1237,4 +1237,13 @@
     CITIES, city, setCity, cityOf, cityConf, inCity, cityByPoint,
     THEMES: ['pink', 'lavender', 'peach', 'mint', 'sport'],
   };
+
+  /* Новогодняя тема (assets/newyear.css) — в те же дни, что подсказка newyear. В Node (бот, pipeline) страницы нет */
+  const me = typeof document === 'undefined' ? null : document.currentScript;
+  if (me && me.src && hintLive('newyear')) {
+    const css = document.createElement('link');
+    css.rel = 'stylesheet'; css.href = me.src.replace('shared.js', 'newyear.css');
+    document.head.appendChild(css);
+    document.documentElement.classList.add('ny', document.getElementById('app') ? 'ny-inv' : 'ny-page'); // #app — страница приглашения
+  }
 })();

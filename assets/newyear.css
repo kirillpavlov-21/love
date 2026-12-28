@@ -1,0 +1,45 @@
+/* Новогодняя тема: гирлянда по верхнему краю, снег позади содержимого, полоска снега на карточке «Куда пойдём?».
+   Подключает shared.js (классы ny и ny-page или ny-inv на html) в те же дни, что подсказку newyear (HINT_WHEN: 1 декабря — 10 января); в остальное время файл не грузится.
+   Только псевдоэлементы и position fixed / absolute: разметка та же, страница не прыгает, нажатия проходят насквозь. */
+html.ny { --ny-far: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='420'%3E%3Cg fill='%23F4F1EA'%3E%3Ccircle cx='130' cy='46' r='0.8'/%3E%3Ccircle cx='21' cy='38' r='0.9'/%3E%3Ccircle cx='46' cy='369' r='1.1'/%3E%3Ccircle cx='232' cy='141' r='1.3'/%3E%3Ccircle cx='80' cy='104' r='1.3'/%3E%3Ccircle cx='261' cy='290' r='0.9'/%3E%3Ccircle cx='130' cy='185' r='1.2'/%3E%3Ccircle cx='35' cy='268' r='1.2'/%3E%3Ccircle cx='290' cy='396' r='1.1'/%3E%3Ccircle cx='87' cy='310' r='0.8'/%3E%3Ccircle cx='130' cy='252' r='1.2'/%3E%3Ccircle cx='224' cy='391' r='0.8'/%3E%3Ccircle cx='255' cy='196' r='0.9'/%3E%3Ccircle cx='59' cy='170' r='1.3'/%3E%3Ccircle cx='184' cy='311' r='1.0'/%3E%3C/g%3E%3C/svg%3E");
+  --ny-near: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='560'%3E%3CradialGradient id='a'%3E%3Cstop stop-color='%23F4F1EA'/%3E%3Cstop offset='.3' stop-color='%23F4F1EA' stop-opacity='.75'/%3E%3Cstop offset='1' stop-color='%23F4F1EA' stop-opacity='0'/%3E%3C/radialGradient%3E%3Cg fill='url(%23a)'%3E%3Ccircle cx='80' cy='135' r='4.4'/%3E%3Ccircle cx='79' cy='256' r='4.0'/%3E%3Ccircle cx='222' cy='526' r='3.3'/%3E%3Ccircle cx='329' cy='522' r='4.9'/%3E%3Ccircle cx='268' cy='79' r='3.7'/%3E%3Ccircle cx='60' cy='33' r='3.6'/%3E%3Ccircle cx='223' cy='172' r='3.4'/%3E%3Ccircle cx='28' cy='357' r='3.4'/%3E%3Ccircle cx='324' cy='360' r='3.0'/%3E%3Ccircle cx='374' cy='243' r='3.7'/%3E%3Ccircle cx='196' cy='327' r='2.7'/%3E%3Ccircle cx='174' cy='54' r='3.5'/%3E%3Ccircle cx='90' cy='458' r='3.4'/%3E%3Ccircle cx='350' cy='134' r='3.1'/%3E%3C/g%3E%3C/svg%3E"); }
+html.ny::before, html.ny::after, .ny .bg::before, .ny .bg::after, .ny body::before, .ny body::after, .ny #app::before, .ny #app::after { content: ''; pointer-events: none; }
+
+/* снег: два слоя, дальний мельче и медленнее; двигается только transform */
+html.ny::before, html.ny::after { position: fixed; z-index: -1; }
+.ny .bg::before, .ny .bg::after { position: absolute; }
+html.ny::before, .ny .bg::before { inset: -420px -10px 0; background: var(--ny-far); opacity: .22; }
+html.ny::after, .ny .bg::after { inset: -560px -10px 0; background: var(--ny-near); opacity: .3; }
+/* фон страницы переносим с body на html — иначе он закрыл бы снег */
+html.ny-page { background: #0F0E13; }
+.ny-page body { background: none; }
+html.ny-inv::before, html.ny-inv::after { display: none; } /* в приглашении снег внутри #app */
+.ny .floaters { display: none; }
+/* просили меньше движения — снега нет: неподвижный похож на соринки */
+@media (prefers-reduced-motion: reduce) { html.ny::before, html.ny::after, .ny .bg::before, .ny .bg::after { display: none; } }
+
+/* гирлянда: провод и тёплые лампочки, поверх — лампочки в цвет режима */
+.ny body::before, .ny body::after, .ny #app::before, .ny #app::after { position: absolute; z-index: -1; top: env(safe-area-inset-top); left: 0; right: 0; height: 16px; }
+.ny body::before, .ny #app::before { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='16'%3E%3Cpath d='M0 0Q80 11 160 0Q240 11 320 0' fill='none' stroke='%23F4F1EA' stroke-opacity='.34'/%3E%3Cg fill='%23F4F1EA'%3E%3Cellipse cx='48.0' cy='8.2' rx='4.8' ry='5' opacity='.16'/%3E%3Cellipse cx='48.0' cy='8.2' rx='2' ry='2.8'/%3E%3C/g%3E%3Cg fill='%23F4F1EA'%3E%3Cellipse cx='112.0' cy='8.2' rx='4.8' ry='5' opacity='.16'/%3E%3Cellipse cx='112.0' cy='8.2' rx='2' ry='2.8'/%3E%3C/g%3E%3Cg fill='%23F4F1EA'%3E%3Cellipse cx='176.0' cy='5.6' rx='4.8' ry='5' opacity='.16'/%3E%3Cellipse cx='176.0' cy='5.6' rx='2' ry='2.8'/%3E%3C/g%3E%3Cg fill='%23F4F1EA'%3E%3Cellipse cx='240.0' cy='9.1' rx='4.8' ry='5' opacity='.16'/%3E%3Cellipse cx='240.0' cy='9.1' rx='2' ry='2.8'/%3E%3C/g%3E%3Cg fill='%23F4F1EA'%3E%3Cellipse cx='304.0' cy='5.6' rx='4.8' ry='5' opacity='.16'/%3E%3Cellipse cx='304.0' cy='5.6' rx='2' ry='2.8'/%3E%3C/g%3E%3C/svg%3E") center top repeat-x; }
+.ny body::after, .ny #app::after { background: var(--accent, #FF6F91); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='16'%3E%3Cg fill='%23000'%3E%3Cellipse cx='16.0' cy='5.6' rx='4.8' ry='5' opacity='.16'/%3E%3Cellipse cx='16.0' cy='5.6' rx='2' ry='2.8'/%3E%3C/g%3E%3Cg fill='%23000'%3E%3Cellipse cx='80.0' cy='9.1' rx='4.8' ry='5' opacity='.16'/%3E%3Cellipse cx='80.0' cy='9.1' rx='2' ry='2.8'/%3E%3C/g%3E%3Cg fill='%23000'%3E%3Cellipse cx='144.0' cy='5.6' rx='4.8' ry='5' opacity='.16'/%3E%3Cellipse cx='144.0' cy='5.6' rx='2' ry='2.8'/%3E%3C/g%3E%3Cg fill='%23000'%3E%3Cellipse cx='208.0' cy='8.2' rx='4.8' ry='5' opacity='.16'/%3E%3Cellipse cx='208.0' cy='8.2' rx='2' ry='2.8'/%3E%3C/g%3E%3Cg fill='%23000'%3E%3Cellipse cx='272.0' cy='8.2' rx='4.8' ry='5' opacity='.16'/%3E%3Cellipse cx='272.0' cy='8.2' rx='2' ry='2.8'/%3E%3C/g%3E%3C/svg%3E") center top repeat-x; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='16'%3E%3Cg fill='%23000'%3E%3Cellipse cx='16.0' cy='5.6' rx='4.8' ry='5' opacity='.16'/%3E%3Cellipse cx='16.0' cy='5.6' rx='2' ry='2.8'/%3E%3C/g%3E%3Cg fill='%23000'%3E%3Cellipse cx='80.0' cy='9.1' rx='4.8' ry='5' opacity='.16'/%3E%3Cellipse cx='80.0' cy='9.1' rx='2' ry='2.8'/%3E%3C/g%3E%3Cg fill='%23000'%3E%3Cellipse cx='144.0' cy='5.6' rx='4.8' ry='5' opacity='.16'/%3E%3Cellipse cx='144.0' cy='5.6' rx='2' ry='2.8'/%3E%3C/g%3E%3Cg fill='%23000'%3E%3Cellipse cx='208.0' cy='8.2' rx='4.8' ry='5' opacity='.16'/%3E%3Cellipse cx='208.0' cy='8.2' rx='2' ry='2.8'/%3E%3C/g%3E%3Cg fill='%23000'%3E%3Cellipse cx='272.0' cy='8.2' rx='4.8' ry='5' opacity='.16'/%3E%3Cellipse cx='272.0' cy='8.2' rx='2' ry='2.8'/%3E%3C/g%3E%3C/svg%3E") center top repeat-x; }
+.ny-inv body::before, .ny-inv body::after { display: none; }
+/* в конструкторе и приглашении кнопки шапки выше — гирлянда висит чуть выше */
+.ny body[data-mode]::before, .ny body[data-mode]::after, .ny #app::before, .ny #app::after { top: calc(env(safe-area-inset-top) - 3px); }
+/* на широком экране — от левого края: по центру крайние лампочки резало пополам */
+@media (min-width: 900px) { .ny body::before { background-position: left top; } .ny body::after { -webkit-mask-position: left top; mask-position: left top; } }
+
+/* снег лёг на первую карточку колоды: края идут по её скруглению (22px), середина тянется по ширине */
+.ny .dkp-stack::after { content: ''; position: absolute; inset: 0 0 auto; height: 22px; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='22'%3E%3Cpath fill='%23F4F1EA' d='M2.5 22C3.5 14 9 7.5 17 5.6C28 3 44 4 60 5V12C48 13.4 38 11.4 28 12C19 12.6 8 15.5 2.5 22Z'/%3E%3C/svg%3E") left top no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='22'%3E%3Cpath fill='%23F4F1EA' d='M2.5 22C3.5 14 9 7.5 17 5.6C28 3 44 4 60 5V12C48 13.4 38 11.4 28 12C19 12.6 8 15.5 2.5 22Z' transform='matrix(-1 0 0 1 60 0)'/%3E%3C/svg%3E") right top no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='20' viewBox='0 0 240 20' preserveAspectRatio='none'%3E%3Cpath fill='%23F4F1EA' d='M0 5C20 6 34 3 56 3C84 3 96 6.5 122 6C150 5.5 160 2.4 186 2.4C210 2.4 222 4 240 5V12C224 10.5 210 13 192 13.4C170 14 160 11.5 140 11.5C112 11.5 104 14.6 80 14.6C56 14.6 40 11 22 11C14 11 6 11.3 0 12Z'/%3E%3C/svg%3E") center top / calc(100% - 118px) 20px no-repeat; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html.ny::before, .ny .bg::before { animation: ny-far 34s linear infinite; }
+  html.ny::after, .ny .bg::after { animation: ny-near 26s linear infinite; }
+  .ny body::after, .ny #app::after { animation: ny-lamp 2.8s ease-in-out infinite alternate; }
+  /* поверх страницы открыта игра или шторка — тему не видно, а под размытием шторки мигание дорогое: всё стоит */
+  html.ny.dk-lock::before, html.ny.dk-lock::after, html.ny.sheet-lock::before, html.ny.sheet-lock::after,
+  html.ny.dk-lock body::after, html.ny.sheet-lock body::after { animation-play-state: paused; }
+}
+@keyframes ny-far { 50% { transform: translate3d(8px, 210px, 0); } to { transform: translate3d(0, 420px, 0); } }
+@keyframes ny-near { 25% { transform: translate3d(-8px, 140px, 0); } 75% { transform: translate3d(8px, 420px, 0); } to { transform: translate3d(0, 560px, 0); } }
+@keyframes ny-lamp { from { opacity: 1; } to { opacity: .42; } }

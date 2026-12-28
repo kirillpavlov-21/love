@@ -225,6 +225,12 @@ Soft, generous corners that grow with the object: 12px for small controls, 16px 
 ### Card Game «Куда пойдём?»
 The signature interaction, in two parts. On the home, a Surface panel (24px radius, soft accent glow top-right) holds the title in Display, a fan of three tilted photo thumbnails, two rows of pill chips (with whom; when), one full-width primary «Листать 10 карточек». The button opens a full-screen game over the page: ✕, a 6px accent progress bar and «3 из 10» on top; one full-bleed photo card with a dark gradient foot, the photo credit in 10px, the name in Display and one fact line; round ✕ (Surface, hairline) and ♥ (accent) below. Dragging right shows a green «Хочу» stamp, left a pink «Не то»; past 90px the card flies off. After ten cards a result screen shows «Сегодня — сюда»: one large pick and two spares, «Ещё 10 карточек» and «Всё сохранённое». Back closes the game.
 
+### New Year Theme (seasonal)
+`assets/newyear.css`, switched on by `assets/shared.js` on the same days as the «Новый год» hint (`HINT_WHEN.newyear`, 1 December to 10 January, Moscow time); outside the season the file is not loaded. Three pieces, all behind or beside the content, none of them markup:
+- **Garland:** a thin wire along the top edge; bulbs alternate between Ink and `--accent`, so it follows the mode and adds no second hue. Only the accent bulbs breathe (2.8s).
+- **Snow:** two soft layers of Ink dots behind the content, moved with `transform` only. Paused under the card game and sheets; not drawn when the visitor prefers reduced motion. It replaces the rising dots in an invitation.
+- **Snow on the card:** a thin uneven strip on the top edge of the first deck card. Only there: snow on every card or button turns cute.
+
 ## Do's and Don'ts
 
 ### Do:

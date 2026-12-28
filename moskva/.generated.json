@@ -11,7 +11,7 @@
    "lastmod": "2026-12-28"
   },
   "moskva/svidanie/index.html": {
-   "sha": "32e2fe54456c93bb",
+   "sha": "d3e6c307b447490d",
    "lastmod": "2026-12-28"
   },
   "moskva/pervoe-svidanie/index.html": {
@@ -27,19 +27,19 @@
    "lastmod": "2026-12-28"
   },
   "moskva/devichnik/index.html": {
-   "sha": "f217882eef870f91",
+   "sha": "f9050a498b9379c1",
    "lastmod": "2026-12-28"
   },
   "moskva/segodnya/index.html": {
-   "sha": "de04583109c57363",
+   "sha": "0c9858cc1d325a36",
    "lastmod": "2026-12-28"
   },
   "moskva/vyhodnye/index.html": {
-   "sha": "7abfe3942be0c3a8",
+   "sha": "404175b6238c8858",
    "lastmod": "2026-12-28"
   },
   "moskva/vecherom-posle-raboty/index.html": {
-   "sha": "485fd62dad925f10",
+   "sha": "9c2c863c2fc227a6",
    "lastmod": "2026-12-28"
   },
   "moskva/pozdno-vecherom/index.html": {
@@ -51,11 +51,11 @@
    "lastmod": "2026-12-28"
   },
   "moskva/novyj-god/index.html": {
-   "sha": "0507d2073630359d",
+   "sha": "4e57a28b0925f298",
    "lastmod": "2026-12-28"
   },
   "moskva/katki/index.html": {
-   "sha": "4c4f15a7696a74c6",
+   "sha": "bc3b13d566a68eea",
    "lastmod": "2026-12-28"
   },
   "moskva/osen/index.html": {
@@ -63,7 +63,7 @@
    "lastmod": "2026-12-28"
   },
   "moskva/zima/index.html": {
-   "sha": "4219897381a5aa61",
+   "sha": "a5f891e22f3973a2",
    "lastmod": "2026-12-28"
   },
   "moskva/restorany/index.html": {
@@ -87,7 +87,7 @@
    "lastmod": "2026-12-28"
   },
   "moskva/teatry/index.html": {
-   "sha": "c3311a8f7547fe3a",
+   "sha": "4e3ff8daff73cbc0",
    "lastmod": "2026-12-28"
   },
   "moskva/kvesty/index.html": {
@@ -111,19 +111,19 @@
    "lastmod": "2026-12-27"
   },
   "moskva/koncerty/index.html": {
-   "sha": "16cfcc8db584d842",
+   "sha": "36148dc8344302b1",
    "lastmod": "2026-12-28"
   },
   "moskva/spektakli/index.html": {
-   "sha": "3a9bd00049dc4cbe",
+   "sha": "820b701fee732da0",
    "lastmod": "2026-12-28"
   },
   "moskva/vystavki/index.html": {
-   "sha": "1eb959f8e88f300e",
+   "sha": "0c253c3bf48b3546",
    "lastmod": "2026-12-28"
   },
   "moskva/stendap/index.html": {
-   "sha": "210b6af3e6c27909",
+   "sha": "d7eacd217de2d20f",
    "lastmod": "2026-12-28"
   },
   "moskva/futbol/index.html": {
@@ -547,7 +547,7 @@
    "lastmod": "2026-12-27"
   },
   "moskva/index.html": {
-   "sha": "7df4f2d53ca0069e",
+   "sha": "e0a25e7320c61c58",
    "lastmod": "2026-12-28"
   },
   "moskva/m/16-tonn/index.html": {
@@ -2967,8 +2967,8 @@
    "lastmod": "2026-12-27"
   },
   "moskva/m/moskovskaya-operetta/index.html": {
-   "sha": "80f517fbbe4b229d",
-   "lastmod": "2026-12-27"
+   "sha": "b14fc147f052adab",
+   "lastmod": "2026-12-28"
   },
   "moskva/m/moskovskiy-kerling-klub/index.html": {
    "sha": "3d077a5d0b7413f0",
@@ -4011,8 +4011,8 @@
    "lastmod": "2026-12-27"
   },
   "moskva/m/sovremennik/index.html": {
-   "sha": "0d33015df20103e5",
-   "lastmod": "2026-12-27"
+   "sha": "27d1c88138bdc560",
+   "lastmod": "2026-12-28"
   },
   "moskva/m/spletni/index.html": {
    "sha": "99b0d6acf69e932d",
@@ -4179,8 +4179,8 @@
    "lastmod": "2026-12-27"
   },
   "moskva/m/teatr-pushkina/index.html": {
-   "sha": "39adaf8331b03f3c",
-   "lastmod": "2026-12-27"
+   "sha": "c81eb09a8fcc1628",
+   "lastmod": "2026-12-28"
   },
   "moskva/m/teatr-rossiyskoy-armii/index.html": {
    "sha": "ba88089dc9c5479d",
@@ -4459,7 +4459,7 @@
    "lastmod": "2026-12-27"
   },
   "moskva/m/vakhtangov/index.html": {
-   "sha": "2dd05371cd066c74",
+   "sha": "968cb3267c8e083f",
    "lastmod": "2026-12-28"
   },
   "moskva/m/valdo/index.html": {
@@ -4829,31 +4829,31 @@
  },
  "static": {
   "start.html": {
-   "sha": "16f41910c1f20eb4",
+   "sha": "c3a8fea1b938c3c8",
    "lastmod": "2026-12-28"
   },
   "start.html?m=guys": {
-   "sha": "429ada9667b0cd19",
+   "sha": "16c7481a81f9c5dc",
    "lastmod": "2026-12-28"
   },
   "start.html?m=girls": {
-   "sha": "429ada9667b0cd19",
+   "sha": "16c7481a81f9c5dc",
    "lastmod": "2026-12-28"
   },
   "start.html?city=spb": {
-   "sha": "3af97eb4a835f82d",
+   "sha": "cce1b6cd827b143f",
    "lastmod": "2026-12-28"
   },
   "partners.html": {
-   "sha": "d82e0468e162a26b",
+   "sha": "6111c4156f1f870c",
    "lastmod": "2026-12-28"
   },
   "rules.html": {
-   "sha": "17b2bcf85bb8dad4",
+   "sha": "15b0e3dfa042838b",
    "lastmod": "2026-12-28"
   },
   "privacy.html": {
-   "sha": "17b834dcc8aa4390",
+   "sha": "8e110646fad6607c",
    "lastmod": "2026-12-28"
   }
  }
