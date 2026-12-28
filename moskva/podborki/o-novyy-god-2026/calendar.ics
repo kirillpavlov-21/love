@@ -1,0 +1,629 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//kuda-idem//scripts/build-seo.mjs//RU
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Куда идём? · Новогодние выходные
+X-WR-CALDESC:События из подборки «Новогодние в
+ ыходные» в Москве.
+X-WR-TIMEZONE:Europe/Moscow
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+X-PUBLISHED-TTL:PT12H
+BEGIN:VTIMEZONE
+TZID:Europe/Moscow
+BEGIN:STANDARD
+DTSTART:19700101T000000
+TZOFFSETFROM:+0300
+TZOFFSETTO:+0300
+TZNAME:MSK
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:ev-puteshestvie-v-rozhdestvo-20261211@kirillpavlov-21.github.io
+DTSTAMP:20261214T000000Z
+DTSTART;VALUE=DATE:20261211
+DTEND;VALUE=DATE:20270111
+SUMMARY:Путешествие в Рождество · бесплатно
+LOCATION:Манежная площадь и центр города\, Ма
+ нежная пл.
+GEO:55.755831;37.614500
+DESCRIPTION:Городской фестиваль: ярмарки на Ма
+ нежной\, Тверской и площади Революции\, ё
+ лки\, карусели и горячая еда. В праздники 
+ открыто с 10:00 до 21:00.\nБесплатно\nБилеты и 
+ подробности: https://zima.mos.ru/puteshestvie-v-rozhdestvo/\nП
+ озвать друзей — в «Куда идём?»: https://kirillpav
+ lov-21.github.io/love/start.html?event=ev-puteshestvie-v-rozhdestvo-202612
+ 11&m=date
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-puteshestvie
+ -v-rozhdestvo-20261211&m=date
+CATEGORIES:Фестиваль
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ev-orfey-i-evridika-ledovoe-shou-tatyany-20261218-20261228@kirillpavlov
+ -21.github.io
+DTSTAMP:20261214T000000Z
+DTSTART;VALUE=DATE:20261228
+DTEND;VALUE=DATE:20261229
+SUMMARY:Орфей и Эвридика. Ледовое шоу Татьян
+ ы Навки
+LOCATION:Мегаспорт\, Ходынский бул.\, 3
+GEO:55.786572;37.539894
+DESCRIPTION:Новогоднее ледовое шоу по мифу об 
+ Орфее: Кацалапов\, Синицина\, Загитова\, С
+ отникова\, видеопроекции и большие декор
+ ации. Есть дневные показы.\n1 500–7 000 ₽\, 0+
+ \nБилеты и подробности: https://navka.show/shows/orfey-e
+ vridika\nПозвать друзей — в «Куда идём?»: https:
+ //kirillpavlov-21.github.io/love/start.html?event=ev-orfey-i-evridika-ledo
+ voe-shou-tatyany-20261218&m=date
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-orfey-i-evri
+ dika-ledovoe-shou-tatyany-20261218&m=date
+CATEGORIES:Шоу
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ev-ostrov-mechty-novogodnyaya-programma-20261228-20261228@kirillpavlov-
+ 21.github.io
+DTSTAMP:20261214T000000Z
+DTSTART;VALUE=DATE:20261228
+DTEND;VALUE=DATE:20261229
+SUMMARY:Новогодняя программа «Острова мечты
+ » · бесплатно
+LOCATION:Остров мечты\, пр. Андропова\, 1
+GEO:55.691729;37.678789
+DESCRIPTION:Праздник под куполом\, где тепло в 
+ любой мороз. Со 2 по 6 января с 15:00 до 22:00 на
+ д площадью летают светящиеся фигуры. Вхо
+ д в променад свободный.\nБесплатно\nБилет
+ ы и подробности: https://dreamisland.ru/events/novogodnyaya-p
+ rogramma-v-ostrove-mechty-2027\nПозвать друзей — в «Ку
+ да идём?»: https://kirillpavlov-21.github.io/love/start.html?event=
+ ev-ostrov-mechty-novogodnyaya-programma-20261228&m=date
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-ostrov-mecht
+ y-novogodnyaya-programma-20261228&m=date
+CATEGORIES:Фестиваль
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ev-orfey-i-evridika-ledovoe-shou-tatyany-20261218-20261229@kirillpavlov
+ -21.github.io
+DTSTAMP:20261214T000000Z
+DTSTART;VALUE=DATE:20261229
+DTEND;VALUE=DATE:20261230
+SUMMARY:Орфей и Эвридика. Ледовое шоу Татьян
+ ы Навки
+LOCATION:Мегаспорт\, Ходынский бул.\, 3
+GEO:55.786572;37.539894
+DESCRIPTION:Новогоднее ледовое шоу по мифу об 
+ Орфее: Кацалапов\, Синицина\, Загитова\, С
+ отникова\, видеопроекции и большие декор
+ ации. Есть дневные показы.\n1 500–7 000 ₽\, 0+
+ \nБилеты и подробности: https://navka.show/shows/orfey-e
+ vridika\nПозвать друзей — в «Куда идём?»: https:
+ //kirillpavlov-21.github.io/love/start.html?event=ev-orfey-i-evridika-ledo
+ voe-shou-tatyany-20261218&m=date
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-orfey-i-evri
+ dika-ledovoe-shou-tatyany-20261218&m=date
+CATEGORIES:Шоу
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ev-ostrov-mechty-novogodnyaya-programma-20261228-20261229@kirillpavlov-
+ 21.github.io
+DTSTAMP:20261214T000000Z
+DTSTART;VALUE=DATE:20261229
+DTEND;VALUE=DATE:20261230
+SUMMARY:Новогодняя программа «Острова мечты
+ » · бесплатно
+LOCATION:Остров мечты\, пр. Андропова\, 1
+GEO:55.691729;37.678789
+DESCRIPTION:Праздник под куполом\, где тепло в 
+ любой мороз. Со 2 по 6 января с 15:00 до 22:00 на
+ д площадью летают светящиеся фигуры. Вхо
+ д в променад свободный.\nБесплатно\nБилет
+ ы и подробности: https://dreamisland.ru/events/novogodnyaya-p
+ rogramma-v-ostrove-mechty-2027\nПозвать друзей — в «Ку
+ да идём?»: https://kirillpavlov-21.github.io/love/start.html?event=
+ ev-ostrov-mechty-novogodnyaya-programma-20261228&m=date
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-ostrov-mecht
+ y-novogodnyaya-programma-20261228&m=date
+CATEGORIES:Фестиваль
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ev-ledovaya-moskva-shkola-volshebstva-20261230@kirillpavlov-21.github.i
+ o
+DTSTAMP:20261214T000000Z
+DTSTART;VALUE=DATE:20261230
+DTEND;VALUE=DATE:20270111
+SUMMARY:Ледовая Москва. Школа Волшебства
+LOCATION:Поклонная гора\, пл. Победы\, Поклонн
+ ая гора
+GEO:55.734015;37.516988
+DESCRIPTION:Городок изо льда на Поклонной горе
+ : скульптуры\, горки и шоу со ста актёрами
+ . Вход с 11:30 до 22:00\, 31 декабря площадка зак
+ рывается в 21:00.\n1 000–1 500 ₽\nБилеты и подр
+ обности: https://www.icemoscow.info/\nПозвать друзей 
+ — в «Куда идём?»: https://kirillpavlov-21.github.io/love/star
+ t.html?event=ev-ledovaya-moskva-shkola-volshebstva-20261230&m=date
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-ledovaya-mos
+ kva-shkola-volshebstva-20261230&m=date
+CATEGORIES:Фестиваль
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ev-orfey-i-evridika-ledovoe-shou-tatyany-20261218-20261230@kirillpavlov
+ -21.github.io
+DTSTAMP:20261214T000000Z
+DTSTART;VALUE=DATE:20261230
+DTEND;VALUE=DATE:20261231
+SUMMARY:Орфей и Эвридика. Ледовое шоу Татьян
+ ы Навки
+LOCATION:Мегаспорт\, Ходынский бул.\, 3
+GEO:55.786572;37.539894
+DESCRIPTION:Новогоднее ледовое шоу по мифу об 
+ Орфее: Кацалапов\, Синицина\, Загитова\, С
+ отникова\, видеопроекции и большие декор
+ ации. Есть дневные показы.\n1 500–7 000 ₽\, 0+
+ \nБилеты и подробности: https://navka.show/shows/orfey-e
+ vridika\nПозвать друзей — в «Куда идём?»: https:
+ //kirillpavlov-21.github.io/love/start.html?event=ev-orfey-i-evridika-ledo
+ voe-shou-tatyany-20261218&m=date
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-orfey-i-evri
+ dika-ledovoe-shou-tatyany-20261218&m=date
+CATEGORIES:Шоу
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ev-ostrov-mechty-novogodnyaya-programma-20261228-20261230@kirillpavlov-
+ 21.github.io
+DTSTAMP:20261214T000000Z
+DTSTART;VALUE=DATE:20261230
+DTEND;VALUE=DATE:20261231
+SUMMARY:Новогодняя программа «Острова мечты
+ » · бесплатно
+LOCATION:Остров мечты\, пр. Андропова\, 1
+GEO:55.691729;37.678789
+DESCRIPTION:Праздник под куполом\, где тепло в 
+ любой мороз. Со 2 по 6 января с 15:00 до 22:00 на
+ д площадью летают светящиеся фигуры. Вхо
+ д в променад свободный.\nБесплатно\nБилет
+ ы и подробности: https://dreamisland.ru/events/novogodnyaya-p
+ rogramma-v-ostrove-mechty-2027\nПозвать друзей — в «Ку
+ да идём?»: https://kirillpavlov-21.github.io/love/start.html?event=
+ ev-ostrov-mechty-novogodnyaya-programma-20261228&m=date
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-ostrov-mecht
+ y-novogodnyaya-programma-20261228&m=date
+CATEGORIES:Фестиваль
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ev-orfey-i-evridika-ledovoe-shou-tatyany-20261218-20261231@kirillpavlov
+ -21.github.io
+DTSTAMP:20261214T000000Z
+DTSTART;VALUE=DATE:20261231
+DTEND;VALUE=DATE:20270101
+SUMMARY:Орфей и Эвридика. Ледовое шоу Татьян
+ ы Навки
+LOCATION:Мегаспорт\, Ходынский бул.\, 3
+GEO:55.786572;37.539894
+DESCRIPTION:Новогоднее ледовое шоу по мифу об 
+ Орфее: Кацалапов\, Синицина\, Загитова\, С
+ отникова\, видеопроекции и большие декор
+ ации. Есть дневные показы.\n1 500–7 000 ₽\, 0+
+ \nБилеты и подробности: https://navka.show/shows/orfey-e
+ vridika\nПозвать друзей — в «Куда идём?»: https:
+ //kirillpavlov-21.github.io/love/start.html?event=ev-orfey-i-evridika-ledo
+ voe-shou-tatyany-20261218&m=date
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-orfey-i-evri
+ dika-ledovoe-shou-tatyany-20261218&m=date
+CATEGORIES:Шоу
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ev-novogodniy-seans-katok-vdnkh-20261231-20261231@kirillpavlov-21.githu
+ b.io
+DTSTAMP:20261214T000000Z
+DTSTART;TZID=Europe/Moscow:20261231T213000
+DTEND;TZID=Europe/Moscow:20270101T013000
+SUMMARY:Новогодняя ночь на катке ВДНХ
+LOCATION:Каток на ВДНХ\, просп. Мира\, 119 (ВДНХ\, 
+ Главная аллея)
+GEO:55.832198;37.628017
+DESCRIPTION:Встретить Новый год на коньках: се
+ анс с праздничной программой с 21:30 до 02:30.
+  Билеты продают онлайн\, проверьте налич
+ ие заранее.\nБилеты и подробности: https://vdnh
+ .ru/katok/\nПозвать друзей — в «Куда идём?»: htt
+ ps://kirillpavlov-21.github.io/love/start.html?event=ev-novogodniy-seans-k
+ atok-vdnkh-20261231&m=date
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-novogodniy-s
+ eans-katok-vdnkh-20261231&m=date
+CATEGORIES:Вечеринка
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ev-novyy-god-2027-ritm-blyuz-kafe-20261231-20261231@kirillpavlov-21.git
+ hub.io
+DTSTAMP:20261214T000000Z
+DTSTART;TZID=Europe/Moscow:20261231T233000
+DTEND;TZID=Europe/Moscow:20270101T033000
+SUMMARY:Новый год 2027
+LOCATION:Ритм Блюз Кафе\, Староваганьковский 
+ пер.\, 19\, стр. 2
+GEO:55.751295;37.607229
+DESCRIPTION:Новогодняя ночь в клубе рядом с Кр
+ емлём: праздничное меню в цене билета\, ж
+ ивые каверы The Beatles\, «Браво» и «Секрета»\,
+  бой курантов.\nБилеты и подробности: https:/
+ /rhythm-blues-cafe.edinoepole.ru/widget/events/7577/event_seats\nПозв
+ ать друзей — в «Куда идём?»: https://kirillpavlov-21
+ .github.io/love/start.html?event=ev-novyy-god-2027-ritm-blyuz-kafe-2026123
+ 1&m=date
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-novyy-god-20
+ 27-ritm-blyuz-kafe-20261231&m=date
+CATEGORIES:Вечеринка
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ev-ostrov-mechty-novogodnyaya-programma-20261228-20270101@kirillpavlov-
+ 21.github.io
+DTSTAMP:20261214T000000Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:Новогодняя программа «Острова мечты
+ » · бесплатно
+LOCATION:Остров мечты\, пр. Андропова\, 1
+GEO:55.691729;37.678789
+DESCRIPTION:Праздник под куполом\, где тепло в 
+ любой мороз. Со 2 по 6 января с 15:00 до 22:00 на
+ д площадью летают светящиеся фигуры. Вхо
+ д в променад свободный.\nБесплатно\nБилет
+ ы и подробности: https://dreamisland.ru/events/novogodnyaya-p
+ rogramma-v-ostrove-mechty-2027\nПозвать друзей — в «Ку
+ да идём?»: https://kirillpavlov-21.github.io/love/start.html?event=
+ ev-ostrov-mechty-novogodnyaya-programma-20261228&m=date
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-ostrov-mecht
+ y-novogodnyaya-programma-20261228&m=date
+CATEGORIES:Фестиваль
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ev-orfey-i-evridika-ledovoe-shou-tatyany-20261218-20270102@kirillpavlov
+ -21.github.io
+DTSTAMP:20261214T000000Z
+DTSTART;VALUE=DATE:20270102
+DTEND;VALUE=DATE:20270103
+SUMMARY:Орфей и Эвридика. Ледовое шоу Татьян
+ ы Навки
+LOCATION:Мегаспорт\, Ходынский бул.\, 3
+GEO:55.786572;37.539894
+DESCRIPTION:Новогоднее ледовое шоу по мифу об 
+ Орфее: Кацалапов\, Синицина\, Загитова\, С
+ отникова\, видеопроекции и большие декор
+ ации. Есть дневные показы.\n1 500–7 000 ₽\, 0+
+ \nБилеты и подробности: https://navka.show/shows/orfey-e
+ vridika\nПозвать друзей — в «Куда идём?»: https:
+ //kirillpavlov-21.github.io/love/start.html?event=ev-orfey-i-evridika-ledo
+ voe-shou-tatyany-20261218&m=date
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-orfey-i-evri
+ dika-ledovoe-shou-tatyany-20261218&m=date
+CATEGORIES:Шоу
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ev-ostrov-mechty-novogodnyaya-programma-20261228-20270102@kirillpavlov-
+ 21.github.io
+DTSTAMP:20261214T000000Z
+DTSTART;VALUE=DATE:20270102
+DTEND;VALUE=DATE:20270103
+SUMMARY:Новогодняя программа «Острова мечты
+ » · бесплатно
+LOCATION:Остров мечты\, пр. Андропова\, 1
+GEO:55.691729;37.678789
+DESCRIPTION:Праздник под куполом\, где тепло в 
+ любой мороз. Со 2 по 6 января с 15:00 до 22:00 на
+ д площадью летают светящиеся фигуры. Вхо
+ д в променад свободный.\nБесплатно\nБилет
+ ы и подробности: https://dreamisland.ru/events/novogodnyaya-p
+ rogramma-v-ostrove-mechty-2027\nПозвать друзей — в «Ку
+ да идём?»: https://kirillpavlov-21.github.io/love/start.html?event=
+ ev-ostrov-mechty-novogodnyaya-programma-20261228&m=date
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-ostrov-mecht
+ y-novogodnyaya-programma-20261228&m=date
+CATEGORIES:Фестиваль
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ev-orfey-i-evridika-ledovoe-shou-tatyany-20261218-20270103@kirillpavlov
+ -21.github.io
+DTSTAMP:20261214T000000Z
+DTSTART;VALUE=DATE:20270103
+DTEND;VALUE=DATE:20270104
+SUMMARY:Орфей и Эвридика. Ледовое шоу Татьян
+ ы Навки
+LOCATION:Мегаспорт\, Ходынский бул.\, 3
+GEO:55.786572;37.539894
+DESCRIPTION:Новогоднее ледовое шоу по мифу об 
+ Орфее: Кацалапов\, Синицина\, Загитова\, С
+ отникова\, видеопроекции и большие декор
+ ации. Есть дневные показы.\n1 500–7 000 ₽\, 0+
+ \nБилеты и подробности: https://navka.show/shows/orfey-e
+ vridika\nПозвать друзей — в «Куда идём?»: https:
+ //kirillpavlov-21.github.io/love/start.html?event=ev-orfey-i-evridika-ledo
+ voe-shou-tatyany-20261218&m=date
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-orfey-i-evri
+ dika-ledovoe-shou-tatyany-20261218&m=date
+CATEGORIES:Шоу
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ev-ostrov-mechty-novogodnyaya-programma-20261228-20270103@kirillpavlov-
+ 21.github.io
+DTSTAMP:20261214T000000Z
+DTSTART;VALUE=DATE:20270103
+DTEND;VALUE=DATE:20270104
+SUMMARY:Новогодняя программа «Острова мечты
+ » · бесплатно
+LOCATION:Остров мечты\, пр. Андропова\, 1
+GEO:55.691729;37.678789
+DESCRIPTION:Праздник под куполом\, где тепло в 
+ любой мороз. Со 2 по 6 января с 15:00 до 22:00 на
+ д площадью летают светящиеся фигуры. Вхо
+ д в променад свободный.\nБесплатно\nБилет
+ ы и подробности: https://dreamisland.ru/events/novogodnyaya-p
+ rogramma-v-ostrove-mechty-2027\nПозвать друзей — в «Ку
+ да идём?»: https://kirillpavlov-21.github.io/love/start.html?event=
+ ev-ostrov-mechty-novogodnyaya-programma-20261228&m=date
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-ostrov-mecht
+ y-novogodnyaya-programma-20261228&m=date
+CATEGORIES:Фестиваль
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ev-frantsuzskoe-rozhdestvo-20270103-20270103@kirillpavlov-21.github.io
+DTSTAMP:20261214T000000Z
+DTSTART;TZID=Europe/Moscow:20270103T190000
+DTEND;TZID=Europe/Moscow:20270103T210000
+SUMMARY:Французское Рождество. Elena et les garçons
+LOCATION:Дом музыки\, Космодамианская наб.\, 52\
+ , стр. 8
+GEO:55.733249;37.646606
+DESCRIPTION:Песни на французском и зимние хиты
+  вроде Let It Snow и Last Christmas в джазовых аранжи
+ ровках. Небольшой зал\, хорошо для вечера
+  вдвоём.\n6+\nБилеты и подробности: https://www.mm
+ dm.ru/event/francuzskoe-rozhdestvo-gruppa-elena-et-les-garcons?event_pk=74
+ 79\nПозвать друзей — в «Куда идём?»: https://kir
+ illpavlov-21.github.io/love/start.html?event=ev-frantsuzskoe-rozhdestvo-20
+ 270103&m=date
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-frantsuzskoe
+ -rozhdestvo-20270103&m=date
+CATEGORIES:Концерт
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ev-orfey-i-evridika-ledovoe-shou-tatyany-20261218-20270104@kirillpavlov
+ -21.github.io
+DTSTAMP:20261214T000000Z
+DTSTART;VALUE=DATE:20270104
+DTEND;VALUE=DATE:20270105
+SUMMARY:Орфей и Эвридика. Ледовое шоу Татьян
+ ы Навки
+LOCATION:Мегаспорт\, Ходынский бул.\, 3
+GEO:55.786572;37.539894
+DESCRIPTION:Новогоднее ледовое шоу по мифу об 
+ Орфее: Кацалапов\, Синицина\, Загитова\, С
+ отникова\, видеопроекции и большие декор
+ ации. Есть дневные показы.\n1 500–7 000 ₽\, 0+
+ \nБилеты и подробности: https://navka.show/shows/orfey-e
+ vridika\nПозвать друзей — в «Куда идём?»: https:
+ //kirillpavlov-21.github.io/love/start.html?event=ev-orfey-i-evridika-ledo
+ voe-shou-tatyany-20261218&m=date
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-orfey-i-evri
+ dika-ledovoe-shou-tatyany-20261218&m=date
+CATEGORIES:Шоу
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ev-ostrov-mechty-novogodnyaya-programma-20261228-20270104@kirillpavlov-
+ 21.github.io
+DTSTAMP:20261214T000000Z
+DTSTART;VALUE=DATE:20270104
+DTEND;VALUE=DATE:20270105
+SUMMARY:Новогодняя программа «Острова мечты
+ » · бесплатно
+LOCATION:Остров мечты\, пр. Андропова\, 1
+GEO:55.691729;37.678789
+DESCRIPTION:Праздник под куполом\, где тепло в 
+ любой мороз. Со 2 по 6 января с 15:00 до 22:00 на
+ д площадью летают светящиеся фигуры. Вхо
+ д в променад свободный.\nБесплатно\nБилет
+ ы и подробности: https://dreamisland.ru/events/novogodnyaya-p
+ rogramma-v-ostrove-mechty-2027\nПозвать друзей — в «Ку
+ да идём?»: https://kirillpavlov-21.github.io/love/start.html?event=
+ ev-ostrov-mechty-novogodnyaya-programma-20261228&m=date
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-ostrov-mecht
+ y-novogodnyaya-programma-20261228&m=date
+CATEGORIES:Фестиваль
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ev-orfey-i-evridika-ledovoe-shou-tatyany-20261218-20270105@kirillpavlov
+ -21.github.io
+DTSTAMP:20261214T000000Z
+DTSTART;VALUE=DATE:20270105
+DTEND;VALUE=DATE:20270106
+SUMMARY:Орфей и Эвридика. Ледовое шоу Татьян
+ ы Навки
+LOCATION:Мегаспорт\, Ходынский бул.\, 3
+GEO:55.786572;37.539894
+DESCRIPTION:Новогоднее ледовое шоу по мифу об 
+ Орфее: Кацалапов\, Синицина\, Загитова\, С
+ отникова\, видеопроекции и большие декор
+ ации. Есть дневные показы.\n1 500–7 000 ₽\, 0+
+ \nБилеты и подробности: https://navka.show/shows/orfey-e
+ vridika\nПозвать друзей — в «Куда идём?»: https:
+ //kirillpavlov-21.github.io/love/start.html?event=ev-orfey-i-evridika-ledo
+ voe-shou-tatyany-20261218&m=date
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-orfey-i-evri
+ dika-ledovoe-shou-tatyany-20261218&m=date
+CATEGORIES:Шоу
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ev-ostrov-mechty-novogodnyaya-programma-20261228-20270105@kirillpavlov-
+ 21.github.io
+DTSTAMP:20261214T000000Z
+DTSTART;VALUE=DATE:20270105
+DTEND;VALUE=DATE:20270106
+SUMMARY:Новогодняя программа «Острова мечты
+ » · бесплатно
+LOCATION:Остров мечты\, пр. Андропова\, 1
+GEO:55.691729;37.678789
+DESCRIPTION:Праздник под куполом\, где тепло в 
+ любой мороз. Со 2 по 6 января с 15:00 до 22:00 на
+ д площадью летают светящиеся фигуры. Вхо
+ д в променад свободный.\nБесплатно\nБилет
+ ы и подробности: https://dreamisland.ru/events/novogodnyaya-p
+ rogramma-v-ostrove-mechty-2027\nПозвать друзей — в «Ку
+ да идём?»: https://kirillpavlov-21.github.io/love/start.html?event=
+ ev-ostrov-mechty-novogodnyaya-programma-20261228&m=date
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-ostrov-mecht
+ y-novogodnyaya-programma-20261228&m=date
+CATEGORIES:Фестиваль
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ev-jazz-christmas-20270106-20270106@kirillpavlov-21.github.io
+DTSTAMP:20261214T000000Z
+DTSTART;TZID=Europe/Moscow:20270106T190000
+DTEND;TZID=Europe/Moscow:20270106T210000
+SUMMARY:Jazz Christmas. Джазовое Рождество
+LOCATION:Дом музыки\, Космодамианская наб.\, 52\
+ , стр. 8
+GEO:55.733249;37.646606
+DESCRIPTION:Рождественский вечер с джазовым с
+ екстетом: Виктория Каунова и Илья Морозо
+ в играют и поют знакомые праздничные ста
+ ндарты.\n12+\nБилеты и подробности: https://www.mm
+ dm.ru/event/jazz-christmas-viktoriya-kaunova-i-ilya-morozov-dzhazovoe-rozh
+ destvo?event_pk=7456\nПозвать друзей — в «Куда идё
+ м?»: https://kirillpavlov-21.github.io/love/start.html?event=ev-jazz-chr
+ istmas-20270106&m=date
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-jazz-christm
+ as-20270106&m=date
+CATEGORIES:Концерт
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ev-zimnee-tango-20270106-20270106@kirillpavlov-21.github.io
+DTSTAMP:20261214T000000Z
+DTSTART;TZID=Europe/Moscow:20270106T200000
+DTEND;TZID=Europe/Moscow:20270106T220000
+SUMMARY:Зимнее танго
+LOCATION:Дом музыки\, Космодамианская наб.\, 52\
+ , стр. 8
+GEO:55.733249;37.646606
+DESCRIPTION:Аргентинское танго на сцене: пары 
+ танцуют под живой оркестр Solo Tango Orquesta. Кр
+ асивый повод нарядиться в каникулы.\n12+\nБ
+ илеты и подробности: https://www.mmdm.ru/event/zimnee-tan
+ go-den-i-2?event_pk=7512\nПозвать друзей — в «Куда и
+ дём?»: https://kirillpavlov-21.github.io/love/start.html?event=ev-zimn
+ ee-tango-20270106&m=date
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-zimnee-tango
+ -20270106&m=date
+CATEGORIES:Концерт
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ev-nochnoe-katanie-vdnkh-20270106-20270106@kirillpavlov-21.github.io
+DTSTAMP:20261214T000000Z
+DTSTART;TZID=Europe/Moscow:20270106T234500
+DTEND;TZID=Europe/Moscow:20270107T014500
+SUMMARY:Ночное катание на ВДНХ
+LOCATION:Каток на ВДНХ\, просп. Мира\, 119 (ВДНХ\, 
+ Главная аллея)
+GEO:55.832198;37.628017
+DESCRIPTION:Каток открывают на ночь: вход с 23:45\
+ , кататься можно до трёх утра. Билеты поя
+ вляются за две недели до сеанса.\nБилеты 
+ и подробности: https://vdnh.ru/news/5354/\nПозвать др
+ узей — в «Куда идём?»: https://kirillpavlov-21.github.io/
+ love/start.html?event=ev-nochnoe-katanie-vdnkh-20270106&m=date
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-nochnoe-kata
+ nie-vdnkh-20270106&m=date
+CATEGORIES:Спорт
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ev-nochnoe-katanie-vdnkh-20270106-20270123@kirillpavlov-21.github.io
+DTSTAMP:20261214T000000Z
+DTSTART;TZID=Europe/Moscow:20270123T234500
+DTEND;TZID=Europe/Moscow:20270124T014500
+SUMMARY:Ночное катание на ВДНХ
+LOCATION:Каток на ВДНХ\, просп. Мира\, 119 (ВДНХ\, 
+ Главная аллея)
+GEO:55.832198;37.628017
+DESCRIPTION:Каток открывают на ночь: вход с 23:45\
+ , кататься можно до трёх утра. Билеты поя
+ вляются за две недели до сеанса.\nБилеты 
+ и подробности: https://vdnh.ru/news/5354/\nПозвать др
+ узей — в «Куда идём?»: https://kirillpavlov-21.github.io/
+ love/start.html?event=ev-nochnoe-katanie-vdnkh-20270106&m=date
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-nochnoe-kata
+ nie-vdnkh-20270106&m=date
+CATEGORIES:Спорт
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ev-nochnoe-katanie-vdnkh-20270106-20270213@kirillpavlov-21.github.io
+DTSTAMP:20261214T000000Z
+DTSTART;TZID=Europe/Moscow:20270213T234500
+DTEND;TZID=Europe/Moscow:20270214T014500
+SUMMARY:Ночное катание на ВДНХ
+LOCATION:Каток на ВДНХ\, просп. Мира\, 119 (ВДНХ\, 
+ Главная аллея)
+GEO:55.832198;37.628017
+DESCRIPTION:Каток открывают на ночь: вход с 23:45\
+ , кататься можно до трёх утра. Билеты поя
+ вляются за две недели до сеанса.\nБилеты 
+ и подробности: https://vdnh.ru/news/5354/\nПозвать др
+ узей — в «Куда идём?»: https://kirillpavlov-21.github.io/
+ love/start.html?event=ev-nochnoe-katanie-vdnkh-20270106&m=date
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-nochnoe-kata
+ nie-vdnkh-20270106&m=date
+CATEGORIES:Спорт
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,709 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//kuda-idem//scripts/build-seo.mjs//RU
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Куда идём? · Новогодние выходные
+X-WR-CALDESC:События из подборки «Новогодние в
+ ыходные» в Петербурге.
+X-WR-TIMEZONE:Europe/Moscow
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+X-PUBLISHED-TTL:PT12H
+BEGIN:VTIMEZONE
+TZID:Europe/Moscow
+BEGIN:STANDARD
+DTSTART:19700101T000000
+TZOFFSETFROM:+0300
+TZOFFSETTO:+0300
+TZNAME:MSK
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:ev-spb-rozhdestvenskaya-yarmarka-20261212@kirillpavlov-21.github.io
+DTSTAMP:20261214T000000Z
+DTSTART;VALUE=DATE:20261212
+DTEND;VALUE=DATE:20270111
+SUMMARY:Рождественская ярмарка · бесплатно
+LOCATION:Манежная площадь\, Манежная пл.
+GEO:59.935927;30.339899
+DESCRIPTION:Главная зимняя ярмарка города: дом
+ ики с едой и подарками на Манежной и Моск
+ овской\, ледовая горка на Дворцовой. Вход
+  свободный.\nБесплатно\nБилеты и подробно
+ сти: https://visit-petersburg.ru/event/ezhegodnaya-rozhdestvenskaya-yar
+ marka-v-sankt-peterburge-2026/\nПозвать друзей — в «Ку
+ да идём?»: https://kirillpavlov-21.github.io/love/start.html?event=
+ ev-spb-rozhdestvenskaya-yarmarka-20261212&m=date&city=spb
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-spb-rozhdest
+ venskaya-yarmarka-20261212&m=date&city=spb
+CATEGORIES:Фестиваль
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ev-spb-novogodniy-bazar-novaya-gollandiya-20261219@kirillpavlov-21.gith
+ ub.io
+DTSTAMP:20261214T000000Z
+DTSTART;VALUE=DATE:20261219
+DTEND;VALUE=DATE:20270111
+SUMMARY:Новогодний базар на Новой Голландии 
+ · бесплатно
+LOCATION:Новая Голландия\, наб. Адмиралтейско
+ го канала\, 2
+GEO:59.929643;30.289633
+DESCRIPTION:Ёлка\, уличные очаги\, глинтвейн и в
+ ыпечка во дворе «Бутылки»\, рядом каток. 
+ Обычно с 12:00 до 21:00\, 31 декабря — до 19:00.\nБе
+ сплатно\nБилеты и подробности: https://www.newhol
+ landsp.ru/events/new-year/new-year-market-2026-2027/\nПозвать др
+ узей — в «Куда идём?»: https://kirillpavlov-21.github.io/
+ love/start.html?event=ev-spb-novogodniy-bazar-novaya-gollandiya-20261219&m
+ =date&city=spb
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-spb-novogodn
+ iy-bazar-novaya-gollandiya-20261219&m=date&city=spb
+CATEGORIES:Фестиваль
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ev-spb-korolevstvo-shchelkunchika-kronshtadt-20261225@kirillpavlov-21.g
+ ithub.io
+DTSTAMP:20261214T000000Z
+DTSTART;VALUE=DATE:20261225
+DTEND;VALUE=DATE:20270114
+SUMMARY:Фестиваль света «Королевство Щелкун
+ чика» · бесплатно
+LOCATION:Якорная площадь\, Кронштадт\, Кроншт
+ адт\, Якорная площадь\, 1
+GEO:59.991756;29.777479
+DESCRIPTION:Тринадцать световых фотозон у Мор
+ ского собора с 16:00 и большое мультимедий
+ ное шоу с 18:00. В новогоднюю ночь — до трёх
+  утра.\nБесплатно\, 0+\nБилеты и подробност
+ и: https://www.gov.spb.ru/gov/otrasl/c_tourism/news/324543/\nПозват
+ ь друзей — в «Куда идём?»: https://kirillpavlov-21.git
+ hub.io/love/start.html?event=ev-spb-korolevstvo-shchelkunchika-kronshtadt-
+ 20261225&m=date&city=spb
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-spb-korolevs
+ tvo-shchelkunchika-kronshtadt-20261225&m=date&city=spb
+CATEGORIES:Фестиваль
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ev-spb-chudo-v-butylke-20261228-20261228@kirillpavlov-21.github.io
+DTSTAMP:20261214T000000Z
+DTSTART;TZID=Europe/Moscow:20261228T190000
+DTEND;TZID=Europe/Moscow:20261228T213000
+SUMMARY:Чудо в Бутылке · бесплатно
+LOCATION:Новая Голландия\, наб. Адмиралтейско
+ го канала\, 2
+GEO:59.929643;30.289633
+DESCRIPTION:Сорокаминутная музыкальная сказк
+ а под открытым небом. Бесплатно\, но толь
+ ко по регистрации\, и мест почти не остал
+ ось: проверьте перед выходом.\nБесплатно\
+ nБилеты и подробности: https://www.newhollandsp.ru/event
+ s/new-year/new-year-miracle/\nПозвать друзей — в «Куд
+ а идём?»: https://kirillpavlov-21.github.io/love/start.html?event=ev
+ -spb-chudo-v-butylke-20261228&m=date&city=spb
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-spb-chudo-v-
+ butylke-20261228&m=date&city=spb
+CATEGORIES:Спектакль
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ev-spb-gde-zimuet-mukhomor-20261226-20261229@kirillpavlov-21.github.io
+DTSTAMP:20261214T000000Z
+DTSTART;TZID=Europe/Moscow:20261229T120000
+DTEND;TZID=Europe/Moscow:20261229T160000
+SUMMARY:Где зимует мухомор
+LOCATION:Севкабель Порт\, Кожевенная линия\, 40
+ Б
+GEO:59.924126;30.240923
+DESCRIPTION:Фестиваль про грибы и зиму у залив
+ а: на ярмарку пускают свободно\, на выста
+ вку настоящих грибов нужен билет. С 12:00 д
+ о 20:00\, 31 декабря до 17:00.\nБилеты и подробно
+ сти: https://sevcableport.ru/afisha/novogodnij-festival-gde-zimuet-muho
+ mor/\nПозвать друзей — в «Куда идём?»: https://k
+ irillpavlov-21.github.io/love/start.html?event=ev-spb-gde-zimuet-mukhomor-
+ 20261226&m=date&city=spb
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-spb-gde-zimu
+ et-mukhomor-20261226&m=date&city=spb
+CATEGORIES:Фестиваль
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ev-spb-chudo-v-butylke-20261228-20261229@kirillpavlov-21.github.io
+DTSTAMP:20261214T000000Z
+DTSTART;TZID=Europe/Moscow:20261229T190000
+DTEND;TZID=Europe/Moscow:20261229T213000
+SUMMARY:Чудо в Бутылке · бесплатно
+LOCATION:Новая Голландия\, наб. Адмиралтейско
+ го канала\, 2
+GEO:59.929643;30.289633
+DESCRIPTION:Сорокаминутная музыкальная сказк
+ а под открытым небом. Бесплатно\, но толь
+ ко по регистрации\, и мест почти не остал
+ ось: проверьте перед выходом.\nБесплатно\
+ nБилеты и подробности: https://www.newhollandsp.ru/event
+ s/new-year/new-year-miracle/\nПозвать друзей — в «Куд
+ а идём?»: https://kirillpavlov-21.github.io/love/start.html?event=ev
+ -spb-chudo-v-butylke-20261228&m=date&city=spb
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-spb-chudo-v-
+ butylke-20261228&m=date&city=spb
+CATEGORIES:Спектакль
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ev-spb-gde-zimuet-mukhomor-20261226-20261230@kirillpavlov-21.github.io
+DTSTAMP:20261214T000000Z
+DTSTART;TZID=Europe/Moscow:20261230T120000
+DTEND;TZID=Europe/Moscow:20261230T160000
+SUMMARY:Где зимует мухомор
+LOCATION:Севкабель Порт\, Кожевенная линия\, 40
+ Б
+GEO:59.924126;30.240923
+DESCRIPTION:Фестиваль про грибы и зиму у залив
+ а: на ярмарку пускают свободно\, на выста
+ вку настоящих грибов нужен билет. С 12:00 д
+ о 20:00\, 31 декабря до 17:00.\nБилеты и подробно
+ сти: https://sevcableport.ru/afisha/novogodnij-festival-gde-zimuet-muho
+ mor/\nПозвать друзей — в «Куда идём?»: https://k
+ irillpavlov-21.github.io/love/start.html?event=ev-spb-gde-zimuet-mukhomor-
+ 20261226&m=date&city=spb
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-spb-gde-zimu
+ et-mukhomor-20261226&m=date&city=spb
+CATEGORIES:Фестиваль
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ev-spb-gde-zimuet-mukhomor-20261226-20261231@kirillpavlov-21.github.io
+DTSTAMP:20261214T000000Z
+DTSTART;TZID=Europe/Moscow:20261231T120000
+DTEND;TZID=Europe/Moscow:20261231T160000
+SUMMARY:Где зимует мухомор
+LOCATION:Севкабель Порт\, Кожевенная линия\, 40
+ Б
+GEO:59.924126;30.240923
+DESCRIPTION:Фестиваль про грибы и зиму у залив
+ а: на ярмарку пускают свободно\, на выста
+ вку настоящих грибов нужен билет. С 12:00 д
+ о 20:00\, 31 декабря до 17:00.\nБилеты и подробно
+ сти: https://sevcableport.ru/afisha/novogodnij-festival-gde-zimuet-muho
+ mor/\nПозвать друзей — в «Куда идём?»: https://k
+ irillpavlov-21.github.io/love/start.html?event=ev-spb-gde-zimuet-mukhomor-
+ 20261226&m=date&city=spb
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-spb-gde-zimu
+ et-mukhomor-20261226&m=date&city=spb
+CATEGORIES:Фестиваль
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ev-spb-new-year-house-party-machty-20261231-20261231@kirillpavlov-21.gi
+ thub.io
+DTSTAMP:20261214T000000Z
+DTSTART;TZID=Europe/Moscow:20261231T230000
+DTEND;TZID=Europe/Moscow:20270101T030000
+SUMMARY:New Year House Party
+LOCATION:Клуб «Мачты»\, Севкабель Порт\, Кожев
+ енная линия\, 34
+GEO:59.923033;30.243958
+DESCRIPTION:Новогодняя ночь под хаус у воды: ве
+ черинка в портовом клубе с одиннадцати в
+ ечера до утра.\nОт 1 500 ₽\, 18+\nБилеты и под
+ робности: https://sevcableport.ru/afisha/new-year-house-party/\nП
+ озвать друзей — в «Куда идём?»: https://kirillpav
+ lov-21.github.io/love/start.html?event=ev-spb-new-year-house-party-machty-
+ 20261231&m=guys&city=spb
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-spb-new-year
+ -house-party-machty-20261231&m=guys&city=spb
+CATEGORIES:Вечеринка
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ev-spb-rozhdestvenskie-kontserty-u-morya-20270102@kirillpavlov-21.githu
+ b.io
+DTSTAMP:20261214T000000Z
+DTSTART;VALUE=DATE:20270102
+DTEND;VALUE=DATE:20270107
+SUMMARY:Рождественские концерты у моря
+LOCATION:УКТ\, Севкабель Порт\, Кожевенная лин
+ ия\, 40Д
+GEO:59.924126;30.240923
+DESCRIPTION:Пять вечеров подряд: хиты 2000-х с ор
+ кестром\, русский рок на виолончелях при 
+ свечах\, Coldplay\, Imagine Dragons и Linkin Park.\n6+\nБилет
+ ы и подробности: https://sevcableport.ru/afisha/rozhdestvo-u-
+ morya-2/\nПозвать друзей — в «Куда идём?»: https
+ ://kirillpavlov-21.github.io/love/start.html?event=ev-spb-rozhdestvenskie-
+ kontserty-u-morya-20270102&m=date&city=spb
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-spb-rozhdest
+ venskie-kontserty-u-morya-20270102&m=date&city=spb
+CATEGORIES:Концерт
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ev-spb-gde-zimuet-mukhomor-20261226-20270102@kirillpavlov-21.github.io
+DTSTAMP:20261214T000000Z
+DTSTART;TZID=Europe/Moscow:20270102T120000
+DTEND;TZID=Europe/Moscow:20270102T160000
+SUMMARY:Где зимует мухомор
+LOCATION:Севкабель Порт\, Кожевенная линия\, 40
+ Б
+GEO:59.924126;30.240923
+DESCRIPTION:Фестиваль про грибы и зиму у залив
+ а: на ярмарку пускают свободно\, на выста
+ вку настоящих грибов нужен билет. С 12:00 д
+ о 20:00\, 31 декабря до 17:00.\nБилеты и подробно
+ сти: https://sevcableport.ru/afisha/novogodnij-festival-gde-zimuet-muho
+ mor/\nПозвать друзей — в «Куда идём?»: https://k
+ irillpavlov-21.github.io/love/start.html?event=ev-spb-gde-zimuet-mukhomor-
+ 20261226&m=date&city=spb
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-spb-gde-zimu
+ et-mukhomor-20261226&m=date&city=spb
+CATEGORIES:Фестиваль
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ev-spb-gde-zimuet-mukhomor-20261226-20270103@kirillpavlov-21.github.io
+DTSTAMP:20261214T000000Z
+DTSTART;TZID=Europe/Moscow:20270103T120000
+DTEND;TZID=Europe/Moscow:20270103T160000
+SUMMARY:Где зимует мухомор
+LOCATION:Севкабель Порт\, Кожевенная линия\, 40
+ Б
+GEO:59.924126;30.240923
+DESCRIPTION:Фестиваль про грибы и зиму у залив
+ а: на ярмарку пускают свободно\, на выста
+ вку настоящих грибов нужен билет. С 12:00 д
+ о 20:00\, 31 декабря до 17:00.\nБилеты и подробно
+ сти: https://sevcableport.ru/afisha/novogodnij-festival-gde-zimuet-muho
+ mor/\nПозвать друзей — в «Куда идём?»: https://k
+ irillpavlov-21.github.io/love/start.html?event=ev-spb-gde-zimuet-mukhomor-
+ 20261226&m=date&city=spb
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-spb-gde-zimu
+ et-mukhomor-20261226&m=date&city=spb
+CATEGORIES:Фестиваль
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ev-spb-alternativnaya-elka-rok-khity-2000-kh-20270103-20270103@kirillpa
+ vlov-21.github.io
+DTSTAMP:20261214T000000Z
+DTSTART;TZID=Europe/Moscow:20270103T223000
+DTEND;TZID=Europe/Moscow:20270104T023000
+SUMMARY:Альтернативная ёлка: рок-хиты 2000-х
+LOCATION:Jagger\, пл. Конституции\, 2
+GEO:59.853743;30.303081
+DESCRIPTION:Каникулярная вечеринка для тех\, к
+ то вырос на MTV: альтернатива\, инди и элек
+ тро-рок нулевых в танцевальных версиях. 
+ Новогодний отрыв без попсы.\n1 000–8 000 ₽\,
+  18+\nБилеты и подробности: https://afisha.yandex.ru/sai
+ nt-petersburg/party/alternativnaia-iolka-rok-khity-2000-kh\nПозвать
+  друзей — в «Куда идём?»: https://kirillpavlov-21.githu
+ b.io/love/start.html?event=ev-spb-alternativnaya-elka-rok-khity-2000-kh-20
+ 270103&m=guys&city=spb
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-spb-alternat
+ ivnaya-elka-rok-khity-2000-kh-20270103&m=guys&city=spb
+CATEGORIES:Вечеринка
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ev-spb-gde-zimuet-mukhomor-20261226-20270104@kirillpavlov-21.github.io
+DTSTAMP:20261214T000000Z
+DTSTART;TZID=Europe/Moscow:20270104T120000
+DTEND;TZID=Europe/Moscow:20270104T160000
+SUMMARY:Где зимует мухомор
+LOCATION:Севкабель Порт\, Кожевенная линия\, 40
+ Б
+GEO:59.924126;30.240923
+DESCRIPTION:Фестиваль про грибы и зиму у залив
+ а: на ярмарку пускают свободно\, на выста
+ вку настоящих грибов нужен билет. С 12:00 д
+ о 20:00\, 31 декабря до 17:00.\nБилеты и подробно
+ сти: https://sevcableport.ru/afisha/novogodnij-festival-gde-zimuet-muho
+ mor/\nПозвать друзей — в «Куда идём?»: https://k
+ irillpavlov-21.github.io/love/start.html?event=ev-spb-gde-zimuet-mukhomor-
+ 20261226&m=date&city=spb
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-spb-gde-zimu
+ et-mukhomor-20261226&m=date&city=spb
+CATEGORIES:Фестиваль
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ev-spb-kanikuly-na-katke-elagin-20270105-20270105@kirillpavlov-21.githu
+ b.io
+DTSTAMP:20261214T000000Z
+DTSTART;VALUE=DATE:20270105
+DTEND;VALUE=DATE:20270106
+SUMMARY:Каникулы на Большом катке Елагина ос
+ трова
+LOCATION:Елагин остров\, Елагин остров\, 4Т
+GEO:59.977725;30.260644
+DESCRIPTION:Балет на льду 5–7 января в 15:30 и 17:30\,
+  ретровечеринка 9-го и шоу команды Ильи А
+ вербуха 10-го\, обе в 18:00. Вход в парк платн
+ ый.\nБилеты и подробности: https://elaginpark.org/even
+ ts/bolshoy-katok-elagina-ostrova-otkryvaet-sezon-s-01-dekabrya-2026-g/\nП
+ озвать друзей — в «Куда идём?»: https://kirillpav
+ lov-21.github.io/love/start.html?event=ev-spb-kanikuly-na-katke-elagin-202
+ 70105&m=date&city=spb
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-spb-kanikuly
+ -na-katke-elagin-20270105&m=date&city=spb
+CATEGORIES:Шоу
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ev-spb-gde-zimuet-mukhomor-20261226-20270105@kirillpavlov-21.github.io
+DTSTAMP:20261214T000000Z
+DTSTART;TZID=Europe/Moscow:20270105T120000
+DTEND;TZID=Europe/Moscow:20270105T160000
+SUMMARY:Где зимует мухомор
+LOCATION:Севкабель Порт\, Кожевенная линия\, 40
+ Б
+GEO:59.924126;30.240923
+DESCRIPTION:Фестиваль про грибы и зиму у залив
+ а: на ярмарку пускают свободно\, на выста
+ вку настоящих грибов нужен билет. С 12:00 д
+ о 20:00\, 31 декабря до 17:00.\nБилеты и подробно
+ сти: https://sevcableport.ru/afisha/novogodnij-festival-gde-zimuet-muho
+ mor/\nПозвать друзей — в «Куда идём?»: https://k
+ irillpavlov-21.github.io/love/start.html?event=ev-spb-gde-zimuet-mukhomor-
+ 20261226&m=date&city=spb
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-spb-gde-zimu
+ et-mukhomor-20261226&m=date&city=spb
+CATEGORIES:Фестиваль
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ev-spb-kanikuly-na-katke-elagin-20270105-20270106@kirillpavlov-21.githu
+ b.io
+DTSTAMP:20261214T000000Z
+DTSTART;VALUE=DATE:20270106
+DTEND;VALUE=DATE:20270107
+SUMMARY:Каникулы на Большом катке Елагина ос
+ трова
+LOCATION:Елагин остров\, Елагин остров\, 4Т
+GEO:59.977725;30.260644
+DESCRIPTION:Балет на льду 5–7 января в 15:30 и 17:30\,
+  ретровечеринка 9-го и шоу команды Ильи А
+ вербуха 10-го\, обе в 18:00. Вход в парк платн
+ ый.\nБилеты и подробности: https://elaginpark.org/even
+ ts/bolshoy-katok-elagina-ostrova-otkryvaet-sezon-s-01-dekabrya-2026-g/\nП
+ озвать друзей — в «Куда идём?»: https://kirillpav
+ lov-21.github.io/love/start.html?event=ev-spb-kanikuly-na-katke-elagin-202
+ 70105&m=date&city=spb
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-spb-kanikuly
+ -na-katke-elagin-20270105&m=date&city=spb
+CATEGORIES:Шоу
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ev-spb-karnavalnaya-noch-20270106@kirillpavlov-21.github.io
+DTSTAMP:20261214T000000Z
+DTSTART;VALUE=DATE:20270106
+DTEND;VALUE=DATE:20270109
+SUMMARY:Карнавальная ночь. Возвращение
+LOCATION:Екатерининское собрание\, наб. канал
+ а Грибоедова\, 88–90
+GEO:59.926551;30.304258
+DESCRIPTION:Праздничный вечер по мотивам люби
+ мой новогодней комедии в старинном зале 
+ на канале Грибоедова.\n2 500–3 500 ₽\nБилет
+ ы и подробности: https://petroconcert.spb.ru/afisha/karnavaln
+ aya-noch-vozvraschenie-06-01-2027-1900\nПозвать друзей — в
+  «Куда идём?»: https://kirillpavlov-21.github.io/love/start.html
+ ?event=ev-spb-karnavalnaya-noch-20270106&m=date&city=spb
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-spb-karnaval
+ naya-noch-20270106&m=date&city=spb
+CATEGORIES:Шоу
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ev-spb-shchelkunchik-mikhaylovskiy-20270106-20270106@kirillpavlov-21.gi
+ thub.io
+DTSTAMP:20261214T000000Z
+DTSTART;VALUE=DATE:20270106
+DTEND;VALUE=DATE:20270107
+SUMMARY:Щелкунчик в Михайловском театре
+LOCATION:Михайловский театр\, площадь Искусс
+ тв\, 1
+GEO:59.937891;30.329244
+DESCRIPTION:Балет Чайковского в постановке На
+ чо Дуато. С 6 по 10 января в 13:00 и 18:00\, 20 и 21 я
+ нваря в 19:00.\nБилеты и подробности: https://mikh
+ ailovsky.ru/afisha/performances/2027/1/\nПозвать друзей — 
+ в «Куда идём?»: https://kirillpavlov-21.github.io/love/start.ht
+ ml?event=ev-spb-shchelkunchik-mikhaylovskiy-20270106&m=date&city=spb
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-spb-shchelku
+ nchik-mikhaylovskiy-20270106&m=date&city=spb
+CATEGORIES:Спектакль
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ev-spb-gde-zimuet-mukhomor-20261226-20270106@kirillpavlov-21.github.io
+DTSTAMP:20261214T000000Z
+DTSTART;TZID=Europe/Moscow:20270106T120000
+DTEND;TZID=Europe/Moscow:20270106T160000
+SUMMARY:Где зимует мухомор
+LOCATION:Севкабель Порт\, Кожевенная линия\, 40
+ Б
+GEO:59.924126;30.240923
+DESCRIPTION:Фестиваль про грибы и зиму у залив
+ а: на ярмарку пускают свободно\, на выста
+ вку настоящих грибов нужен билет. С 12:00 д
+ о 20:00\, 31 декабря до 17:00.\nБилеты и подробно
+ сти: https://sevcableport.ru/afisha/novogodnij-festival-gde-zimuet-muho
+ mor/\nПозвать друзей — в «Куда идём?»: https://k
+ irillpavlov-21.github.io/love/start.html?event=ev-spb-gde-zimuet-mukhomor-
+ 20261226&m=date&city=spb
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-spb-gde-zimu
+ et-mukhomor-20261226&m=date&city=spb
+CATEGORIES:Фестиваль
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ev-spb-kanikuly-na-katke-elagin-20270105-20270107@kirillpavlov-21.githu
+ b.io
+DTSTAMP:20261214T000000Z
+DTSTART;VALUE=DATE:20270107
+DTEND;VALUE=DATE:20270108
+SUMMARY:Каникулы на Большом катке Елагина ос
+ трова
+LOCATION:Елагин остров\, Елагин остров\, 4Т
+GEO:59.977725;30.260644
+DESCRIPTION:Балет на льду 5–7 января в 15:30 и 17:30\,
+  ретровечеринка 9-го и шоу команды Ильи А
+ вербуха 10-го\, обе в 18:00. Вход в парк платн
+ ый.\nБилеты и подробности: https://elaginpark.org/even
+ ts/bolshoy-katok-elagina-ostrova-otkryvaet-sezon-s-01-dekabrya-2026-g/\nП
+ озвать друзей — в «Куда идём?»: https://kirillpav
+ lov-21.github.io/love/start.html?event=ev-spb-kanikuly-na-katke-elagin-202
+ 70105&m=date&city=spb
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-spb-kanikuly
+ -na-katke-elagin-20270105&m=date&city=spb
+CATEGORIES:Шоу
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ev-spb-shchelkunchik-mikhaylovskiy-20270106-20270107@kirillpavlov-21.gi
+ thub.io
+DTSTAMP:20261214T000000Z
+DTSTART;VALUE=DATE:20270107
+DTEND;VALUE=DATE:20270108
+SUMMARY:Щелкунчик в Михайловском театре
+LOCATION:Михайловский театр\, площадь Искусс
+ тв\, 1
+GEO:59.937891;30.329244
+DESCRIPTION:Балет Чайковского в постановке На
+ чо Дуато. С 6 по 10 января в 13:00 и 18:00\, 20 и 21 я
+ нваря в 19:00.\nБилеты и подробности: https://mikh
+ ailovsky.ru/afisha/performances/2027/1/\nПозвать друзей — 
+ в «Куда идём?»: https://kirillpavlov-21.github.io/love/start.ht
+ ml?event=ev-spb-shchelkunchik-mikhaylovskiy-20270106&m=date&city=spb
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-spb-shchelku
+ nchik-mikhaylovskiy-20270106&m=date&city=spb
+CATEGORIES:Спектакль
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ev-spb-organ-pri-svechakh-20270107-20270107@kirillpavlov-21.github.io
+DTSTAMP:20261214T000000Z
+DTSTART;TZID=Europe/Moscow:20270107T190000
+DTEND;TZID=Europe/Moscow:20270107T210000
+SUMMARY:Орган при свечах
+LOCATION:Дом Кочневой\, наб. реки Фонтанки\, 41
+GEO:59.930801;30.339071
+DESCRIPTION:Рождественский вечер в особняке н
+ а Фонтанке: орган\, свечи и камерный зал.\n
+ От 1 000 ₽\nБилеты и подробности: https://petrocon
+ cert.spb.ru/afisha/organ-pri-svechah-07-01-2027-1900\nПозвать др
+ узей — в «Куда идём?»: https://kirillpavlov-21.github.io/
+ love/start.html?event=ev-spb-organ-pri-svechakh-20270107&m=date&city=spb
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-spb-organ-pr
+ i-svechakh-20270107&m=date&city=spb
+CATEGORIES:Концерт
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ev-spb-shchelkunchik-mikhaylovskiy-20270106-20270108@kirillpavlov-21.gi
+ thub.io
+DTSTAMP:20261214T000000Z
+DTSTART;VALUE=DATE:20270108
+DTEND;VALUE=DATE:20270109
+SUMMARY:Щелкунчик в Михайловском театре
+LOCATION:Михайловский театр\, площадь Искусс
+ тв\, 1
+GEO:59.937891;30.329244
+DESCRIPTION:Балет Чайковского в постановке На
+ чо Дуато. С 6 по 10 января в 13:00 и 18:00\, 20 и 21 я
+ нваря в 19:00.\nБилеты и подробности: https://mikh
+ ailovsky.ru/afisha/performances/2027/1/\nПозвать друзей — 
+ в «Куда идём?»: https://kirillpavlov-21.github.io/love/start.ht
+ ml?event=ev-spb-shchelkunchik-mikhaylovskiy-20270106&m=date&city=spb
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-spb-shchelku
+ nchik-mikhaylovskiy-20270106&m=date&city=spb
+CATEGORIES:Спектакль
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ev-spb-kanikuly-na-katke-elagin-20270105-20270109@kirillpavlov-21.githu
+ b.io
+DTSTAMP:20261214T000000Z
+DTSTART;VALUE=DATE:20270109
+DTEND;VALUE=DATE:20270110
+SUMMARY:Каникулы на Большом катке Елагина ос
+ трова
+LOCATION:Елагин остров\, Елагин остров\, 4Т
+GEO:59.977725;30.260644
+DESCRIPTION:Балет на льду 5–7 января в 15:30 и 17:30\,
+  ретровечеринка 9-го и шоу команды Ильи А
+ вербуха 10-го\, обе в 18:00. Вход в парк платн
+ ый.\nБилеты и подробности: https://elaginpark.org/even
+ ts/bolshoy-katok-elagina-ostrova-otkryvaet-sezon-s-01-dekabrya-2026-g/\nП
+ озвать друзей — в «Куда идём?»: https://kirillpav
+ lov-21.github.io/love/start.html?event=ev-spb-kanikuly-na-katke-elagin-202
+ 70105&m=date&city=spb
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-spb-kanikuly
+ -na-katke-elagin-20270105&m=date&city=spb
+CATEGORIES:Шоу
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ev-spb-shchelkunchik-mikhaylovskiy-20270106-20270109@kirillpavlov-21.gi
+ thub.io
+DTSTAMP:20261214T000000Z
+DTSTART;VALUE=DATE:20270109
+DTEND;VALUE=DATE:20270110
+SUMMARY:Щелкунчик в Михайловском театре
+LOCATION:Михайловский театр\, площадь Искусс
+ тв\, 1
+GEO:59.937891;30.329244
+DESCRIPTION:Балет Чайковского в постановке На
+ чо Дуато. С 6 по 10 января в 13:00 и 18:00\, 20 и 21 я
+ нваря в 19:00.\nБилеты и подробности: https://mikh
+ ailovsky.ru/afisha/performances/2027/1/\nПозвать друзей — 
+ в «Куда идём?»: https://kirillpavlov-21.github.io/love/start.ht
+ ml?event=ev-spb-shchelkunchik-mikhaylovskiy-20270106&m=date&city=spb
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-spb-shchelku
+ nchik-mikhaylovskiy-20270106&m=date&city=spb
+CATEGORIES:Спектакль
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ev-spb-kanikuly-na-katke-elagin-20270105-20270110@kirillpavlov-21.githu
+ b.io
+DTSTAMP:20261214T000000Z
+DTSTART;VALUE=DATE:20270110
+DTEND;VALUE=DATE:20270111
+SUMMARY:Каникулы на Большом катке Елагина ос
+ трова
+LOCATION:Елагин остров\, Елагин остров\, 4Т
+GEO:59.977725;30.260644
+DESCRIPTION:Балет на льду 5–7 января в 15:30 и 17:30\,
+  ретровечеринка 9-го и шоу команды Ильи А
+ вербуха 10-го\, обе в 18:00. Вход в парк платн
+ ый.\nБилеты и подробности: https://elaginpark.org/even
+ ts/bolshoy-katok-elagina-ostrova-otkryvaet-sezon-s-01-dekabrya-2026-g/\nП
+ озвать друзей — в «Куда идём?»: https://kirillpav
+ lov-21.github.io/love/start.html?event=ev-spb-kanikuly-na-katke-elagin-202
+ 70105&m=date&city=spb
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-spb-kanikuly
+ -na-katke-elagin-20270105&m=date&city=spb
+CATEGORIES:Шоу
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ev-spb-shchelkunchik-mikhaylovskiy-20270106-20270110@kirillpavlov-21.gi
+ thub.io
+DTSTAMP:20261214T000000Z
+DTSTART;VALUE=DATE:20270110
+DTEND;VALUE=DATE:20270111
+SUMMARY:Щелкунчик в Михайловском театре
+LOCATION:Михайловский театр\, площадь Искусс
+ тв\, 1
+GEO:59.937891;30.329244
+DESCRIPTION:Балет Чайковского в постановке На
+ чо Дуато. С 6 по 10 января в 13:00 и 18:00\, 20 и 21 я
+ нваря в 19:00.\nБилеты и подробности: https://mikh
+ ailovsky.ru/afisha/performances/2027/1/\nПозвать друзей — 
+ в «Куда идём?»: https://kirillpavlov-21.github.io/love/start.ht
+ ml?event=ev-spb-shchelkunchik-mikhaylovskiy-20270106&m=date&city=spb
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-spb-shchelku
+ nchik-mikhaylovskiy-20270106&m=date&city=spb
+CATEGORIES:Спектакль
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ev-spb-shchelkunchik-mikhaylovskiy-20270106-20270120@kirillpavlov-21.gi
+ thub.io
+DTSTAMP:20261214T000000Z
+DTSTART;VALUE=DATE:20270120
+DTEND;VALUE=DATE:20270121
+SUMMARY:Щелкунчик в Михайловском театре
+LOCATION:Михайловский театр\, площадь Искусс
+ тв\, 1
+GEO:59.937891;30.329244
+DESCRIPTION:Балет Чайковского в постановке На
+ чо Дуато. С 6 по 10 января в 13:00 и 18:00\, 20 и 21 я
+ нваря в 19:00.\nБилеты и подробности: https://mikh
+ ailovsky.ru/afisha/performances/2027/1/\nПозвать друзей — 
+ в «Куда идём?»: https://kirillpavlov-21.github.io/love/start.ht
+ ml?event=ev-spb-shchelkunchik-mikhaylovskiy-20270106&m=date&city=spb
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-spb-shchelku
+ nchik-mikhaylovskiy-20270106&m=date&city=spb
+CATEGORIES:Спектакль
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ev-spb-shchelkunchik-mikhaylovskiy-20270106-20270121@kirillpavlov-21.gi
+ thub.io
+DTSTAMP:20261214T000000Z
+DTSTART;VALUE=DATE:20270121
+DTEND;VALUE=DATE:20270122
+SUMMARY:Щелкунчик в Михайловском театре
+LOCATION:Михайловский театр\, площадь Искусс
+ тв\, 1
+GEO:59.937891;30.329244
+DESCRIPTION:Балет Чайковского в постановке На
+ чо Дуато. С 6 по 10 января в 13:00 и 18:00\, 20 и 21 я
+ нваря в 19:00.\nБилеты и подробности: https://mikh
+ ailovsky.ru/afisha/performances/2027/1/\nПозвать друзей — 
+ в «Куда идём?»: https://kirillpavlov-21.github.io/love/start.ht
+ ml?event=ev-spb-shchelkunchik-mikhaylovskiy-20270106&m=date&city=spb
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-spb-shchelku
+ nchik-mikhaylovskiy-20270106&m=date&city=spb
+CATEGORIES:Спектакль
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Сгенерировано scripts/build-seo.mjs — не править руками: адрес сайта меняется константой SITE в скрипте. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://kirillpavlov-21.github.io/love/start.html</loc><lastmod>2026-12-27</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>
-  <url><loc>https://kirillpavlov-21.github.io/love/start.html?m=guys</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://kirillpavlov-21.github.io/love/start.html?m=girls</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://kirillpavlov-21.github.io/love/start.html?city=spb</loc><lastmod>2026-12-27</lastmod><changefreq>daily</changefreq><priority>0.9</priority></url>
-  <url><loc>https://kirillpavlov-21.github.io/love/partners.html</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://kirillpavlov-21.github.io/love/start.html</loc><lastmod>2026-12-28</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>
+  <url><loc>https://kirillpavlov-21.github.io/love/start.html?m=guys</loc><lastmod>2026-12-28</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://kirillpavlov-21.github.io/love/start.html?m=girls</loc><lastmod>2026-12-28</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://kirillpavlov-21.github.io/love/start.html?city=spb</loc><lastmod>2026-12-28</lastmod><changefreq>daily</changefreq><priority>0.9</priority></url>
+  <url><loc>https://kirillpavlov-21.github.io/love/partners.html</loc><lastmod>2026-12-28</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/rules.html</loc><lastmod>2026-12-28</lastmod><changefreq>yearly</changefreq><priority>0.2</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/privacy.html</loc><lastmod>2026-12-28</lastmod><changefreq>yearly</changefreq><priority>0.2</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/moskva/</loc><lastmod>2026-12-28</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
@@ -143,7 +143,7 @@
   <url><loc>https://kirillpavlov-21.github.io/love/moskva/kompyuternye-kluby-u-metro-mayakovskaya/</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/moskva/kompyuternye-kluby-u-metro-narodnoe-opolchenie/</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/moskva/kompyuternye-kluby-u-metro-novoslobodskaya/</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
-  <url><loc>https://kirillpavlov-21.github.io/love/moskva/podborki/</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://kirillpavlov-21.github.io/love/moskva/podborki/</loc><lastmod>2026-12-28</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/moskva/podborki/iz-lenty/</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/moskva/podborki/iz-lenty-za-gorod/</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/moskva/podborki/iz-lenty-interior/</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
@@ -156,6 +156,7 @@
   <url><loc>https://kirillpavlov-21.github.io/love/moskva/podborki/kryshi/</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/moskva/podborki/bary/</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/moskva/podborki/katki/</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://kirillpavlov-21.github.io/love/moskva/podborki/o-novyy-god-2026/</loc><lastmod>2026-12-28</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/moskva/m/</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/moskva/m/16-tonn/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/moskva/m/1shot-alekseevskaya/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
@@ -451,7 +452,7 @@
   <url><loc>https://kirillpavlov-21.github.io/love/moskva/m/dorozhka/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/moskva/m/dostoevsky/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/moskva/m/drawup/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
-  <url><loc>https://kirillpavlov-21.github.io/love/moskva/m/dreamisland/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://kirillpavlov-21.github.io/love/moskva/m/dreamisland/</loc><lastmod>2026-12-28</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/moskva/m/drugoe-delo/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/moskva/m/drunken-duck/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/moskva/m/druzhba-park/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
@@ -530,7 +531,7 @@
   <url><loc>https://kirillpavlov-21.github.io/love/moskva/m/green-theatre-vdnh/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/moskva/m/gremm/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/moskva/m/gum/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
-  <url><loc>https://kirillpavlov-21.github.io/love/moskva/m/gum-katok/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://kirillpavlov-21.github.io/love/moskva/m/gum-katok/</loc><lastmod>2026-12-28</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/moskva/m/h2o-spa/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/moskva/m/hachiko/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/moskva/m/half-trillion/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
@@ -595,12 +596,12 @@
   <url><loc>https://kirillpavlov-21.github.io/love/moskva/m/katok-kaleydoskop/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/moskva/m/katok-kolomenskoe/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/moskva/m/katok-luzhniki/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
-  <url><loc>https://kirillpavlov-21.github.io/love/moskva/m/katok-park-gorkogo/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://kirillpavlov-21.github.io/love/moskva/m/katok-park-gorkogo/</loc><lastmod>2026-12-28</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/moskva/m/katok-rechnoy-vokzal/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/moskva/m/katok-serebryanyy-led/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/moskva/m/katok-sokolniki/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/moskva/m/katok-taganskiy-park/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
-  <url><loc>https://kirillpavlov-21.github.io/love/moskva/m/katok-vdnkh/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://kirillpavlov-21.github.io/love/moskva/m/katok-vdnkh/</loc><lastmod>2026-12-28</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/moskva/m/kazbek/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/moskva/m/kck-bitsa/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/moskva/m/keep/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
@@ -859,7 +860,7 @@
   <url><loc>https://kirillpavlov-21.github.io/love/moskva/m/panorama-smolenskaya/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/moskva/m/park-850/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/moskva/m/park-fudkholl/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
-  <url><loc>https://kirillpavlov-21.github.io/love/moskva/m/park-pobedy/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://kirillpavlov-21.github.io/love/moskva/m/park-pobedy/</loc><lastmod>2026-12-28</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/moskva/m/paroma/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/moskva/m/pasternak-house/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/moskva/m/patriarshy-bridge/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
@@ -920,7 +921,7 @@
   <url><loc>https://kirillpavlov-21.github.io/love/moskva/m/rave-by-buster-pokrovka/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/moskva/m/rebecca/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/moskva/m/rebellion/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
-  <url><loc>https://kirillpavlov-21.github.io/love/moskva/m/red-square/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://kirillpavlov-21.github.io/love/moskva/m/red-square/</loc><lastmod>2026-12-28</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/moskva/m/regent/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/moskva/m/remy-tverskoy/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/moskva/m/respace/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
@@ -1267,7 +1268,7 @@
   <url><loc>https://kirillpavlov-21.github.io/love/spb/kompyuternye-kluby-u-metro-ploschad-aleksandra-nevskogo/</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/spb/kompyuternye-kluby-u-metro-ploschad-vosstaniya/</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/spb/kompyuternye-kluby-u-metro-pushkinskaya/</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
-  <url><loc>https://kirillpavlov-21.github.io/love/spb/podborki/</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://kirillpavlov-21.github.io/love/spb/podborki/</loc><lastmod>2026-12-28</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/spb/podborki/iz-lenty/</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/spb/podborki/iz-lenty-za-gorod/</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/spb/podborki/iz-lenty-interior/</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
@@ -1283,6 +1284,7 @@
   <url><loc>https://kirillpavlov-21.github.io/love/spb/podborki/kompy/</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/spb/podborki/prigorody/</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/spb/podborki/vyhodnye/</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://kirillpavlov-21.github.io/love/spb/podborki/o-novyy-god-2026/</loc><lastmod>2026-12-28</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/spb/m/</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/spb/m/spb-33/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/spb/m/spb-academia-bar-shuvaloff/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
@@ -1381,12 +1383,12 @@
   <url><loc>https://kirillpavlov-21.github.io/love/spb/m/spb-dvorets-kottedzh/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/spb/m/spb-dvorets-menshikova/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/spb/m/spb-dvortsovaya-naberezhnaya/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
-  <url><loc>https://kirillpavlov-21.github.io/love/spb/m/spb-dvortsovaya-ploschad/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://kirillpavlov-21.github.io/love/spb/m/spb-dvortsovaya-ploschad/</loc><lastmod>2026-12-28</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/spb/m/spb-eat-market/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/spb/m/spb-eggsellent/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/spb/m/spb-ekaterininskiy-park/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/spb/m/spb-el-copitas/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
-  <url><loc>https://kirillpavlov-21.github.io/love/spb/m/spb-elagin-ostrov/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://kirillpavlov-21.github.io/love/spb/m/spb-elagin-ostrov/</loc><lastmod>2026-12-28</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/spb/m/spb-em/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/spb/m/spb-erarta/</loc><lastmod>2026-12-28</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/spb/m/spb-ermitazh-zimniy/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
@@ -1394,7 +1396,7 @@
   <url><loc>https://kirillpavlov-21.github.io/love/spb/m/spb-f11/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/spb/m/spb-fedorovskiy-skver/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/spb/m/spb-ferma-benua/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
-  <url><loc>https://kirillpavlov-21.github.io/love/spb/m/spb-flagshtok/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://kirillpavlov-21.github.io/love/spb/m/spb-flagshtok/</loc><lastmod>2026-12-28</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/spb/m/spb-fobos/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/spb/m/spb-fonarnye-bani/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/spb/m/spb-frameis/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
@@ -1455,7 +1457,7 @@
   <url><loc>https://kirillpavlov-21.github.io/love/spb/m/spb-kotelnaya-kamchatka/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/spb/m/spb-kreyser-avrora/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/spb/m/spb-kriek-italyanskoy/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
-  <url><loc>https://kirillpavlov-21.github.io/love/spb/m/spb-kronshtadt-yakornaya/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://kirillpavlov-21.github.io/love/spb/m/spb-kronshtadt-yakornaya/</loc><lastmod>2026-12-28</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/spb/m/spb-kruchenykh/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/spb/m/spb-kruglye-bani/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/spb/m/spb-kulturnyy-kvartal/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
@@ -1503,7 +1505,7 @@
   <url><loc>https://kirillpavlov-21.github.io/love/spb/m/spb-mere/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/spb/m/spb-mich-le/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/spb/m/spb-mikhaylovskiy-inzhenernyy/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
-  <url><loc>https://kirillpavlov-21.github.io/love/spb/m/spb-mikhaylovskiy-teatr/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://kirillpavlov-21.github.io/love/spb/m/spb-mikhaylovskiy-teatr/</loc><lastmod>2026-12-28</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/spb/m/spb-mindal-cafe/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/spb/m/spb-mir-vr/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/spb/m/spb-misp-muzey/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
@@ -1553,7 +1555,7 @@
   <url><loc>https://kirillpavlov-21.github.io/love/spb/m/spb-nil-deli/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/spb/m/spb-nizhniy-park/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/spb/m/spb-nogam-dorogu/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
-  <url><loc>https://kirillpavlov-21.github.io/love/spb/m/spb-novaya-gollandiya/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://kirillpavlov-21.github.io/love/spb/m/spb-novaya-gollandiya/</loc><lastmod>2026-12-28</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/spb/m/spb-novaya-stsena/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/spb/m/spb-oggi-bistro/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/spb/m/spb-oha/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
@@ -1639,7 +1641,7 @@
   <url><loc>https://kirillpavlov-21.github.io/love/spb/m/spb-sergievka/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/spb/m/spb-severnaya-stena/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/spb/m/spb-severyanin/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
-  <url><loc>https://kirillpavlov-21.github.io/love/spb/m/spb-sevkabel-port/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://kirillpavlov-21.github.io/love/spb/m/spb-sevkabel-port/</loc><lastmod>2026-12-28</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/spb/m/spb-seyf-coffee/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/spb/m/spb-shamrock/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/spb/m/spb-sheremetevskiy-dvorets/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
@@ -1673,7 +1675,7 @@
   <url><loc>https://kirillpavlov-21.github.io/love/spb/m/spb-teatr-akademii/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/spb/m/spb-teatr-estrady/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/spb/m/spb-teatr-festival/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
-  <url><loc>https://kirillpavlov-21.github.io/love/spb/m/spb-teatr-komedii/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://kirillpavlov-21.github.io/love/spb/m/spb-teatr-komedii/</loc><lastmod>2026-12-28</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/spb/m/spb-teatr-komissarzhevskoy/</loc><lastmod>2026-12-28</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/spb/m/spb-teatr-lensoveta/</loc><lastmod>2026-12-28</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://kirillpavlov-21.github.io/love/spb/m/spb-teatr-liteynom/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>

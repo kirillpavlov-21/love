@@ -2,9 +2,11 @@
    и сценарии бота (bot/core.mjs) с поддельным Telegram — без сети. Часы песочницы — вторник, 3 ноября 2026, 19:00 по Москве. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildCatalog } from '../catalog.mjs';
+import { FILES, buildCatalog } from '../catalog.mjs';
 import { memoryStore } from '../store.mjs';
 import { createBot, setupBot } from '../core.mjs';
 
@@ -65,13 +67,19 @@ test('подбор: «под крышей» — все остановки в п�
   assert.ok(near.length >= 2, 'хотя бы два плана в пределах 2,5 км от станции');
 });
 
-test('подбор: рэп и имя артиста — только то, где это правда есть', () => {
+test('подбор: рэп и имя артиста — только то, где это правда есть', async t => {
   const q = parse('рэп');
   assert.deepEqual(q.kinds, ['рэп']);
   // мест «под рэп» в каталоге нет — значит, честное «нет», а не опера «по остальному»
   assert.ok(!C.P.plans(q, { city: 'msk', mode: 'guys', anyMode: true, limit: 5 }).some(x => x.match));
-  const ev = C.P.events(q, { city: 'msk', mode: 'guys', limit: 5 });
-  assert.ok(ev.length > 0, 'рэп-концерты в афише ближайших двух месяцев');
+  // афиша живая, прошедшие концерты из неё уходят — кладём в копию каталога свой рэп-концерт
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'kuda-rap-'));
+  t.after(() => fs.rm(dir, { recursive: true, force: true }));
+  await fs.mkdir(path.join(dir, 'assets'));
+  await Promise.all(FILES.map(([f]) => fs.copyFile(path.join(ROOT, f), path.join(dir, f))));
+  await fs.appendFile(path.join(dir, 'assets/events.js'), "\nwindow.KUDA_EVENTS.push({ id: 'ev-test-rap', title: 'Рэп-вечер', cat: 'concert', start: '2026-12-05', end: '2026-12-05', time: '20:00', venue: 'Клуб' });\n");
+  const ev = (await buildCatalog({ dir, clock: NOW })).P.events(q, { city: 'msk', mode: 'guys', limit: 5 });
+  assert.ok(ev.some(x => x.ev.id === 'ev-test-rap'), 'рэп-концерт ближайших двух месяцев находится');
   ev.forEach(x => assert.match(`${x.ev.title} ${x.ev.note || ''}`.toLowerCase(), /рэп|трэп|хип/, x.ev.title));
   // «концерт <имя>»: чужие концерты жанр не вытягивает
   C.P.events(parse('концерт хаски'), { city: 'msk', mode: 'guys', limit: 3 })

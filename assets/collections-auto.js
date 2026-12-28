@@ -1,10 +1,12 @@
 /* Подборки к праздникам и событиям — собирает scripts/occasions.mjs по календарю scripts/occasions-calendar.mjs.
    Не править руками: файл пересобирается каждый день, прошедшие поводы из него уходят. Формат — как в assets/collections.js.
-   Обновлено: 2026-11-08. Подключается после collections.js: подборки редакции с тем же id главнее. */
+   Обновлено: 2026-12-28. Подключается после collections.js: подборки редакции с тем же id главнее. */
 (function (K, L) {
   if (!K) return;
   const list = K.collections = Array.isArray(K.collections) ? K.collections : [];
   const have = new Set(list.map(c => c && c.id));
   for (const c of L) if (c && c.id && !have.has(c.id)) { list.push(c); have.add(c.id); }
 })(window.KUDA, [
+  {"id":"c-o-novyy-god-2026","kind":"editorial","emoji":"🎄","title":"Новогодние выходные","occasion":"novyy-god","from":"2026-12-21","until":"2027-01-08","lead":"Катки, ёлки и огни, ярмарки, ледовые шоу и рождественские концерты на все праздники. Отметь пару вариантов и отправь на голосование — первое января тоже нужно чем-то занять.","items":["ev-puteshestvie-v-rozhdestvo-20261211","gum-katok","ev-ledovaya-moskva-shkola-volshebstva-20261230","ev-novogodniy-seans-katok-vdnkh-20261231","ev-ostrov-mechty-novogodnyaya-programma-20261228","ev-nochnoe-katanie-vdnkh-20270106","ev-frantsuzskoe-rozhdestvo-20270103","ev-jazz-christmas-20270106","ev-orfey-i-evridika-ledovoe-shou-tatyany-20261218","katok-park-gorkogo","d6-ny-kolomenskoe","ev-zimnee-tango-20270106","ev-novyy-god-2027-ritm-blyuz-kafe-20261231","red-square"],"updated":"2026-12-28"},
+  {"id":"spb-c-o-novyy-god-2026","kind":"editorial","emoji":"🎄","title":"Новогодние выходные","occasion":"novyy-god","from":"2026-12-21","until":"2027-01-08","lead":"Катки, ёлки и огни, ярмарки, ледовые шоу и рождественские концерты на все праздники. Отметь пару вариантов и отправь на голосование — первое января тоже нужно чем-то занять.","items":["ev-spb-rozhdestvenskaya-yarmarka-20261212","ev-spb-korolevstvo-shchelkunchika-kronshtadt-20261225","spb-dvortsovaya-ploschad","ev-spb-novogodniy-bazar-novaya-gollandiya-20261219","ev-spb-rozhdestvenskie-kontserty-u-morya-20270102","ev-spb-kanikuly-na-katke-elagin-20270105","spb-flagshtok","ev-spb-new-year-house-party-machty-20261231","ev-spb-karnavalnaya-noch-20270106","ev-spb-organ-pri-svechakh-20270107","ev-spb-shchelkunchik-mikhaylovskiy-20270106","ev-spb-chudo-v-butylke-20261228","ev-spb-alternativnaya-elka-rok-khity-2000-kh-20270103","ev-spb-gde-zimuet-mukhomor-20261226"],"updated":"2026-12-28"}
 ]);
