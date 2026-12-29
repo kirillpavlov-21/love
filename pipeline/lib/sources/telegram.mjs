@@ -122,7 +122,7 @@ async function getPage(url, fetchImpl, delayMs) {
   for (let attempt = 0; ; attempt++) {
     const res = await fetchImpl(url, {
       headers: { 'User-Agent': USER_AGENT, Accept: 'text/html', 'Accept-Language': 'ru,en;q=0.7' },
-      redirect: 'follow',
+      redirect: 'follow', signal: AbortSignal.timeout(30000),
     });
     if (res.ok) {
       // без публичного превью t.me/s/… уводит на обычную страницу канала

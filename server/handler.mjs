@@ -4,7 +4,8 @@
    Протокол: POST {action, …} (Content-Type text/plain — без preflight) или GET ?votes= / ?ratings=1 / ?reviews= / ?s=.
    Ответ всегда JSON: {ok:true, …} или {ok:false, error:'код'}. /admin (или ?admin=1) — страница модерации (вход формой). */
 import { cleanText, cleanLine } from './lib/text.mjs';
-import { sha256b64, hmacHex, safeEqual, rand62, timeId, TIME_ID_RE, isObj, byteLen, DAY } from './lib/util.mjs';
+import { sha256b64, hmacHex, safeEqual, rand62, timeId, TIME_ID_RE, isObj, byteLen, ipBucket, DAY } from './lib/util.mjs';
+import { isHashed, passwordOk } from './lib/password.mjs';
 import { adminPage, loginPage } from './lib/admin.mjs';
 import { MAX_SPINS } from './lib/spins.mjs';
 
@@ -14,6 +15,7 @@ export const SHORT_MS = 180 * DAY;           // короткие ссылки
 export const FIX_MS = 365 * DAY;             // сообщения об ошибках в каталоге
 export const MAX_VOTERS = 60;
 export const RATINGS_TTL = 5 * 60e3;
+export const MAX_RATED = 3000;                // мест в ?ratings=1: выдуманные id не должны раздуть снимок (в YDB запись — до 400 КБ)
 export const REPORTS_TO_HIDE = 3;
 export const TAGS = ['talk', 'cozy', 'loud', 'first', 'group', 'cheap', 'pricey', 'view', 'service', 'queue'];
 const MODES = ['date', 'guys', 'girls'];
@@ -95,6 +97,7 @@ function readConfig(env) {
     origins, sites,
     admin: admin.length >= 16 ? admin : '',
     salt: String(env.HASH_SALT || 'kuda-v1'),
+    yaClient: String(env.YANDEX_CLIENT_ID || ''),
   };
 }
 
@@ -215,6 +218,7 @@ export function createHandler(opts) {
   const cfg = readConfig(env);
 
   const hid = s => sha256b64(cfg.salt + '|' + s, 22);
+  const ipHash = ip => hid('ip|' + (ipBucket(ip) || '-'));
   const voteHash = (key, secret) => sha256b64('kuda-v|' + key + '|' + secret, 32);
   const ownerHash = secret => sha256b64('kuda-owner|' + secret, 22);
 
@@ -232,8 +236,21 @@ export function createHandler(opts) {
     return (await store.hit(k, win, t)) > max;
   }
   async function guard(checks) {
-    for (const [name, id] of checks) if (await over(name, id)) throw rate();
+    for (const [name, id] of checks) if (await over(name, id)) throw Object.assign(rate(), { limit: name });
   }
+
+  /* ---------- журнал подозрительного: docker compose logs -t api | grep kuda-sec ----------
+     Одно и то же с одного адреса — 1-й, 10-й, 100-й… раз за 10 минут, чтобы журнал не залили.
+     Без IP, паролей и текстов: ip= — 8 знаков солёного хэша, по ним видно, что это один и тот же адрес. */
+  const warn = m => (log.warn || log.error).call(log, '[kuda-sec] ' + m);
+  function sec(ev, ip) {
+    const k = 'sec|' + ev + '|' + ip + '|' + Math.floor(now() / 600e3);
+    if (mem.size > 50000) mem.clear();
+    const n = (mem.get(k) || 0) + 1;
+    mem.set(k, n);
+    if (/^10*$/.test(String(n))) warn(`${ev} ip=${ip.slice(0, 8)} n=${n}`);
+  }
+  if (cfg.admin && !isHashed(cfg.admin)) warn('ADMIN_TOKEN лежит открытым текстом — для сервера в интернете задай хэш (lib/password.mjs)');
 
   /* ---------- рейтинги: память 5 минут → снимок в базе → пересчёт ---------- */
   let ratingsMem = null, ratingsBusy = null;
@@ -249,7 +266,8 @@ export function createHandler(opts) {
         const one = (s, n) => (n > 0 ? Math.round((s / n) * 10) / 10 : null);
         // [средняя, сколько, для свидания, для компании, сколько «для свидания», сколько «для компании»] —
         // по двум последним клиент не показывает под-оценку, за которой один-два отзыва
-        for (const a of await store.ratingsAgg()) if (a.n > 0) r[a.place] = [one(a.sum, a.n), a.n, one(a.dsum, a.dn), one(a.gsum, a.gn), a.dn, a.gn];
+        const top = (await store.ratingsAgg()).filter(a => a.n > 0).sort((a, b) => b.n - a.n).slice(0, MAX_RATED);
+        for (const a of top) r[a.place] = [one(a.sum, a.n), a.n, one(a.dsum, a.dn), one(a.gsum, a.gn), a.dn, a.gn];
         await store.snapshotPut('ratings', r, t);
         return (ratingsMem = { r, at: t });
       } catch (e) {
@@ -264,14 +282,15 @@ export function createHandler(opts) {
   async function ratingsReset() { ratingsMem = null; await store.snapshotDel('ratings'); }
 
   async function yandexUid(token) {
-    if (!token) return '';
+    if (!token || !cfg.yaClient) return '';   // не знаем id своего приложения — подтвердить нечем
     const ctl = new AbortController();
     const timer = setTimeout(() => ctl.abort(), 2000);   // клиент ждёт ответа 4 с — Яндексу не больше половины
     try {
       const r = await fetchImpl('https://login.yandex.ru/info?format=json', { headers: { Authorization: 'OAuth ' + token }, signal: ctl.signal });
       if (!r.ok) return '';
       const j = await r.json();
-      const id = j && (j.id || j.psuid);
+      if (!j || j.client_id !== cfg.yaClient) return '';   // токен выдан чужому приложению
+      const id = j.id || j.psuid;
       return id ? hid('y|' + String(id)) : '';
     } catch (e) {
       return '';   // Яндекс не ответил — считаем отзыв анонимным
@@ -516,7 +535,8 @@ export function createHandler(opts) {
   }
 
   /* ================= /admin =================
-     Вход — формой с паролем, дальше «сессия» живёт только в скрытом поле форм (HMAC от ADMIN_TOKEN и срока).
+     Вход — формой с паролем, дальше «сессия» живёт только в скрытом поле форм (HMAC срока; ключ — из ADMIN_TOKEN и соли,
+     чтобы по утёкшей сессии нельзя было подбирать пароль). «Выйти» закрывает все сессии: время выхода — в базе.
      Ни Basic-авторизации, ни cookies: в Yandex Cloud Functions заголовки Authorization и Cookie до функции
      не доходят, а WWW-Authenticate в ответе переименовывается. Все переходы по странице — POST-формы;
      токен сессии одновременно защищает от подделки запросов с чужих сайтов (CSRF). */
@@ -525,22 +545,25 @@ export function createHandler(opts) {
     'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
   };
   const html = (status, body, extra = {}) => ({ status, headers: { ...ADMIN_HEADERS, ...extra }, body });
-  const sessionFor = exp => exp.toString(36) + '.' + hmacHex(cfg.admin, 'kuda-admin-session|' + exp).slice(0, 40);
-  function sessionOk(s, t) {
+  const sessionKey = hmacHex(cfg.salt, 'kuda-admin-key|' + cfg.admin);
+  const sessionFor = exp => exp.toString(36) + '.' + hmacHex(sessionKey, 'kuda-admin-session|' + exp).slice(0, 40);
+  async function sessionOk(s, t) {
     const m = /^([0-9a-z]{1,12})\.[0-9a-f]{40}$/.exec(String(s || ''));
     if (!m) return false;
     const exp = parseInt(m[1], 36);
-    return exp > t && exp <= t + ADMIN_SESSION_MS && safeEqual(s, sessionFor(exp));
+    if (!(exp > t && exp <= t + ADMIN_SESSION_MS && safeEqual(s, sessionFor(exp)))) return false;
+    const out = await store.snapshotGet('admin-logout');
+    return !out || exp - ADMIN_SESSION_MS > out.at;   // вошли после последнего выхода
   }
   async function admin(method, u, h, body, ip) {
     if (!cfg.admin) return html(404, '<!doctype html><title>404</title><p>Страница модерации выключена: задай ADMIN_TOKEN (не короче 16 символов).');
-    const self = /\/admin\/?$/.test(u.pathname) ? u.pathname : '?admin=1';
+    const self = /\/admin\/?$/.test(u.pathname) ? u.pathname.replace(/^\/+/, '/') : '?admin=1';   // «//чужой.сайт/admin» увёл бы пароль на чужой сайт
     const login = (status, msg, extra) => html(status, loginPage({ self, msg }), extra);
     if (method === 'GET' || method === 'HEAD') return login(200, '');
     if (method !== 'POST') return html(405, 'Method not allowed', { Allow: 'GET, POST' });
     if (byteLen(body) > MAX_BODY) return html(413, 'Too large');
     const site = h['sec-fetch-site'];
-    if (site && site !== 'same-origin' && site !== 'none') return html(403, 'Forbidden');
+    if (site && site !== 'same-origin' && site !== 'none') { sec('csrf', ip); return html(403, 'Forbidden'); }
     const f = new URLSearchParams(typeof body === 'string' ? body : Buffer.from(body || '').toString('utf8'));
     const op = f.get('op') || '';
     const t = now();
@@ -548,12 +571,21 @@ export function createHandler(opts) {
     let done = '';
     if (op === 'login') {
       // считаем каждую попытку до проверки пароля: после 10 за 10 минут не пускает даже с верным
-      if (await over('adminLogin', ip)) return login(429, 'Слишком много попыток входа — подожди 10 минут.', { 'Retry-After': '600' });
-      if (!safeEqual(f.get('password') || '', cfg.admin)) return login(401, 'Пароль не подошёл.');
+      if (await over('adminLogin', ip)) {
+        sec('login-blocked', ip);
+        return login(429, 'Слишком много попыток входа — подожди 10 минут.', { 'Retry-After': '600' });
+      }
+      if (!(await passwordOk(f.get('password') || '', cfg.admin))) {
+        sec('login-fail', ip);
+        return login(401, 'Пароль не подошёл.');
+      }
       session = sessionFor(t + ADMIN_SESSION_MS);
-    } else if (!sessionOk(session, t)) {
+      sec('login-ok', ip);
+    } else if (!(await sessionOk(session, t))) {
+      if (session) sec('session-bad', ip);
       return login(401, op ? 'Сессия закончилась — войди ещё раз.' : '');
     } else if (op === 'logout') {
+      await store.snapshotPut('admin-logout', {}, t);
       return login(200, 'Выход выполнен. Чтобы вернуться, введи пароль.');
     } else {
       const id = f.get('id') || '';
@@ -579,6 +611,7 @@ export function createHandler(opts) {
       } else {
         done = '';
       }
+      if (needId && done) warn(`admin ${op} ${id} ip=${ip.slice(0, 8)}`);
     }
     // «Отзывы места»: модератору нужно найти любой отзыв, в том числе старый, — например, чтобы удалить по просьбе автора
     const place = op === 'place' && PLACE_RE.test(f.get('place') || '') ? f.get('place') : '';
@@ -589,13 +622,13 @@ export function createHandler(opts) {
   }
 
   /* ================= вход ================= */
-  return async function handle(method, url, headers, body, ip) {
+  async function handle(method, url, headers, body, ip) {
     method = String(method || 'GET').toUpperCase();
     const h = {};
     for (const [k, v] of Object.entries(headers || {})) h[k.toLowerCase()] = Array.isArray(v) ? v.join(', ') : String(v);
     let u;
     try { u = new URL(url || '/', 'http://local'); } catch (e) { return json(400, { ok: false, error: 'url' }, {}); }
-    const ipId = hid('ip|' + (ip || '-'));
+    const ipId = ipHash(ip);
     if (/\/admin\/?$/.test(u.pathname) || u.searchParams.has('admin')) {
       try {
         return await admin(method, u, h, body, ipId);
@@ -605,7 +638,10 @@ export function createHandler(opts) {
       }
     }
     const cors = corsFor(h.origin);
-    if (!cors) return json(403, { ok: false, error: 'origin' }, {});
+    if (!cors) {
+      sec('origin', ipId);
+      return json(403, { ok: false, error: 'origin' }, {});
+    }
     if (method === 'OPTIONS') {
       return { status: 204, headers: { ...BASE_HEADERS, ...cors, 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400' }, body: '' };
     }
@@ -622,10 +658,13 @@ export function createHandler(opts) {
       } else throw new HttpError(405, 'method');
       return json(200, { ok: true, ...res }, cors);
     } catch (e) {
+      if (e instanceof HttpError && [403, 413, 429].includes(e.status)) sec(e.limit ? 'rate:' + e.limit : e.code, ipId);
       if (e instanceof HttpError) return json(e.status, { ok: false, error: e.code }, cors, e.status === 429 ? { 'Retry-After': '60' } : {});
       log.error('[kuda] ' + (e && (e.name + ': ' + e.message)));
       const busy = e && /Throttl|Overload|Unavailable|Timeout|ThroughputExceeded|LimitExceeded|TransactionConflict|SQLITE_BUSY|database is locked/i.test(String(e.name) + ' ' + String(e.message));
       return json(busy ? 503 : 500, { ok: false, error: busy ? 'busy' : 'server' }, cors);
     }
-  };
+  }
+  handle.sec = (ev, ip) => sec(ev, ipHash(ip));   // то, что сервер отклонил сам, до handle
+  return handle;
 }

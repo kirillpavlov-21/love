@@ -5,6 +5,7 @@ import http from 'node:http';
 import { pathToFileURL } from 'node:url';
 import { createHandler, MAX_BODY } from './handler.mjs';
 import { createStore } from './store/index.mjs';
+import { saltOk, SALT_HELP } from './lib/util.mjs';
 
 /* Адрес клиента для лимитов.
    TRUST_PROXY=1 — за своим обратным прокси (Caddy, nginx): правый адрес X-Forwarded-For — его дописал наш прокси,
@@ -35,19 +36,21 @@ export async function start(o = {}) {
 
   const server = http.createServer((req, res) => {
     const t0 = Date.now();
-    const path = (req.url || '/').split('?')[0];
+    const path = (req.url || '/').split('?')[0].slice(0, 60);   // только для журнала: длинный адрес раздул бы его
     const finish = r => {
       res.writeHead(r.status, r.headers);
       res.end(r.body);
       // в лог — без адресов, параметров и тела: там ключи приглашений и тексты
       if (!quiet) log.log(`${new Date().toISOString()} ${req.method} ${path} ${r.status} ${Date.now() - t0}ms`);
     };
-    const len = Number(req.headers['content-length'] || 0);
-    if (len > MAX_BODY) {
+    const ip = clientIp(req, trustProxy);
+    const refuseBig = () => {
+      handle.sec('big', ip);
       res.writeHead(413, { 'Content-Type': 'application/json; charset=utf-8', Connection: 'close' });
       res.end('{"ok":false,"error":"big"}', () => req.destroy());
-      return;
-    }
+    };
+    const len = Number(req.headers['content-length'] || 0);
+    if (len > MAX_BODY) { refuseBig(); return; }
     const chunks = [];
     let size = 0, tooBig = false;
     req.on('data', c => {
@@ -55,8 +58,7 @@ export async function start(o = {}) {
       size += c.length;
       if (size > MAX_BODY) {
         tooBig = true;
-        res.writeHead(413, { 'Content-Type': 'application/json; charset=utf-8', Connection: 'close' });
-        res.end('{"ok":false,"error":"big"}', () => req.destroy());
+        refuseBig();
         return;
       }
       chunks.push(c);
@@ -64,7 +66,7 @@ export async function start(o = {}) {
     req.on('end', () => {
       if (tooBig) return;
       const body = Buffer.concat(chunks).toString('utf8');
-      handle(req.method, req.url, req.headers, body, clientIp(req, trustProxy)).then(finish, e => {
+      handle(req.method, req.url, req.headers, body, ip).then(finish, e => {
         log.error('[kuda] ' + (e && e.message));
         finish({ status: 500, headers: { 'Content-Type': 'application/json; charset=utf-8' }, body: '{"ok":false,"error":"server"}' });
       });
@@ -97,11 +99,8 @@ export async function start(o = {}) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  /* Без своей соли хэши IP и устройств подбираются перебором (соль по умолчанию публичная) — в бою не стартуем.
-     Для локальной проверки: ALLOW_DEFAULT_SALT=1 */
-  const salt = String(process.env.HASH_SALT || '');
-  if ((salt.length < 16 || salt === 'kuda-v1') && process.env.ALLOW_DEFAULT_SALT !== '1') {
-    console.error('Задай HASH_SALT — случайную строку от 16 символов (например: openssl rand -hex 24) и не меняй её потом. Для локальной проверки: ALLOW_DEFAULT_SALT=1');
+  if (!saltOk(process.env)) {
+    console.error(SALT_HELP);
     process.exit(1);
   }
   start().then(({ url, store, close }) => {

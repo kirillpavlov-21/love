@@ -20,7 +20,7 @@ import vm from 'node:vm';
 import os from 'node:os';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import { findCommonsCandidates, freeLicense, cleanArtist, stripHtml, UA } from '../pipeline/lib/photos.mjs';
+import { findCommonsCandidates, freeLicense, cleanArtist, stripHtml, fetchImage, EXT_HOSTS, UA } from '../pipeline/lib/photos.mjs';
 import { facesIn, loadBlocked, addBlocked, photoKey } from '../pipeline/lib/faces.mjs';
 import { parseStations } from '../pipeline/lib/catalog.mjs';
 
@@ -110,7 +110,7 @@ const searchKeys = (id, p) => {
 
 /* ---------- источники ---------- */
 async function getJson(url) {
-  const r = await fetch(url, { headers: { 'User-Agent': UA, Accept: 'application/json' } });
+  const r = await fetch(url, { headers: { 'User-Agent': UA, Accept: 'application/json' }, signal: AbortSignal.timeout(30000) });
   if (!r.ok) throw new Error(`HTTP ${r.status} ${new URL(url).host}`);
   return r.json();
 }
@@ -149,7 +149,7 @@ async function openverse(id, p, keys) {
     if (!hasKey(title, keys) || !CITY_RX[city].test(title + ' ' + tags)) continue;
     if ((r.width || 0) && r.width < 800) continue;
     const lic = OV_LIC[r.license];
-    if (!lic || !r.url || !/^https:/.test(r.url)) continue;
+    if (!lic || !r.url || !/^https:/.test(r.url) || !EXT_HOSTS.includes(new URL(r.url).hostname)) continue;   // остальные серверы fetchImage не пустит
     const license = lic + (r.license_version && !/CC0|достояние/.test(lic) ? ' ' + r.license_version : '');
     if (!r.creator && !/CC0|достояние/.test(lic)) continue;
     if (used.has(r.url) || used.has(r.foreign_landing_url) || used.has(title)) continue;
@@ -180,10 +180,7 @@ async function building(p) {
 
 /* ---------- сохранение ---------- */
 async function save(id, c) {
-  const r = await fetch(c.thumb, { headers: { 'User-Agent': UA } });
-  if (!r.ok) throw new Error(`HTTP ${r.status}`);
-  const buf = Buffer.from(await r.arrayBuffer());
-  if (buf.length > 20 * 1024 * 1024) throw new Error('файл больше 20 МБ');
+  const buf = await fetchImage(c.thumb, { hosts: EXT_HOSTS });
   if (DRY) return;
   fs.mkdirSync(path.join(ROOT, 'assets/ph/t'), { recursive: true });
   const img = () => sharp(buf, { failOn: 'error' }).rotate();

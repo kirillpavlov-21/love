@@ -24,7 +24,7 @@ export function telegram(token, opts = {}) {
       const r = await fetch(base + method, {
         method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
         signal: AbortSignal.timeout(_timeout || opts.timeout || 30000),
-      });
+      }).catch(e => { throw new Error(method + ': ' + String(e && e.message).split(token).join('<токен>')); });   // в тексте ошибки fetch бывает адрес с токеном
       const j = await r.json().catch(() => ({ ok: false, error_code: r.status, description: 'HTTP ' + r.status }));
       if (j.ok) return j.result;
       if (j.error_code === 429 && i < 3) { await new Promise(res => setTimeout(res, Math.min(30, (j.parameters && j.parameters.retry_after) || 1) * 1000)); continue; }

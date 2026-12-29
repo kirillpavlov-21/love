@@ -31,7 +31,8 @@ export function fileStore(file) {
     timer = null;
     if (writing) { dirty = true; return; }   // запись уже идёт — повторим после неё
     dirty = false;
-    writing = fsp.writeFile(tmp, JSON.stringify(data), { mode: 0o600 }).then(() => fsp.rename(tmp, file))
+    // stringify — внутри цепочки: на хранилище больше предела строки V8 он бросает, и без catch падал весь бот
+    writing = Promise.resolve().then(() => fsp.writeFile(tmp, JSON.stringify(data), { mode: 0o600 })).then(() => fsp.rename(tmp, file))
       .catch(e => console.error('хранилище бота не записалось:', e.message))
       .finally(() => { writing = null; if (dirty) later(); });
   }

@@ -42,7 +42,7 @@ export async function fetchAccount(username, { token, igUserId, sinceTs = 0, fet
 
   let res, data;
   try {
-    res = await fetchImpl(url, { headers: { Accept: 'application/json' } });
+    res = await fetchImpl(url, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(30000) });
     data = await res.json().catch(() => null);
   } catch (e) {
     throw new Error('instagram: ' + redact(e && e.message, token));

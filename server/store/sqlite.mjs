@@ -40,11 +40,11 @@ CREATE INDEX IF NOT EXISTS devs_exp ON devs(exp);
 
 const DEV_TTL = 30 * 864e5;
 
-/* x — необязательные поля голоса компании одним JSON: s (слоты времени), m (дни «может быть»), p (+N); нет — NULL */
-const voterX = v => { const x = {}; if (v.s && v.s.length) x.s = v.s; if (v.m && v.m.length) x.m = v.m; if (v.p) x.p = v.p; return Object.keys(x).length ? JSON.stringify(x) : null; };
+/* x — необязательные поля голоса компании одним JSON: s (слоты времени), m (дни «может быть»), p (+N), st (станция метро); нет — NULL */
+const voterX = v => { const x = {}; if (v.s && v.s.length) x.s = v.s; if (v.m && v.m.length) x.m = v.m; if (v.p) x.p = v.p; if (v.st) x.st = v.st; return Object.keys(x).length ? JSON.stringify(x) : null; };
 function voterOut(r) {
   const v = { id: r.id, n: r.n, y: r.y, o: JSON.parse(r.o), d: JSON.parse(r.d), t: r.t };
-  if (r.x) { try { const x = JSON.parse(r.x); if (x.s) v.s = x.s; if (x.m) v.m = x.m; if (x.p) v.p = x.p; } catch (e) { /* битая запись — без доп. полей */ } }
+  if (r.x) { try { const x = JSON.parse(r.x); if (x.s) v.s = x.s; if (x.m) v.m = x.m; if (x.p) v.p = x.p; if (x.st) v.st = x.st; } catch (e) { /* битая запись — без доп. полей */ } }
   return v;
 }
 const reviewOut = r => (!r ? null : {

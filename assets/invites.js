@@ -322,10 +322,13 @@
     if (left <= 0) return '<span class="pill">Голосование закрыто</span>';
     return `<span class="pill acc">До ${esc(untilText(u))}, осталось ${K.leftText ? K.leftText(left) : Math.ceil(left / 60000) + ' мин'}</span>`;
   }
+  /* Сервер знает только приглашения со случайной частью (_) в коде. Старые, созданные до его подключения, живут в ссылках:
+     их ключ на сервере можно угадать, поэтому не регистрируем и не спрашиваем */
+  const onSrv = it => !!(API() && it.inv && it.inv._);
   /* «Закрыть сейчас» — организатору, пока голосование открыто (сервер сам проверит ключ владельца) */
   const canClose = it => !!(it.group && API() && S[it.code]) && (!untilOf(it) || untilOf(it) * 60000 > Date.now());
   function statusHtml(it) {
-    if (!API()) {
+    if (!onSrv(it)) {
       if (!it.group) return '';
       return deadlinePill(it) + (myVote(it.code) ? '<span class="pill ok">Твой голос в ссылке</span>'
         : '<span class="pill warn">Твоего голоса ещё нет</span><p>Нажми «Открыть» и отметься — твой голос попадёт в ссылку. Потом скопируй её здесь и отправь в чат заново, иначе друзья его не увидят.</p>');
@@ -534,7 +537,8 @@
     const api = API();
     if (!api || !items.length) return;
     lastPoll = Date.now();
-    const list = items.slice(0, MAX);
+    const list = items.filter(onSrv).slice(0, MAX);
+    if (!list.length) return;
     const res = await api.mine(ownerSecret(), list.map(it => it.code));
     if (!res) { srvErr = true; renderSrv(); paintAll(); return; }
     srvErr = false;
@@ -562,7 +566,7 @@
     if (msgs.length) announce(msgs, first);
     renderSrv();
     paintAll();
-    // приглашения, о которых сервер не знает (созданы до его подключения), — регистрируем на себя
+    // приглашения, о которых сервер не знает (не дошла регистрация из конструктора), — регистрируем на себя
     list.filter(it => S[it.code] === null && it.x.reg !== -1 && !regTried.has(it.code)).slice(0, 5).forEach(it => {
       regTried.add(it.code);
       api.invite(it.code, ownerSecret(), { mode: it.mode, title: it.title }).then(ok => {

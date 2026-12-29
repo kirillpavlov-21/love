@@ -2,6 +2,7 @@
 <html lang="ru" data-mode="date">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-HUJH5W6oooFB8JlxC0LbAzlfF1I0oME967xvqZJsQgM=' 'sha256-ZEn8Bv+0pQF/I5SAajCnTfbYKXUjHw8dwXiuDWq0Bf8=' 'sha256-S0H86Hi9V+ru9bTYR5l5h/cqZTG2TSVAl0GwZo/O1/g=' https://mc.yandex.ru https://telegram.org/js/telegram-web-app.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://mc.yandex.ru https://mc.yandex.com https://avatars.yandex.net; connect-src 'self' https://mc.yandex.ru https://mc.yandex.com wss://mc.yandex.ru https://login.yandex.ru https://clck.ru https://api.open-meteo.com; frame-src https://mc.yandex.ru https://mc.yandex.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Куда сходить в Москве и Петербурге: готовые планы на вечер, свидание, с друзьями | Куда идём?</title>
   <meta name="description" content="Готовые планы на вечер в Москве и Петербурге: место, ужин рядом и маршрут. Для свидания, друзей и девичника. Скинь ссылку — решите голосованием за пару минут.">
@@ -20,7 +21,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preload" href="assets/hub.css?v=61" as="style">
+  <link rel="preload" href="assets/hub.css?v=62" as="style">
   <!-- Какие скрипты нужны этой странице. Каталог и афиша — только своего города: Москва — places.js, places-info.js, events.js;
        Петербург — places-spb.js, events-spb.js (так первый план появляется на 1–2 секунды раньше). Город — как у hub.js:
        карточка из ссылки (?plan=, ?place=, ?event=, ?col=, ?list=) → ?city= → выбранный раньше (localStorage 'kuda-city') → Москва;
@@ -63,11 +64,12 @@
   })();
   </script>
   <!-- шрифты не держат первый показ: сначала текст системным шрифтом, Unbounded и Onest подменят его, когда загрузятся -->
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Onest:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Onest:wght@400;500;600;700&display=swap" media="print" id="fontsCss">
+  <script>(function (l) { var on = function () { l.media = 'all'; }; if (l.sheet) on(); else l.onload = on; })(document.getElementById('fontsCss'));</script>
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Onest:wght@400;500;600;700&display=swap"></noscript>
-  <link rel="stylesheet" href="assets/hub.css?v=61">
-  <link rel="stylesheet" href="assets/afisha.css?v=61">
-  <link rel="stylesheet" href="assets/reviews.css?v=61">
+  <link rel="stylesheet" href="assets/hub.css?v=62">
+  <link rel="stylesheet" href="assets/afisha.css?v=62">
+  <link rel="stylesheet" href="assets/reviews.css?v=62">
   <!-- без JavaScript карточек планов не будет — место под них (hub.css) не держим -->
   <noscript><style>.cards:empty { min-height: 0; }</style></noscript>
 </head>
@@ -188,7 +190,7 @@
     <details><summary>Как я узнаю ответ?</summary><p id="faqAnswer">В конце игры получатель нажимает «Отправить ответ» — тебе придёт ссылка-билет с местом, днём и временем в любом мессенджере. Свои приглашения ищи в <a href="invites.html">«Моих приглашениях»</a> (значок в шапке).</p></details>
     <details><summary>Как собрать компанию?</summary><p id="faqGroup">Выбери «Друзья» или «Подружки», отметь подходящие планы и кинь ссылку в общий чат. Каждый отметит, куда и в какие дни может, и перешлёт обновлённую ссылку в чат — так голоса складываются. При ничьей поможет колесо.</p></details>
     <details><summary>Где найти комп рядом?</summary><p>В разделе «Все места» выбери «Компы» и нажми «Рядом со мной» — клубы встанут по расстоянию. Цены и свободные места лучше уточнить у клуба: у сетей бывают ночные пакеты и скидки по будням.</p></details>
-    <details><summary>Где хранятся имена и ответы?</summary><p id="faqStore">В самой ссылке и в твоём браузере — аккаунтов и базы с приглашениями нет. Чтобы ссылка была короткой, она может пройти через сервис коротких ссылок. Подробнее — в <a href="privacy.html">политике конфиденциальности</a>.</p></details>
+    <details><summary>Где хранятся имена и ответы?</summary><p id="faqStore">В самой ссылке и в твоём браузере — аккаунтов и базы с приглашениями нет. Чтобы ссылка на приглашение была короткой, она может пройти через сервис коротких ссылок; ссылки с ответами и голосами мы туда не отправляем. Подробнее — в <a href="privacy.html">политике конфиденциальности</a>.</p></details>
     <details><summary>В каких городах есть места?</summary><p>В Москве с ближним Подмосковьем и в Петербурге с пригородами — <span id="faqPlaces">1340+</span> мест: от парков, усадеб и музеев до ресторанов, баров, бань и компьютерных клубов. Город переключается в шапке страницы. В конструкторе можно добавить любые свои варианты, в том числе в другом городе.</p></details>
   </section>
   </main>
@@ -216,7 +218,7 @@
     <div class="row"><button class="btn ghost" id="consentNo" type="button">Только нужное</button><button class="btn primary" id="consentYes" type="button">Разрешить</button></div>
   </div>
 
-  <script src="config.js?v=61"></script>
+  <script src="config.js?v=62"></script>
   <!-- Загрузчик: те же скрипты и в том же порядке, что раньше стояли тегами, но каталог и афиша — только города из KUDA_BOOT (см. <head>),
        а сервер и отзывы (api.js, reviews.js) — только когда сервер включён в config.js (api.url).
        Нет KUDA_BOOT (страница из старого кэша) — подключаем всё, как раньше. Петербург без Москвы: каталог начинается пустым

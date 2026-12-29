@@ -52,12 +52,12 @@ const isCond = e => e && (e.name === 'ConditionalCheckFailedException' || e.__ty
 const parse = (s, d = null) => { if (typeof s !== 'string' || !s) return d; try { return JSON.parse(s); } catch (e) { return d; } };
 const chunk = (a, n) => { const out = []; for (let i = 0; i < a.length; i += n) out.push(a.slice(i, i + n)); return out; };
 
-/* x — необязательные поля голоса компании: s (слоты времени), m (дни «может быть»), p (+N); пустых нет */
-const voterX = v => { const x = {}; if (v.s && v.s.length) x.s = v.s; if (v.m && v.m.length) x.m = v.m; if (v.p) x.p = v.p; return Object.keys(x).length ? JSON.stringify(x) : undefined; };
+/* x — необязательные поля голоса компании: s (слоты времени), m (дни «может быть»), p (+N), st (станция метро); пустых нет */
+const voterX = v => { const x = {}; if (v.s && v.s.length) x.s = v.s; if (v.m && v.m.length) x.m = v.m; if (v.p) x.p = v.p; if (v.st) x.st = v.st; return Object.keys(x).length ? JSON.stringify(x) : undefined; };
 function voterOut(it) {
   const v = { id: it.sk.slice(2), n: it.n || '', y: it.y ? 1 : 0, o: parse(it.o, []), d: parse(it.d, []), t: it.t || 0 };
   const x = parse(it.x, null);
-  if (x && typeof x === 'object') { if (x.s) v.s = x.s; if (x.m) v.m = x.m; if (x.p) v.p = x.p; }
+  if (x && typeof x === 'object') { if (x.s) v.s = x.s; if (x.m) v.m = x.m; if (x.p) v.p = x.p; if (x.st) v.st = x.st; }
   return v;
 }
 const untilOf = m => (m && m.until != null && Number.isFinite(Number(m.until)) ? Number(m.until) : null);

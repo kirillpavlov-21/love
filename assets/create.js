@@ -1063,13 +1063,16 @@
     const u = new URL('index.html', location.href);
     return /^https?:$/.test(u.protocol) ? u.href.replace(/index\.html$/, '') : u.href;
   }
+  /* Ключ приглашения на сервере — хэш кода, поэтому в коде должна быть часть, которую не угадать: 12 знаков хэша
+     от секрета этого браузера и содержимого формы. Та же форма — та же ссылка; по одной ссылке другую не вычислить */
+  const salted = (diff, sig) => (API() ? API().key('nonce|' + ownerSecret() + '|' + sig).then(n => Object.assign({}, diff, { _: n.slice(0, 12) })) : Promise.resolve(diff));
   const L = { sig: null, ready: Promise.resolve(''), code: '', codeSig: null, vfor: '', vraw: null, vsuf: '', vready: Promise.resolve('') };
   function syncCode() {
     const diff = K.diffInvite(readForm(), DEF);
     const sig = JSON.stringify(diff);
     if (sig !== L.sig) {
       L.sig = sig;
-      const p = L.ready = K.encodeInvite(diff).then(c => { if (L.ready === p) { L.code = c; L.codeSig = sig; } return c; });
+      const p = L.ready = salted(diff, sig).then(K.encodeInvite).then(c => { if (L.ready === p) { L.code = c; L.codeSig = sig; } return c; });
     }
     return L.ready;
   }
@@ -1173,7 +1176,7 @@
   function prepareShort(long) {
     if (!long || !L.code) return Promise.resolve(long || '');
     if (shortP[long]) return shortP[long];
-    // K.shortLink: свой сервер (go.html#s=…), посредник, clck.ru — по очереди
+    // K.shortLink: свой сервер (go.html#s=…), посредник, clck.ru (кроме ссылок с голосами) — по очереди
     shortP[long] = K.shortLink(long).then(short => {
       shortOf[long] = short;
       if (realLink() === long) { $('#link').value = short; linkInfo(long); }
@@ -1185,9 +1188,10 @@
   const prefetchShort = () => { if (isFresh()) prepareShort(realLink()); else freshLink().then(prepareShort); };
   function linkInfo(long) {
     const short = shortOf[long];
-    $('#linkLen').textContent = short ? (short !== long ? 'Короткая ссылка готова — её удобно кинуть в чат'
-      : long.length > 100 ? 'Ссылка длинная: сервис коротких ссылок сейчас недоступен' : '')
-      : shortP[long] ? 'Сокращаем ссылку…' : 'Ссылку сократим, когда нажмёшь «Скопировать» или «Поделиться»';
+    $('#linkLen').textContent = short && short !== long ? 'Короткая ссылка готова — её удобно кинуть в чат'
+      : /&v=/.test(long) && !API() ? 'Ссылка длинная: в ней голоса, а чужому сервису коротких ссылок мы их не отдаём'
+        : short ? (long.length > 100 ? 'Ссылка длинная: сервис коротких ссылок сейчас недоступен' : '')
+          : shortP[long] ? 'Сокращаем ссылку…' : 'Ссылку сократим, когда нажмёшь «Скопировать» или «Поделиться»';
   }
   /* Пока блок со ссылкой на экране, сокращаем после паузы подольше: не плодим короткие ссылки на каждую букву */
   const shortSoon = debounce(long => { if (resultSeen && realLink() === long) prepareShort(long); }, 2000);
@@ -1567,19 +1571,43 @@
     toast(pl.single ? `Добавил место «${pl.title}»` : `Добавил план «${pl.title}»`);
     changed();
   }
+  /* В форме есть что терять: имена, свои тексты, дни и время, блюда, места, событие или варианты — в любом режиме */
+  const hasDraft = () => {
+    const f = readForm(true), v = id => $('#' + id).value.trim(), dishes = l => (l || []).map(x => x.title).join('|');
+    const texts = Object.values(state.texts).concat({ greeting: v('greeting'), question: v('question'), title: v('title') });
+    const std = k => Object.keys(K.MODES).map(m => String(modeDefault(m, k) || '').trim());   // стандартные тексты всех режимов — не «свои»
+    // имена, которые форма сама подставила из знакомства на главной, — ещё не черновик
+    const prof = readJson('kuda-taste', null) || {}, own = (id, k) => v(id) && v(id) !== String(prof[k] || '').trim().slice(0, 30);
+    return !!(own('her', 'partner') || own('me', 'me') || texts.some(t => ['greeting', 'question', 'title'].some(k => t[k] && !std(k).includes(String(t[k]).trim()))) ||
+      ['signature', 'finale', 'catName'].some(k => v(k) !== String(DEF[k] || '').trim()) ||
+      Object.keys(K.diffInvite({ dates: f.dates, time: f.time }, DEF)).length || dishes(f.food) !== dishes(DEF.food) ||
+      f._umode || !f._slotAsk || f._slots.filter(Boolean).join() !== SLOT_DEF.join() ||   // компания: «Во сколько» и «Решаем до»
+      ['guys', 'girls'].some(m => (f._opts[m] || []).length || ((f._gsel[m] || []).length && !f._auto[m])) || state.event || !isDefaultPlaces());
+  };
   /* «В конструктор» из «Мои приглашения»: create.html#from=<код> — копия приглашения в форме */
   async function applyHashLoad() {
     const m = /^#(from|again)=([A-Za-z0-9_-]{2,4000})$/.exec(location.hash);
     if (!m) return false;
     history.replaceState(null, '', 'create.html' + location.search);
+    let before = null;
     try {
       const inv = await K.decodeInvite(m[2]);
+      if (!isObj(inv)) throw new Error('bad invite');
       const again = m[1] === 'again';
+      // ссылку мог прислать кто угодно: чужим приглашением черновик без спроса не заменяем, свой ник в Telegram не трогаем
+      const own = histList().some(x => histCode(x) === m[2]);
+      if (!own && hasDraft() && !confirm('Заменить твой черновик приглашением из ссылки?')) { toast('Оставили твой черновик'); return false; }
+      before = readForm(true);
+      inv.tgu = $('#tgu').value;   // до fillForm: на битом приглашении она падает на полпути, и чужой ник остался бы в форме
       const r = fillForm(again ? shiftWeek(inv) : inv);
       toast(r.pastEvent ? 'Загрузил в форму. Событие уже прошло — выбери другое' : again ? 'Тот же состав, даты на неделю позже' : 'Загрузил приглашение в форму');
       changed();
       return true;
-    } catch (e) { toast('Не удалось прочитать приглашение'); return false; }
+    } catch (e) {
+      if (before) fillForm(before);   // форма могла заполниться наполовину — возвращаем черновик
+      toast('Не удалось прочитать приглашение');
+      return false;
+    }
   }
 
   /* ---------- запуск ---------- */
@@ -1863,8 +1891,10 @@
         changed();
       });
     });
-    // приглашения из истории, которые ещё не зарегистрированы на сервере (созданы до его подключения)
-    if (API()) histList().filter(x => !x.reg && x.code && x.mode).slice(0, 5).forEach(registerInvite);
+    // приглашения из истории, которые ещё не зарегистрированы на сервере. Коды без случайной части (_) созданы до его подключения:
+    // ключ такого приглашения можно угадать — не регистрируем, они живут в ссылках, как раньше
+    if (API()) Promise.all(histList().filter(x => !x.reg && x.code && x.mode).map(x => K.decodeInvite(x.code).then(inv => (inv && inv._ ? x : null), () => null)))
+      .then(list => list.filter(Boolean).slice(0, 5).forEach(registerInvite));
   }
 
   init();

@@ -1,10 +1,12 @@
 /* Обработчик Yandex Cloud Functions (его вызывает yc/index.js — точка входа yc/index.handler).
-   HTTP-вызов (публичная ссылка функции или API Gateway) → handler.mjs;
+   HTTP-вызов → handler.mjs. Только через API Gateway: сама функция закрыта (deploy.sh), иначе вызывающий
+   мог бы написать весь event сам — и адрес клиента, и сообщение таймера;
    вызов от таймера (триггер kuda-api-cleanup) → удаление просроченных данных.
    Хранилище — STORE=ydb (YDB Document API); доступ по статическому ключу из Lockbox
    или по IAM-токену сервисного аккаунта функции (context.token). */
 import { createHandler } from '../handler.mjs';
 import { createStore } from '../store/index.mjs';
+import { saltOk, SALT_HELP } from '../lib/util.mjs';
 
 let iamToken = '';
 let booting = null;
@@ -12,6 +14,7 @@ let booting = null;
 function boot() {
   if (!booting) {
     booting = (async () => {
+      if (!saltOk(process.env)) throw new Error(SALT_HELP);
       const store = await createStore(process.env, { token: () => iamToken });
       return { store, handle: createHandler({ store, env: process.env }) };
     })().catch(e => { booting = null; throw e; });
@@ -44,12 +47,15 @@ export async function handler(event, context) {
       return { statusCode: 200, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ok: true, cleanup: r }) };
     }
     const ev = event || {};
+    const ip = (ev.requestContext && ev.requestContext.identity && ev.requestContext.identity.sourceIp) || '';
     let body = typeof ev.body === 'string' ? ev.body : '';
     if (ev.isBase64Encoded && body) {
-      if (body.length > 12000) return { statusCode: 413, headers: { 'Content-Type': 'application/json; charset=utf-8' }, body: '{"ok":false,"error":"big"}' };
+      if (body.length > 12000) {
+        handle.sec('big', ip);
+        return { statusCode: 413, headers: { 'Content-Type': 'application/json; charset=utf-8' }, body: '{"ok":false,"error":"big"}' };
+      }
       body = Buffer.from(body, 'base64').toString('utf8');
     }
-    const ip = (ev.requestContext && ev.requestContext.identity && ev.requestContext.identity.sourceIp) || '';
     const r = await handle(ev.httpMethod || 'GET', urlOf(ev), ev.headers || {}, body, ip);
     return { statusCode: r.status, headers: r.headers, body: r.body, isBase64Encoded: false };
   } catch (e) {

@@ -435,6 +435,30 @@ export const isCopied = (note, text, keep = []) => {
   return r.longest >= 5 || r.share > 0.3;
 };
 
+/* ---------- чужие ссылки, телефоны и разметка в тексте ---------- */
+
+/* Домен: ru, com… и адрес с путём («T.me/x») — в любом регистре; me, shop… — строчными после любого имени; прочие зоны —
+   только когда строчными написано всё. Названия с точкой — не адреса: «Cube.Moscow», «Virtus.pro», «J.S.Bach», «г.Москва» */
+const NOT_IN = '(?<![\\p{L}\\p{N}])', LABELS = '(?:[\\p{L}\\p{N}][\\p{L}\\p{N}-]*\\.)+', END = '(?![\\p{L}\\p{N}])';
+const BAIT_RX = [
+  /[<>]|https?:|:\/\/|(?<![\p{L}\p{N}])(?:mailto|tel|javascript):/iu,
+  new RegExp(`${NOT_IN}${LABELS}(?:(?:ru|su|com|net|org|info|рф|xn--[a-z0-9-]+)${END}|[a-z]{2,18}/[\\p{L}\\p{N}])`, 'iu'),
+  new RegExp(`${NOT_IN}(?!(?:г|гор)\\.москва)(?:${LABELS}(?:me|io|cc|biz|xyz|top|site|website|online|shop|store|link|click|app|tickets|рус|сайт|онлайн|дети)`
+    + `|(?:[\\p{Ll}\\p{N}][\\p{Ll}\\p{N}-]*\\.)+(?:[a-z]{2,18}|москва))${END}`, 'u'),
+  // телефон: «+» и 10–15 цифр, «8 (999) 123-45-67», «7999…» или городской с кодом «(495) 123-45-67»
+  /(?<!\d)(?:\+\d(?:[\s().‑–-]*\d){9,14}|(?:[78][\s().‑–-]*\d{3}|\(?(?:49[589]|812|800|9\d\d)\)?)[\s().‑–-]*\d{3}[\s.‑–-]*\d{2}[\s.‑–-]*\d{2})(?!\d)/u,
+];
+/* Что нашлось в текстах карточки, иначе ''. Такую находку пишет автор чужого поста, поэтому на сайт — только руками.
+   NFKC, \p{Cf} и \p{M} — против «evil․com» с похожей точкой и невидимых знаков внутри адреса */
+export function baitIn(...texts) {
+  for (const s of texts) {
+    const t = String(s || '').normalize('NFKC').replace(/[\p{Cf}\p{M}]/gu, '');
+    for (const rx of BAIT_RX) { const m = rx.exec(t); if (m) return m[0]; }
+  }
+  return '';
+}
+const baitReason = bait => `в тексте ссылка, телефон или разметка («${bait}») — проверить вручную`;
+
 /* ---------- имена источников ---------- */
 
 const nameRx = n => new RegExp(`(?<![A-Za-z0-9_])${escRx(n)}(?![A-Za-z0-9_])`, 'i');
@@ -779,6 +803,8 @@ async function runPipeline(opts, deps, box) {
     if (!item.note_ru) return reject(item, post, 'нет описания своими словами');
     if (isCopied(item.note_ru, post.text, [name, item.name, addr, item.address, kind]))
       return reject(item, post, 'описание повторяет текст поста — нужно своими словами');
+    const bait = baitIn(name, kind, addr, item.note_ru);
+    if (bait) return reject(item, post, baitReason(bait));
     const city = item.city;
     let m = findMatch({ name, addr, kind, cat, city }, catalog);
     if (m) return onUpdate(item, post, m.id, m.by);
@@ -858,6 +884,10 @@ async function runPipeline(opts, deps, box) {
     if (!item.note_ru) return reject(item, post, 'нет описания своими словами');
     if (isCopied(item.note_ru, post.text, [ev.title, ev.venue, item.name, ev.address, item.address]))
       return reject(item, post, 'описание повторяет текст поста — нужно своими словами');
+
+    // проверяем то, что попадёт на сайт: cleanName убирает кавычки, а пустую площадку заменяет имя из поста
+    const bait = baitIn(ev.title, cleanName(ev.venue) || cleanName(item.name), cleanAddr(ev.address || item.address), item.note_ru);
+    if (bait) return reject(item, post, baitReason(bait));
 
     // площадка из каталога того же города — по match_id модели или по имени и адресу
     const city = item.city;
@@ -988,6 +1018,8 @@ async function runPipeline(opts, deps, box) {
       if (planSigs.has(sig)) continue;
       const sc = { id: planId(pl.mode, pl.title, city), mode: pl.mode, emoji: pl.emoji, title: pl.title,
         stops: pl.stops, when: pl.when, tags: pl.tags, why: pl.why, ...(city !== 'msk' ? { city } : {}), added: today };
+      const bait = baitIn(sc.title, sc.why);
+      if (bait) { res.plansRejected.push({ plan: pl, errors: [baitReason(bait)], place: np.id }); continue; }
       const leaked = leak(sc);
       if (leaked) { res.plansRejected.push({ plan: pl, errors: [`в тексте имя источника (${leaked})`], place: np.id }); continue; }
       scenarioIds.add(sc.id);

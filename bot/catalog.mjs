@@ -4,10 +4,11 @@
    Результат живёт ttl (по умолчанию час); не получилось обновить — остаётся прежний.
    clock — число (мс): «сейчас» для песочницы (тестам нужен один и тот же день); без него — настоящее время.
 
-   Безопасность. Файлы сайта для бота — чужой код: их дописывает и робот каталога, а с сайта они приходят по сети.
-   Поэтому они выполняются в отдельном мире V8 (vm.constants.DONT_CONTEXTIFY): window, document и прочее создаются внутри песочницы,
-   снаружи туда не передаётся ни одного объекта или функции — иначе через .constructor.constructor код из песочницы
-   дотянулся бы до process и токена бота. Граница — только строки: бот зовёт __api(имя, аргументы в JSON) и получает JSON-копию ответа. */
+   Безопасность. Файлы сайта выполняются в отдельном мире V8 (vm.constants.DONT_CONTEXTIFY): window, document и прочее создаются внутри
+   песочницы, снаружи туда не передаётся ни одного объекта или функции, граница — только строки: бот зовёт __api(имя, аргументы в JSON)
+   и получает JSON-копию ответа. Это защита от ошибок, а не от злого кода: node:vm — не граница безопасности, его можно обойти и добраться
+   до process и токена. Поэтому код в assets/*.js и config.js проверяем в PR так же, как код бота, а права самого процесса
+   ограничивает node --permission (bot/README.md, «Закрытый запуск»). */
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -130,7 +131,11 @@ export async function loadCatalog(src) {
   const had = CACHE.get(key);
   if (had && had.value && Date.now() - had.value.at < ttl) return had.value;
   if (had && had.pending) return had.pending;
-  const pending = buildCatalog(src).then(v => { CACHE.set(key, { value: v }); return v; }, e => {
+  const pending = buildCatalog(src).then(v => {
+    // с сайта мог не дойти один файл (афиша, фото): прежний полный каталог лучше нового с дырой
+    if (had && had.value && v.missing.length > had.value.missing.length) throw new Error('загрузился не весь каталог');
+    return v;
+  }).then(v => { CACHE.set(key, { value: v }); return v; }, e => {
     if (had && had.value) { CACHE.set(key, { value: Object.assign(had.value, { at: Date.now() - ttl + 300e3 }) }); return had.value; }   // повторим через 5 минут
     CACHE.delete(key);
     throw e;

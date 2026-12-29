@@ -2,6 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-zHx21o22116iGsNtD0xzliaqTGr27N1MYlcNGtWyMko='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Уведомления в Telegram — Куда идём?</title>
   <meta name="description" content="Как получить ключ владельца, чтобы ответы на твои приглашения приходили ещё и сообщением в Telegram.">
@@ -13,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Onest:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="assets/hub.css?v=61">
+  <link rel="stylesheet" href="assets/hub.css?v=62">
   <style>
     .doc h1 { margin: 22px 0 6px; font: 700 clamp(20px, 6.4vw, 28px)/1.15 var(--display); letter-spacing: -.02em; overflow-wrap: break-word; hyphens: auto; }
     .doc h2 { margin: 30px 0 8px; font: 600 18px/1.3 var(--display); }
@@ -84,7 +85,7 @@
     <p><a class="btn primary" id="bot" href="#" target="_blank" rel="noopener">Открыть бота в Telegram</a></p>
   </main>
   <footer class="foot"><nav class="foot-links"><a href="create.html">← В конструктор</a><a href="invites.html">Мои приглашения</a><a href="privacy.html">Конфиденциальность</a></nav></footer>
-  <script src="config.js?v=61"></script>
+  <script src="config.js?v=62"></script>
   <script>
   (function () {
     var C = window.DATE_CONFIG || {}, tg = C.telegram || {};
@@ -101,6 +102,6 @@
     if (!on) document.getElementById('off').classList.remove('hidden');
   })();
   </script>
-  <script src="assets/pwa.js?v=61"></script>
+  <script src="assets/pwa.js?v=62"></script>
 </body>
 </html>

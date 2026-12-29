@@ -19,7 +19,9 @@ const MAX_POLL = 10;
 import { createHash } from 'node:crypto';
 
 const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const cut = (s, n) => { s = String(s || '').trim(); return s.length <= n ? s : s.slice(0, n - 1).replace(/\s+\S*$/, '') + '…'; };
+// обрезка по длине не оставляет половину эмодзи: такой текст Telegram не принимает, а encodeURIComponent на нём падает
+const clip = (s, n) => String(s || '').slice(0, n).replace(/[\uD800-\uDBFF]$/, '');
+const cut = (s, n) => { s = String(s || '').trim(); return s.length <= n ? clip(s, n) : clip(s, n - 1).replace(/\s+\S*$/, '') + '…'; };
 const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
 const rid = (n = 8) => Array.from(crypto.getRandomValues(new Uint8Array(n)), x => ALPHA[x % ALPHA.length]).join('');
 /* Короткий номер плана для кнопок и ссылок t.me/<бот>?start=… (там до 64 знаков): FNV-1a от id → 6 знаков base36 */
@@ -122,14 +124,18 @@ export function createBot({ api, store, catalog, site, name = '', log = () => {}
     tail.then(() => { if (LOCKS.get(key) === tail) LOCKS.delete(key); });   // последний в очереди — убираем запись
     return next;
   }
-  /* Не больше 40 обращений в минуту от одного человека: лишние молча пропускаем (бота нельзя «залить») */
-  const RATE = new Map();
+  /* Не больше 40 обращений в минуту и 1000 в сутки от одного человека: лишние молча пропускаем (бота нельзя «залить»).
+     Суточный предел — потому что почти каждое обращение — запись в хранилище на 2–30 дней */
+  const RATE = new Map(), DAY_MAX = 1000;
   function tooMany(uid) {
     if (!uid) return false;
-    const t = Date.now(), r = RATE.get(uid);
-    if (!r || t - r[1] > 60e3) { RATE.set(uid, [1, t]); if (RATE.size > 5000) RATE.clear(); return false; }
-    r[0]++;
-    return r[0] > 40;
+    const t = Date.now(), d = dayNo(), r = RATE.get(uid) || [0, t, 0, d];
+    if (t - r[1] > 60e3) { r[0] = 0; r[1] = t; }
+    if (r[3] !== d) { r[2] = 0; r[3] = d; }
+    r[0]++; r[2]++;
+    if (RATE.size > 50000) RATE.clear();
+    RATE.set(uid, r);
+    return r[0] > 40 || r[2] > DAY_MAX;
   }
 
   /* ---------- подбор ---------- */
@@ -235,7 +241,7 @@ export function createBot({ api, store, catalog, site, name = '', log = () => {}
     [{ text: '🌐 Поискать на сайте', url: U.ask(text, R.city, R.mode) }],
   ] });
   async function answerQuery(chat, from, u, text, o = {}) {
-    text = String(text || '').slice(0, 120);
+    text = clip(text, 120);
     const R = await pick(text, u, Object.assign({ mode: chat.type === 'private' ? 'date' : 'guys' }, o));
     // город и «с кем» из запроса запоминаем — в следующий раз подберём там же
     if ((R.q.city && R.q.city !== u.city) || (R.q.mode && R.q.mode !== u.mode)) {
@@ -323,7 +329,7 @@ export function createBot({ api, store, catalog, site, name = '', log = () => {}
   async function voteArticle(title, opts, link, desc, uid) {
     const { pid, V } = await newVote(title, opts, link, uid);
     return {
-      type: 'article', id: 'v' + pid, title: '🗳️ ' + title, description: desc || opts.map(o => o.t).join(' · ').slice(0, 200),
+      type: 'article', id: 'v' + pid, title: '🗳️ ' + title, description: desc || clip(opts.map(o => o.t).join(' · '), 200),
       input_message_content: { message_text: voteText(V), parse_mode: 'HTML', link_preview_options: NOPREV },
       reply_markup: voteKb(pid, V),
     };
@@ -485,13 +491,22 @@ export function createBot({ api, store, catalog, site, name = '', log = () => {}
   }
 
   /* ---------- входящие ---------- */
+  const CMD = /^\/([a-z_]+)(?:@([A-Za-z0-9_]+))?(?:\s+([\s\S]*))?$/i;
+  /* Нам ли сообщение. В группе — только команда, «@бот …» и ответ на сообщение бота; остальное там — чужая переписка:
+     не отвечаем, не считаем в предел обращений и не пишем в журнал тестеров */
+  function forUs(msg) {
+    const text = String(msg.text || '').trim(), cmd = CMD.exec(text), me = botName.toLowerCase();
+    if (cmd) return !cmd[2] || !me || cmd[2].toLowerCase() === me;   // «/opros@другой_бот» — не нам
+    if (msg.chat.type === 'private') return true;
+    const to = msg.reply_to_message && msg.reply_to_message.from;
+    return !!me && (text.toLowerCase().includes('@' + me) || !!to && to.username === botName);
+  }
   async function onMessage(msg) {
     const chat = msg.chat, text = String(msg.text || '').trim();
     if (!text || !msg.from || msg.from.is_bot) return;
     const priv = chat.type === 'private';
     const u = await userOf(msg.from.id);
-    const cmd = /^\/([a-z_]+)(?:@([A-Za-z0-9_]+))?(?:\s+([\s\S]*))?$/i.exec(text);
-    if (cmd && cmd[2] && botName && cmd[2].toLowerCase() !== botName.toLowerCase()) return;   // команда другому боту
+    const cmd = CMD.exec(text);
     if (cmd) {
       const arg = (cmd[3] || '').trim();
       switch (cmd[1].toLowerCase()) {
@@ -507,12 +522,6 @@ export function createBot({ api, store, catalog, site, name = '', log = () => {}
         case 'stopwish': await store.del('w:' + msg.from.id); return send(chat.id, 'Хорошо, больше не жду — подписки на «напиши, когда появится» удалены.');
         default: return priv ? help(chat, u) : null;
       }
-    }
-    // в группе — только «@бот …» и ответ на сообщение бота
-    if (!priv) {
-      const mention = botName && text.toLowerCase().includes('@' + botName.toLowerCase());
-      const reply = msg.reply_to_message && msg.reply_to_message.from && botName && msg.reply_to_message.from.username === botName;
-      if (!mention && !reply) return;
     }
     const q = botName ? text.replace(new RegExp('@' + botName, 'ig'), ' ').trim() : text;
     // «привет», «ты кто», «что умеешь» — приветствие с примерами; «спасибо» — короткий ответ, а не случайный план
@@ -579,7 +588,7 @@ export function createBot({ api, store, catalog, site, name = '', log = () => {}
   }
 
   async function onInline(iq) {
-    const text = String(iq.query || '').trim().slice(0, 120);
+    const text = clip(String(iq.query || '').trim(), 120);
     const u = await userOf(iq.from.id);
     const results = [];
     let m;
@@ -618,6 +627,7 @@ export function createBot({ api, store, catalog, site, name = '', log = () => {}
   }
 
   async function handle(update) {
+    if (update.message && !forUs(update.message)) return null;
     const from = (update.message || update.callback_query || update.inline_query || {}).from;
     if (tooMany(from && from.id)) return null;
     if (audit && from && !from.is_bot) {
@@ -625,7 +635,8 @@ export function createBot({ api, store, catalog, site, name = '', log = () => {}
       // /start tester_… — тоже в журнал: так видно, когда человек пришёл
       const start = m && /^\/start tester_([a-z0-9_-]{2,24})$/i.exec(String(m.text || '').trim());
       const code = u.tester || (start && start[1].toLowerCase());
-      if (code && !(m && /^\/stoptest/i.test(m.text || ''))) audit({ at: new Date().toISOString(), tester: code, chat: (m && m.chat.type) || (c && c.message && c.message.chat.type) || (q ? 'inline' : ''),
+      // в группе — только команды боту: «@бот …» и ответы на его карточку бывают частью разговора между людьми
+      if (code && !(m && /^\/stoptest/i.test(m.text || '')) && (!m || m.chat.type === 'private' || /^\//.test(m.text || ''))) audit({ at: new Date().toISOString(), tester: code, chat: (m && m.chat.type) || (c && c.message && c.message.chat.type) || (q ? 'inline' : ''),
         kind: m ? 'message' : c ? 'button' : 'inline', text: m ? String(m.text || '').slice(0, 300) : q ? String(q.query || '').slice(0, 120) : '', data: c ? String(c.data || '') : '' });
     }
     try {

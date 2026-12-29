@@ -271,7 +271,7 @@ function throttle(key, minIntervalMs) {
 
 async function getJson(url, { fetchImpl, provider, minIntervalMs }) {
   await throttle(provider, minIntervalMs);
-  const res = await fetchImpl(url, { headers: { 'User-Agent': UA, 'Accept-Language': 'ru', Accept: 'application/json' } });
+  const res = await fetchImpl(url, { headers: { 'User-Agent': UA, 'Accept-Language': 'ru', Accept: 'application/json' }, signal: AbortSignal.timeout(30000) });
   if (!res.ok) throw Object.assign(new Error(`${provider}: HTTP ${res.status}`), { status: res.status });
   return res.json();
 }

@@ -2,6 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-0/92ylXU9Omt/gwDCNhfyD0d5LVY3x8/Bl9Qdrtx1+k='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Переходим…</title>
   <meta name="robots" content="noindex">
@@ -41,7 +42,7 @@
        Данные грузятся только для маршрутов и только нужные, с тем же ?v=, что у config.js: для плана или места —
        каталоги Москвы (places.js, больше 600 КБ) и Петербурга (places-spb.js), для события — афиши Москвы (events.js),
        Петербурга (events-spb.js) и футбольные матчи (sport.js); auto.js — последним, он дописывает новое в оба города. -->
-  <script src="config.js?v=61"></script>
+  <script src="config.js?v=62"></script>
   <script>
   (async function () {
     'use strict';

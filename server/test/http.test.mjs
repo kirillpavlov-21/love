@@ -41,6 +41,13 @@ describe('server.mjs', () => {
     assert.ok(!lines.some(l => l.includes(key)));
   });
 
+  it('длинный адрес не раздувает журнал', async () => {
+    const from = lines.length;
+    await request(srv.url + '/' + 'A'.repeat(15000));
+    assert.equal(lines.length, from + 1);
+    assert.ok(lines[from].length < 200, 'строка журнала: ' + lines[from].length + ' знаков');
+  });
+
   it('POST text/plain без preflight', async () => {
     const r = await request(srv.url + '/', {
       method: 'POST', headers: { Origin: ORIGIN, 'Content-Type': 'text/plain;charset=UTF-8' },
@@ -51,6 +58,7 @@ describe('server.mjs', () => {
   });
 
   it('тело больше 8 КБ отклоняется и по Content-Length, и потоком', async () => {
+    const from = lines.length;
     const big = JSON.stringify({ action: 'fix', text: 'x'.repeat(9000) });
     const a = await request(srv.url + '/', { method: 'POST', headers: { Origin: ORIGIN, 'Content-Length': Buffer.byteLength(big) }, body: big });
     assert.equal(a.status, 413);
@@ -64,6 +72,7 @@ describe('server.mjs', () => {
     });
     assert.equal(b.status, 413);
     assert.equal(JSON.parse(b.body).error, 'big');
+    assert.match(lines.slice(from).join('\n'), /^\[kuda-sec\] big ip=[\w-]{8} n=1$/m);   // отказ виден в журнале, второй такой же — уже нет
   });
 
   it('за прокси (TRUST_PROXY=1) лимит считается по правому X-Forwarded-For; X-Real-IP от клиента не помогает', async () => {

@@ -5,10 +5,11 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { execFileSync } from 'node:child_process';
 
 const ORIGIN = 'https://kuda.example';
 const dir = mkdtempSync(join(tmpdir(), 'kuda-yc-'));
-Object.assign(process.env, { STORE: 'sqlite', SQLITE_PATH: join(dir, 'kuda.db'), ALLOWED_ORIGINS: ORIGIN, ADMIN_TOKEN: 'yc-admin-token-0123456789' });
+Object.assign(process.env, { STORE: 'sqlite', SQLITE_PATH: join(dir, 'kuda.db'), ALLOWED_ORIGINS: ORIGIN, ADMIN_TOKEN: 'yc-admin-token-0123456789', HASH_SALT: 'yc-test-salt-0123456789' });
 const { handler } = await import('../yc/main.mjs');
 
 const ev = (o = {}) => ({
@@ -66,6 +67,18 @@ describe('yc/index.js + yc/main.mjs', () => {
     assert.equal(big.statusCode, 413);
     const evil = await handler(ev({ headers: { Origin: 'https://evil.example' } }), {});
     assert.equal(evil.statusCode, 403);
+  });
+
+  it('без HASH_SALT не работает: 503, причина — только в журнале функции', () => {
+    const run = extra => {
+      const env = { ...process.env, SQLITE_PATH: ':memory:', ...extra };
+      if (!env.HASH_SALT) delete env.HASH_SALT;
+      const code = "const { handler } = await import('./yc/main.mjs'); const r = await handler({ httpMethod: 'GET' }, {}); console.log(r.statusCode, r.body);";
+      return execFileSync(process.execPath, ['--input-type=module', '-e', code], { cwd: join(import.meta.dirname, '..'), env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+    };
+    assert.equal(run({ HASH_SALT: '' }), '503 {"ok":false,"error":"busy"}');
+    assert.equal(run({ HASH_SALT: 'kuda-v1' }), '503 {"ok":false,"error":"busy"}');
+    assert.match(run({}), /^200 /);
   });
 
   it('таймер чистит просроченное', async () => {

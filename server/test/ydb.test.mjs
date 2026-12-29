@@ -193,6 +193,6 @@ describe('[ydb] адаптер', () => {
     w.fake.failNext = 'InternalServerError';
     const r2 = await w.post({ action: 'opened', key: 'K'.repeat(22), dev: 'device-000001' });
     assert.deepEqual([r2.status, r2.error], [500, 'server']);
-    assert.ok(w.logs.length === 2);
+    assert.equal(w.logs.filter(l => !l.startsWith('[kuda-sec] ')).length, 2);
   });
 });

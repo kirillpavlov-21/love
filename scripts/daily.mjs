@@ -7,10 +7,12 @@
        4) добор фото — scripts/photos-daily.mjs (фото потом смотрят глазами: scripts/photos-review.mjs);
        5) данные поменялись — поднимаем ?v= на страницах (иначе service worker отдаёт старые файлы из кэша),
           фото заменены или удалены — поднимаем VERSION в sw.js (старые снимки уходят из кэша у всех);
+          страницы правились — scripts/csp.mjs пересчитывает их политику безопасности (хэши скриптов, адреса из config.js);
        6) страницы для поисковиков — scripts/build-seo.mjs.
      node scripts/daily.mjs --publish [--today …] — ветка auto/daily-<дата>, коммит, push и Pull Request (после осмотра фото).
    Сайт и сам прячет прошедшее, но в данных и на страницах поисковиков ему делать нечего. */
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -22,7 +24,7 @@ const arg = k => { const i = ARGS.indexOf(k); return i >= 0 ? ARGS[i + 1] : ''; 
 const TODAY = arg('--today') || new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
 const DRY = has('--dry');
 const GIT = fs.existsSync('/Library/Developer/CommandLineTools/usr/bin/git') ? '/Library/Developer/CommandLineTools/usr/bin/git' : 'git';
-const GH = fs.existsSync('/Users/mac/.local/bin/gh') ? '/Users/mac/.local/bin/gh' : 'gh';
+const GH_HOME = path.join(os.homedir(), '.local/bin/gh'), GH = fs.existsSync(GH_HOME) ? GH_HOME : 'gh';
 const ENV = { ...process.env, PATH: path.dirname(GIT) + ':' + process.env.PATH };
 const gitRaw = (...a) => execFileSync(GIT, ['-C', ROOT, ...a], { encoding: 'utf8', env: ENV });
 const git = (...a) => gitRaw(...a).trim();
@@ -71,10 +73,37 @@ export function pruneCollections(src, today) {
   return { out: out.join('\n'), gone };
 }
 
+/* Что человеку проверить в Pull Request: домены и телефоны, которых в данных сайта раньше не было, и места, которые
+   робот пометил закрытыми. Всё это приходит из чужих постов и проходит проверки кода, решает только тот, кто сливает */
+export function newContacts(before, after) {
+  const hosts = s => new Set([...s.matchAll(/\b(https?|javascript|data):(?:\/\/)?([^/\s"'`<>\\?#]+)/gi)]
+    .map(m => (/^https$/i.test(m[1]) ? '' : m[1].toLowerCase() + ': ') + m[2].toLowerCase()));
+  const tels = s => new Set([...s.matchAll(/(?<![\d/_])(?:\+?7|8)[\s().‑–-]*\d{3}[\s().‑–-]*\d{3}[\s.‑–-]*\d{2}[\s.‑–-]*\d{2}(?!\d)/g)]
+    .map(m => '+7' + m[0].replace(/\D/g, '').slice(1)));
+  const fresh = f => { const old = f(before); return [...f(after)].filter(x => !old.has(x)).sort(); };
+  return { hosts: fresh(hosts), tels: fresh(tels) };
+}
+/* before и after — assets/auto.js: список закрытых лежит там одной строкой "closed": ["id", …] */
+export function newClosed(before, after) {
+  const ids = s => [...((/^\s*"closed": \[([^\]]*)\]/m.exec(s) || [])[1] || '').matchAll(/"([a-z0-9-]+)"/g)].map(m => m[1]);
+  const old = new Set(ids(before));
+  return ids(after).filter(id => !old.has(id));
+}
+function contactsReport() {
+  const old = f => { try { return execFileSync(GIT, ['-C', ROOT, 'show', 'origin/main:' + f], { encoding: 'utf8', env: ENV, maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'ignore'] }); } catch { return ''; } };
+  const files = fs.readdirSync(path.join(ROOT, 'assets')).filter(f => f.endsWith('.js')).map(f => 'assets/' + f);
+  const { hosts, tels } = newContacts(files.map(old).join('\n'), files.map(read).join('\n'));
+  const closed = files.includes('assets/auto.js') ? newClosed(old('assets/auto.js'), read('assets/auto.js')) : [];
+  // описание PR — до 65 тыс. знаков: длинный список обрезаем, но говорим об этом
+  const list = a => a.slice(0, 200).map(x => '- `' + x + '`').join('\n') + (a.length > 200 ? `\n- и ещё ${a.length - 200} — смотри изменения в assets/` : '') || '- нет';
+  return `\n## Новые ссылки и телефоны — проверь перед слиянием\n\n${list([...hosts, ...tels])}\n`
+    + `\n## Помечены закрытыми — проверь перед слиянием\n\n${list(closed)}\n`;
+}
+
 /* fatal — ошибка скрипта останавливает обслуживание и публикацию (подборки, SEO); добор фото — нет */
 function run(script, args = [], { fatal = false } = {}) {
   const r = spawnSync(process.execPath, [path.join(ROOT, script), ...args], { cwd: ROOT, encoding: 'utf8', env: ENV });
-  const text = (r.stdout || '') + (r.stderr || '');
+  const text = ((r.stdout || '') + (r.stderr || '')).split(os.homedir()).join('~');   // ошибка уходит в публичный PR — без путей этого компьютера
   if (r.status !== 0) {
     const msg = `${script}: ошибка (код ${r.status}) — ${text.trim().split('\n').slice(-3).join(' / ')}`;
     log.push(msg);
@@ -114,7 +143,8 @@ function publish() {
     ...fs.readdirSync(ROOT).filter(f => f.endsWith('.html'))].filter(f => fs.existsSync(path.join(ROOT, f)));
   if (!status(...paths).length) { console.log('DAILY_PR=нет изменений'); return; }
   const other = status().filter(l => !paths.some(p => l.slice(3).startsWith(p)));
-  if (other.length) log.push('не вошло в коммит (посторонние изменения): ' + other.map(l => l.slice(3)).join(', '));
+  // PR публичный: в него — только число, имена чужих файлов — в консоль
+  if (other.length) { log.push(`не вошло в коммит посторонних файлов: ${other.length}`); console.log('посторонние: ' + other.map(l => l.slice(3)).join(', ')); }
   // после осмотра фото (photos-review --reject) страницы для поисковиков пересобираем — в них не должно остаться снятых снимков
   run('scripts/build-seo.mjs', [], { fatal: true });
   // ветка: auto/daily-<дата>, а если такая уже есть на GitHub — следующая свободная (-2, -3…); force-push не делаем
@@ -123,7 +153,7 @@ function publish() {
   for (let k = 2; taken(branch) && k < 10; k++) branch = `auto/daily-${TODAY}-${k}`;
   git('checkout', '-B', branch);
   git('add', '-A', '--', ...paths);
-  const body = (fs.existsSync(path.join(ROOT, '.daily-report.md')) ? read('.daily-report.md') : 'Ежедневное обслуживание каталога.') + (log.length ? '\n' + log.map(l => '- ' + l).join('\n') + '\n' : '');
+  const body = (fs.existsSync(path.join(ROOT, '.daily-report.md')) ? read('.daily-report.md') : 'Ежедневное обслуживание каталога.') + (log.length ? '\n' + log.map(l => '- ' + l).join('\n') + '\n' : '') + contactsReport();
   git('commit', '-q', '-m', `Ежедневное обновление ${TODAY}`, '-m', body.slice(0, 3000), '--', ...paths);
   execFileSync(GIT, ['-C', ROOT, '-c', 'credential.helper=', '-c', `credential.helper=!${GH} auth git-credential`, 'push', '-q', '-u', 'origin', branch], { env: ENV });
   const url = execFileSync(GH, ['pr', 'create', '--repo', 'kirillpavlov-21/love', '--base', 'main', '--head', branch, '--title', `Ежедневное обновление ${TODAY}`, '--body', body], { cwd: ROOT, encoding: 'utf8', env: ENV }).trim();
@@ -152,6 +182,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       report.push(`- фото добавлено: ${pick(ph, 'PHOTOS_ADDED') || '0'}`);
     }
     if (!DRY) bumpVersions();
+    if (!DRY) run('scripts/csp.mjs', [], { fatal: true });
     if (!has('--no-seo') && !DRY) {
       const seo = run('scripts/build-seo.mjs', [], { fatal: true });
       report.push('- страницы для поисковиков: ' + ((/файлов \d+.*$/m.exec(seo) || [''])[0]));

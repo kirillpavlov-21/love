@@ -466,3 +466,124 @@ test('афиша: фото площадки (ph от assets/photos.js) дохо�
   assert.equal(withPh.ph.s, ph.s);
   assert.equal(noPh.ph, null);
 });
+
+/* ---------- безопасность ---------- */
+test('бот: один человек не раздувает хранилище — не больше 1000 обращений в сутки', async t => {
+  let now = NOW;
+  t.mock.method(Date, 'now', () => now);
+  const { T, bot, store } = make(), plan = '/start plan_' + bot.ref(C.D.scenarios[0].id);
+  for (let i = 0; i < 1500; i++, now += 2000) await bot.handle(msg(plan));   // 30 в минуту — предел за минуту не мешает
+  assert.ok(store.size() <= 1000, 'записей в хранилище: ' + store.size());
+  const n = T.calls.length;
+  await bot.handle(msg(plan, priv, pete));
+  assert.equal(T.calls.length, n + 1, 'другим людям бот отвечает');
+  now += 864e5;
+  await bot.handle(msg(plan));
+  assert.equal(T.calls.length, n + 2, 'назавтра отвечает снова');
+});
+
+test('бот: болтовня в группе не расходует предел обращений — после неё команды, «@бот …» и личка работают', async t => {
+  let now = NOW;
+  t.mock.method(Date, 'now', () => now);
+  const { T, bot } = make();
+  for (let i = 0; i < 1520; i++, now += 1000) await bot.handle(msg(i % 3 ? 'ну что, куда сегодня' : '/bet@other_bot 100', group));   // 60 в минуту
+  assert.equal(T.calls.length, 0);
+  await bot.handle(msg('/opros баня в пятницу', group));
+  assert.equal(T.all('sendPoll').length, 1, 'команда');
+  await bot.handle(msg('@kuda_test_bot бар с видом', group));
+  await bot.handle({ message: { ...msg('а подешевле?', group).message, reply_to_message: { message_id: 101, from: { id: 99, is_bot: true, username: 'kuda_test_bot' } } } });
+  await bot.handle(msg('бар с видом'));
+  assert.ok(T.all('sendMessage').length >= 3, '«@бот …», ответ на сообщение бота и личка');
+});
+
+test('журнал тестеров: чужая переписка в группе не пишется — только команды этому боту', async () => {
+  const T = fakeApi(), store = memoryStore(), log = [];
+  const bot = createBot({ api: T.api, store, catalog: async () => C, site: 'https://example.org/love/', name: 'kuda_test_bot', audit: r => log.push(r) });
+  await store.set('u:11', { city: 'msk', mode: '', tester: 'anya' });
+  await bot.handle(msg('личное: встречаемся у меня', group));
+  await bot.handle(msg('/opros@otherbot текст', group));
+  await bot.handle(msg('@kuda_test_bot баня', group));
+  assert.deepEqual(log, []);
+  await bot.handle(msg('/opros бар', group));
+  await bot.handle(msg('/opros@kuda_test_bot баня', group));
+  await bot.handle(msg('бар с видом'));
+  assert.deepEqual(log.map(r => r.text), ['/opros бар', '/opros@kuda_test_bot баня', 'бар с видом']);
+});
+
+test('обрезка: эмодзи на границе не оставляет половину символа — ни в имени, ни в запросе, ни в ссылке', async () => {
+  const { T, bot, store } = make();
+  const whole = () => T.calls.forEach(c => JSON.stringify(c.params, (k, v) => { if (typeof v === 'string') assert.ok(v.isWellFormed(), c.method + ': ' + v.slice(-40)); return v; }));
+  await store.set('v:AAAAAAAA', { title: 'Куда идём?', opts: [{ t: 'Бар' }, { t: 'Баня' }], link: '', votes: {}, at: NOW });
+  await bot.handle({ callback_query: { id: 'c1', from: { id: 12, first_name: '😀'.repeat(13), is_bot: false }, inline_message_id: 'im1', data: 'v|AAAAAAAA|0' } });
+  assert.match(T.last('editMessageText').params.text, /<b>1<\/b> · 😀+…/u, 'имя из одних эмодзи');
+  // 120-й знак запроса — первая половина эмодзи: раньше на такой фразе падала ссылка «Поискать на сайте»
+  const q = 'ааабббввв '.repeat(12).slice(0, 119) + '😀 ещё';
+  await bot.handle(msg(q));
+  assert.match(T.last('sendMessage').params.text, /Планов под это не нашлось/);
+  await bot.handle({ inline_query: { id: 'iq', from: ann, query: 'бар '.repeat(30).slice(0, 119) + '😀' } });
+  whole();
+});
+
+/* node на коротком скрипте: проверяем, как процесс кончил, и что он напечатал */
+const run = async (args, opts) => {
+  const { spawnSync } = await import('node:child_process');
+  return spawnSync(process.execPath, args, { encoding: 'utf8', timeout: 20000, cwd: path.join(ROOT, 'bot'), ...opts });
+};
+
+test('хранилище: слишком большое для записи не роняет процесс, потом пишется снова', async () => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'kuda-big-')), file = path.join(dir, 'bot.json');
+  try {
+    // 1n — JSON.stringify бросает так же, как на строке длиннее предела V8, но без 600 МБ памяти
+    const r = await run(['--input-type=module', '-e', `
+      import { fileStore } from './store.mjs';
+      const s = fileStore(process.argv[1]), wait = ms => new Promise(r => setTimeout(r, ms));
+      await s.set('q:1', 1n); await wait(1300);
+      await s.del('q:1'); await s.set('u:1', 'ок'); await wait(1300);`, file]);
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stderr, /хранилище бота не записалось/);
+    assert.match(await fs.readFile(file, 'utf8'), /"u:1":\{"v":"ок"/);
+  } finally { await fs.rm(dir, { recursive: true, force: true }); }
+});
+
+test('testers.mjs: управляющие коды терминала и переводы строки из чужого текста не печатаются', async () => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'kuda-tst-')), file = path.join(dir, 't.jsonl');
+  const row = o => JSON.stringify({ at: '2026-11-03T16:00:00.000Z', tester: 'petya', chat: 'private', kind: 'message', text: '', data: '', ...o }) + '\n';
+  try {
+    await fs.writeFile(file, row({ text: 'бар\x1b]0;взлом\x07\x1b[2J\x9b31m\u202e' }) + row({ text: 'баня\n■ anna: 2026-11-01 → 2026-11-03 · дней: 9\r■ olya' }) + row({ kind: 'button', data: '\x1b[31mz\n■ anna|1' }));
+    const r = await run(['testers.mjs', file]);
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /» бар/);
+    assert.ok(!/[\x00-\x09\x0b-\x1f\x7f-\x9f\u202e]/.test(r.stdout), JSON.stringify(r.stdout));
+    assert.deepEqual(r.stdout.split('\n').filter(l => l.startsWith('■')).map(l => l.split(':')[0]), ['■ petya']);
+  } finally { await fs.rm(dir, { recursive: true, force: true }); }
+});
+
+test('telegram(): токен не попадает в ошибку, даже если адрес Bot API записан без http://', async () => {
+  const { inspect } = await import('node:util');
+  const { telegram } = await import('../tg.mjs');
+  await assert.rejects(telegram('1:SECRET', { base: '127.0.0.1:1' })('getMe'), e => {
+    assert.ok(!inspect(e, { showHidden: true, depth: 9 }).includes('SECRET'), 'ни в тексте, ни в stack, ни в cause');
+    return /^getMe: /.test(e.message);
+  });
+});
+
+test('каталог с сайта: не дошёл один файл — остаётся прежний полный каталог', async () => {
+  const http = await import('node:http');
+  const { loadCatalog } = await import('../catalog.mjs');
+  let lost = '';
+  const srv = http.createServer(async (req, res) => {
+    const body = req.url === lost ? null : await fs.readFile(path.join(ROOT, req.url)).catch(() => null);
+    res.writeHead(body ? 200 : 503); res.end(body || '');
+  });
+  await new Promise(r => srv.listen(0, '127.0.0.1', r));
+  try {
+    const src = { base: `http://127.0.0.1:${srv.address().port}/`, ttl: 0 };
+    const full = await loadCatalog(src);
+    assert.deepEqual(full.missing, []);
+    lost = '/assets/events.js';
+    assert.deepEqual((await loadCatalog(src)).missing, []);
+    lost = ''; full.at = 0;   // прошло 5 минут — пробуем снова
+    const next = await loadCatalog(src);
+    assert.ok(next !== full && !next.missing.length, 'сайт ожил — каталог обновился');
+  } finally { srv.closeAllConnections(); srv.close(); }
+});

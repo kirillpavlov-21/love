@@ -21,7 +21,7 @@ import vm from 'node:vm';
 import os from 'node:os';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import { freeLicense, cleanArtist, stripHtml, UA } from '../pipeline/lib/photos.mjs';
+import { freeLicense, cleanArtist, stripHtml, fetchImage, EXT_HOSTS, UA } from '../pipeline/lib/photos.mjs';
 import { facesIn, loadBlocked, addBlocked, photoKey } from '../pipeline/lib/faces.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -170,7 +170,7 @@ const MIN_W = 1400;
 /* ---------- источники ---------- */
 async function getJson(url) {
   for (let i = 0; i < 3; i++) {
-    const r = await fetch(url, { headers: { 'User-Agent': UA, Accept: 'application/json' } });
+    const r = await fetch(url, { headers: { 'User-Agent': UA, Accept: 'application/json' }, signal: AbortSignal.timeout(30000) });
     if (r.status === 429 || r.status >= 500) { await sleep(3000 * (i + 1)); continue; }
     if (!r.ok) throw new Error(`HTTP ${r.status} ${new URL(url).host}`);
     return r.json();
@@ -273,13 +273,7 @@ async function openverse(id, p, keys) {
 }
 
 /* ---------- красота: цвет, контраст, резкость, яркость; dHash для дублей ---------- */
-async function fetchBuf(url) {
-  const r = await fetch(url, { headers: { 'User-Agent': UA } });
-  if (!r.ok) throw new Error(`HTTP ${r.status}`);
-  const b = Buffer.from(await r.arrayBuffer());
-  if (b.length > 20 * 1024 * 1024) throw new Error('больше 20 МБ');
-  return b;
-}
+const fetchBuf = url => fetchImage(url, { hosts: EXT_HOSTS });
 async function looks(buf) {
   const { data, info } = await sharp(buf).rotate().resize(200, 200, { fit: 'inside' }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
   const n = info.width * info.height;

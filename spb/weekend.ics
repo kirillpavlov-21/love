@@ -21,29 +21,6 @@ TZNAME:MSK
 END:STANDARD
 END:VTIMEZONE
 BEGIN:VEVENT
-UID:ev-spb-chudo-v-butylke-20261228-20261228@kirillpavlov-21.github.io
-DTSTAMP:20261214T000000Z
-DTSTART;TZID=Europe/Moscow:20261228T190000
-DTEND;TZID=Europe/Moscow:20261228T213000
-SUMMARY:Чудо в Бутылке · бесплатно
-LOCATION:Новая Голландия\, наб. Адмиралтейско
- го канала\, 2
-GEO:59.929643;30.289633
-DESCRIPTION:Сорокаминутная музыкальная сказк
- а под открытым небом. Бесплатно\, но толь
- ко по регистрации\, и мест почти не остал
- ось: проверьте перед выходом.\nБесплатно\
- nБилеты и подробности: https://www.newhollandsp.ru/event
- s/new-year/new-year-miracle/\nПозвать друзей — в «Куд
- а идём?»: https://kirillpavlov-21.github.io/love/start.html?event=ev
- -spb-chudo-v-butylke-20261228&m=date&city=spb
-URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-spb-chudo-v-
- butylke-20261228&m=date&city=spb
-CATEGORIES:Спектакль
-STATUS:CONFIRMED
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
 UID:ev-spb-gde-zimuet-mukhomor-20261226-20261229@kirillpavlov-21.github.io
 DTSTAMP:20261214T000000Z
 DTSTART;TZID=Europe/Moscow:20261229T120000

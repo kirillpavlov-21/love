@@ -57,7 +57,8 @@
   let SYNC = '';            // '' — сервер не спрашивали, 'on' — голоса с сервера, 'off' — сервер не ответил
   let VOTE_STATE = '';      // мой голос на сервере: 'saving' | 'saved' | 'local'
   let OWN = false;          // приглашение создано в этом браузере (create.js → localStorage kuda-own)
-  const live = () => API_ON && !PREVIEW && !!CODE;
+  // код без случайной части (_) создан до подключения сервера: его ключ на сервере можно угадать — такие приглашения живут в ссылках, как раньше
+  const live = () => API_ON && !PREVIEW && !!CODE && !!INV._;
   const DEF = K.defaults();
   const T = s => K.fill(s, INV);
   /* Текст режима: свой из приглашения или стандартный для пацанов/подружек */
@@ -693,11 +694,12 @@
   }
   /* Без уровня с письмом вопроса «да/нет» нет: дошла до билета — значит, согласна (как и цель «decision» в финале) */
   const saidYes = () => !!S.a.yes || !has('letter');
-  async function answerLink() {
+  const answerUrl = code => baseUrl() + '#' + CODE + '&a=' + code;
+  function linkPayload() {
     const a = S.a;
     const payload = { yes: saidYes(), place: a.place, placeText: a.placeText, date: a.date, dateOther: a.dateOther, time: a.time, food: a.food, note: a.note };
     if (a.timeNext && a.time) payload.timeNext = true;
-    return baseUrl() + '#' + CODE + '&a=' + await K.encodeData(payload);
+    return payload;
   }
   /* Ответ на свидание для сервера: только поля, которые он принимает */
   function answerPayload() {
@@ -735,8 +737,9 @@
     if (!CODE || PREVIEW) return;   // в превью ответ ненастоящий — настоящую ссылку-билет не делаем
     const sig = JSON.stringify(S.a);
     if (ticket.sig === sig && (ticket.url || ticket.busy)) { if (onReady && ticket.url) onReady(); return; }
-    ticket.sig = sig; ticket.url = '';
-    const p = ticket.busy = answerLink().then(long => { if (ticket.sig === sig && !ticket.url) ticket.url = long; return shortAny(long); })
+    // сразу — ссылка без сжатия: записку отправляют тем же нажатием, и без этого сообщение уходило без «Мой билет»
+    ticket.sig = sig; ticket.url = answerUrl(encSync(linkPayload()));
+    const p = ticket.busy = K.encodeData(linkPayload()).then(answerUrl).then(long => { if (ticket.sig === sig) ticket.url = long; return shortAny(long); })
       .then(short => { if (ticket.sig !== sig) return; ticket.url = short; ticket.busy = null; if (onReady) onReady(); })
       .catch(() => { if (ticket.busy === p) ticket.busy = null; });
   }
@@ -861,7 +864,7 @@
     }
     return '';
   }
-  /* Для билета подойдёт любая короткая ссылка — её открывает человек, а не «Объединить» */
+  /* Свой сокращатель, затем K.shortLink. Ссылки с ответом и голосами он в clck.ru не отдаёт: без своего сервера они остаются полными */
   const shortAny = long => ownShort(long).catch(() => '').then(s => s || K.shortLink(long));
   function stopsLine(plan) {
     const st = K.planStops(plan);
@@ -2123,18 +2126,18 @@
   }
   /* t — миллисекунды; в старых ссылках — минуты */
   function cleanVotes(arr) {
-    return (Array.isArray(arr) ? arr : []).filter(v => v && typeof v.id === 'string' && VOTER_RE.test(v.id)).map(v => {
+    return (Array.isArray(arr) ? arr : []).filter(v => v && typeof v.id === 'string' && VOTER_RE.test(v.id)).slice(-300).map(v => {   // в ссылке новые голоса — в конце
       let t = +v.t || 0;
       if (t > 0 && t < 1e11) t *= 60000;
       return {
-        id: v.id, n: String(v.n == null || v.n === '' ? '?' : v.n).slice(0, 30), y: v.y ? 1 : 0,
+        id: v.id, n: (typeof v.n === 'string' && v.n ? v.n : '?').slice(0, 30), y: v.y ? 1 : 0,
         o: uniq((Array.isArray(v.o) ? v.o : []).filter(x => isInt(x, 0, 99))).slice(0, 20),
         d: uniq((Array.isArray(v.d) ? v.d : []).filter(x => isInt(x, 0, 40000))).slice(0, 60),
         s: uniq((Array.isArray(v.s) ? v.s : []).filter(x => isInt(x, 0, 3))).slice(0, 4),
         m: uniq((Array.isArray(v.m) ? v.m : []).filter(x => isInt(x, 0, 40000))).slice(0, 60),
         p: isInt(v.p, 0, 9) ? v.p : 0,
         st: typeof v.st === 'string' ? v.st.slice(0, 40) : '',
-        t: t > 0 ? t : 0,
+        t: t > 0 && t < Date.now() + 36e5 ? t : 0,   // время из будущего — подделка: такой голос нельзя было бы перебить
       };
     });
   }
@@ -2294,8 +2297,7 @@
         const long = votes.length ? linkWith(await K.encodeData(votes), w) : SH.link;
         if (SH.sig !== sig) return;
         SH.link = long;
-        // сначала своя короткая ссылка; без своего сервера — любой сокращатель (clck.ru):
-        // человек откроет её как обычно, а «Объединить» про такие ссылки честно предупреждает
+        // своя короткая ссылка; без своего сервера ссылка с голосами остаётся полной (clck.ru — только пока голосов нет)
         const short = await shortAny(long);
         if (SH.sig === sig && short && short.length < long.length) SH.link = short;
       } catch (e) { /* остаётся длинная ссылка */ }
@@ -2792,7 +2794,8 @@
           const ppl = v.t.plus ? `идут ${v.t.inV.length} + ${v.t.plus}` : `идут ${v.t.inV.length}`;
           vc.disabled = true;
           window.KudaShareCard.share({ title: v.win.o.title, sub: [when, ppl].filter(Boolean).join(', '), mode: MODE, size: 'square', fileName: 'itog',
-            city: (K.cityConf(K.cityOf(v.plan || v.ev || {})) || {}).name || '', url: shareLink(),
+            // QR — на маршрут: ссылка с голосами длинная, в код не помещается, а чужому сокращателю мы её не отдаём
+            city: (K.cityConf(K.cityOf(v.plan || v.ev || {})) || {}).name || '', url: v.plan || v.ev ? K.goRoute((v.plan || v.ev).id) : shareLink(),
             stops: st.length ? st.map(p => ({ emoji: p.emoji, name: p.name, meta: K.metroText(p.metro), lat: p.lat, lon: p.lon })) : [{ emoji: v.win.o.emoji || '📍', name: v.win.o.title, meta: v.ev ? v.ev.venue || '' : '' }] })
             .then(r => { vc.disabled = false; if (r === 'saved') toast('Картинка сохранена — кидай в общий чат'); else if (r === 'error') toast('Не получилось нарисовать картинку'); });
         };

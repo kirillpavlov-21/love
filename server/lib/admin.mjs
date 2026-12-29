@@ -60,7 +60,7 @@ export const loginPage = ({ self, msg }) => shell('Модерация — вхо
 ${msg ? `<p class="err">${esc(msg)}</p>` : ''}
 <form class="login" method="post" action="${esc(self)}"><input type="hidden" name="op" value="login">
 <input type="text" name="username" value="admin" autocomplete="username" hidden>
-<label for="pw">Пароль (ADMIN_TOKEN)</label><input id="pw" type="password" name="password" autocomplete="current-password" required autofocus>
+<label for="pw">Пароль</label><input id="pw" type="password" name="password" autocomplete="current-password" required autofocus>
 <div><button class="main">Войти</button></div></form>
 <p class="empty">Сессия действует 12 часов. Обновлять страницу — кнопкой «Обновить»: адрес не хранит вход.</p>`);
 

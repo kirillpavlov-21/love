@@ -8,8 +8,8 @@
      ─ страницы из sitemap.xml, которые не открываются (выборка --pages, подборки — все).
    Итог — строки ISSUE: … и CHECK_ISSUES=<число>; чинит scripts/daily.mjs + PR (это решает задача). Сеть только GET к сайту. */
 import fs from 'node:fs';
-import vm from 'node:vm';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { occasionsOn } from './occasions.mjs';
 import { lastDay } from './daily.mjs';
@@ -21,12 +21,15 @@ const TODAY = arg('--today') || new Date(Date.now() + 3 * 3600e3).toISOString().
 const PAGES = +arg('--pages') || 60;
 const UA = 'KudaIdemCheck/1.0 (+https://kirillpavlov-21.github.io/love/)';
 const issues = [];
-const issue = s => { issues.push(s); console.log('ISSUE: ' + s); };
+// имена и id приходят с сайта: перевод строки в них подделал бы строку CHECK_ISSUES=0
+const issue = s => { s = s.replace(/[\x00-\x1f\x7f]+/g, ' '); issues.push(s); console.log('ISSUE: ' + s); };
+// молчащий сервер: полминуты на запрос, 20 минут на всю проверку
+const FETCH_MS = +process.env.KUDA_FETCH_MS || 30000, ALL = AbortSignal.timeout(20 * 60000);
 
 async function get(u, { head = false } = {}) {
   for (let t = 0; t < 3; t++) {
     try {
-      const r = await fetch(u, { method: head ? 'HEAD' : 'GET', headers: { 'User-Agent': UA }, redirect: 'follow' });
+      const r = await fetch(u, { method: head ? 'HEAD' : 'GET', headers: { 'User-Agent': UA }, redirect: 'follow', signal: AbortSignal.any([ALL, AbortSignal.timeout(FETCH_MS)]) });
       if (r.status >= 500 && t < 2) { await new Promise(res => setTimeout(res, 1500)); continue; }
       return { status: r.status, text: head ? '' : await r.text() };
     } catch (e) { if (t === 2) return { status: 0, text: '', err: e.message }; }
@@ -49,18 +52,34 @@ for (const f of want) {
   else if (!/collections-auto/.test(f)) issue(`${s} не открывается (HTTP ${r.status})`);
 }
 
-// данные в песочнице с часами на полдень сегодняшнего дня по Москве
-const noop = () => {}, store = { getItem: () => null, setItem: noop, removeItem: noop };
-const sb = { console: { log: noop, warn: noop, error: noop }, setTimeout, clearTimeout, URL, URLSearchParams, TextEncoder, TextDecoder,
-  location: { href: SITE + 'start.html', origin: new URL(SITE).origin, pathname: new URL(SITE).pathname + 'start.html', search: '', hash: '' },
-  navigator: {}, document: { addEventListener: noop, documentElement: { dataset: {} }, querySelector: () => null }, localStorage: store, sessionStorage: store,
-  addEventListener: noop, matchMedia: () => ({ matches: false, addEventListener: noop }) };
-sb.window = sb; sb.self = sb;
-vm.createContext(sb);
-sb.__clock = Date.parse(TODAY + 'T12:00:00+03:00');
-vm.runInContext('(() => { Date.now = () => __clock; })();', sb);
-for (const f of want) if (src[f]) { try { vm.runInContext(src[f], sb, { filename: f }); } catch (e) { issue(`${f} падает при загрузке: ${e.message}`); } }
-const K = sb.KUDA || {}, E = sb.KUDA_EVENTS || [];
+/* Данные сайта — это скрипты, скачанные из сети. Выполняет их отдельный процесс node --permission: без файлов, запуска программ
+   и переменных окружения, — node:vm сам по себе не граница, из него выбираются. Внутри — окно браузера целиком из строки
+   (как у бота, bot/catalog.mjs) с часами на полдень сегодняшнего дня по Москве; обратно — только текст JSON */
+const BOOT = `(() => {
+  const g = globalThis, noop = () => {}, store = { getItem: () => null, setItem: noop, removeItem: noop };
+  g.window = g; g.self = g;
+  g.console = { log: noop, warn: noop, error: noop };
+  g.setTimeout = noop; g.clearTimeout = noop;
+  g.location = { href: ${JSON.stringify(SITE + 'start.html')}, origin: ${JSON.stringify(new URL(SITE).origin)}, pathname: ${JSON.stringify(new URL(SITE).pathname + 'start.html')}, search: '', hash: '' };
+  g.navigator = {}; g.document = { addEventListener: noop, documentElement: { dataset: {} }, querySelector: () => null };
+  g.localStorage = store; g.sessionStorage = store;
+  g.addEventListener = noop; g.matchMedia = () => ({ matches: false, addEventListener: noop });
+  Date.now = () => ${Date.parse(TODAY + 'T12:00:00+03:00')};
+})();`;
+const BOX = `
+const vm = require('node:vm');
+const { boot, files } = JSON.parse(require('node:fs').readFileSync(0, 'utf8'));
+const ctx = vm.createContext(vm.constants.DONT_CONTEXTIFY), bad = [];
+vm.runInContext(boot, ctx);
+for (const [f, src] of files) { try { vm.runInContext(src, ctx, { filename: f, timeout: 10000 }); } catch (e) { bad.push([f, String(e && e.message)]); } }
+const data = vm.runInContext('JSON.stringify({ places: (globalThis.KUDA || {}).places, collections: (globalThis.KUDA || {}).collections, events: globalThis.KUDA_EVENTS })', ctx, { timeout: 10000 });
+process.stdout.write(JSON.stringify({ bad, data: JSON.parse(data) }));`;
+const box = spawnSync(process.execPath, ['--permission', '-e', BOX], { input: JSON.stringify({ boot: BOOT, files: want.filter(f => src[f]).map(f => [f, src[f]]) }),
+  env: {}, encoding: 'utf8', maxBuffer: 1 << 27, timeout: 120000 });
+let got = {};
+try { got = JSON.parse(box.stdout) || {}; } catch { issue(`данные сайта не прочитались (код ${box.status ?? box.signal}): ${(/^.*Error.*$/m.exec(box.stderr) || [''])[0]}`); }
+for (const [f, msg] of got.bad || []) issue(`${f} падает при загрузке: ${msg}`);
+const K = got.data || {}, E = Array.isArray(K.events) ? K.events : [];
 
 // 1) прошедшие события в данных
 const past = E.filter(e => e && e.start && lastDay(`start: "${e.start}" end: "${e.end || ''}" dates: [${(e.dates || []).map(d => `"${d}"`).join(',')}]`) < TODAY);

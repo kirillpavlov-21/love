@@ -8,6 +8,7 @@ const UA = 'KudaIdemBot/1.0 (+https://kirillpavlov-21.github.io/love/)';
 const TRUSTED = ['OWNER', 'MEMBER', 'COLLABORATOR'];
 const MAX_PAGES = 5;
 const MAX_TEXT = 8000;
+const TIMEOUT_MS = 30000;
 const CITY_LABEL = [[/^(спб|питер|петербург|санкт-петербург|spb)$/i, 'spb'], [/^(мск|москва|msk)$/i, 'msk']];
 
 /* Город по меткам issue: 'spb' | 'msk' | '' */
@@ -69,7 +70,7 @@ export async function fetchInbox({ repo, token, label = 'источник', fetc
   const ignored = [];
   let url = `${API}/repos/${r}/issues?state=open&labels=${encodeURIComponent(label)}&sort=created&direction=asc&per_page=100`;
   for (let page = 0; url && page < MAX_PAGES; page++) {
-    const res = await fetchImpl(url, { headers: headers(token) });
+    const res = await fetchImpl(url, { headers: headers(token), signal: AbortSignal.timeout(TIMEOUT_MS) });
     if (!res.ok) throw await ghError(res, 'не удалось прочитать issues');
     const list = await res.json();
     for (const it of Array.isArray(list) ? list : []) {
@@ -106,12 +107,12 @@ export async function closeInboxItem({ repo, token, number, comment, fetchImpl =
 
   if (comment && String(comment).trim()) {
     const res = await fetchImpl(`${base}/comments`, {
-      method: 'POST', headers: headers(token, true), body: JSON.stringify({ body: String(comment) }),
+      method: 'POST', headers: headers(token, true), body: JSON.stringify({ body: String(comment) }), signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     if (!res.ok) throw await ghError(res, `не удалось прокомментировать #${n}`);
   }
   const res = await fetchImpl(base, {
-    method: 'PATCH', headers: headers(token, true), body: JSON.stringify({ state: 'closed', state_reason: 'completed' }),
+    method: 'PATCH', headers: headers(token, true), body: JSON.stringify({ state: 'closed', state_reason: 'completed' }), signal: AbortSignal.timeout(TIMEOUT_MS),
   });
   if (!res.ok) throw await ghError(res, `не удалось закрыть #${n}`);
   return { ok: true, number: n };

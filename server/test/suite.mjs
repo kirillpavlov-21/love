@@ -296,6 +296,12 @@ export function suite(kind) {
       assert.deepEqual([e5.m, e5.p, e5.s], [[2483], 1, undefined]);
     });
 
+    it('станция метро сохраняется и отдаётся — и в голосе, и в голосе из старой ссылки', async () => {
+      await w.post({ action: 'vote', key: KEY, voter: V('a1', { st: 'Сокол' }), secret: 'secret-of-a1', seed: [V('b2', { st: 'Динамо', t: 29_000_000 })] });
+      const g = await w.get('votes=' + KEY);
+      assert.deepEqual(Object.fromEntries(g.votes.map(v => [v.id, v.st])), { a1: 'Сокол', b2: 'Динамо' });
+    });
+
     it('проверка новых полей голоса', async () => {
       const bads = [{ s: [4] }, { s: [0, 1, 2, 3, 0, 1] }, { s: 'x' }, { m: [-1] }, { m: Array.from({ length: 61 }, (_, i) => i) }, { p: 10 }, { p: 1.5 }, { p: '2' }, { p: -1 }];
       for (const extra of bads) {
@@ -382,10 +388,11 @@ export function suite(kind) {
     const fetch = async (url, init) => {
       assert.equal(url, 'https://login.yandex.ru/info?format=json');
       const tok = init.headers.Authorization.replace('OAuth ', '');
-      return uids[tok] ? { ok: true, json: async () => ({ id: uids[tok], login: 'x' }) } : { ok: false, json: async () => ({}) };
+      if (tok === 'yandex-token-foreign') return { ok: true, json: async () => ({ id: '3003', client_id: 'other-app' }) };
+      return uids[tok] ? { ok: true, json: async () => ({ id: uids[tok], login: 'x', client_id: 'kuda-app' }) } : { ok: false, json: async () => ({}) };
     };
     beforeEach(async () => {
-      w = await world(kind, { fetch });
+      w = await world(kind, { fetch, env: { YANDEX_CLIENT_ID: 'kuda-app' } });
       // отзывы и жалобы приходят от разных людей — у каждого устройства свой IP (если тест не задал другой)
       const post0 = w.post;
       w.post = (b, opt = {}) => post0(b, b && typeof b.dev === 'string' && !opt.ip ? { ...opt, ip: ipOf(Number(b.dev.slice(-6))) } : opt);
@@ -439,6 +446,29 @@ export function suite(kind) {
       const anon = await w.post(R(4, { yandexToken: 'yandex-token-invalid' }));   // токен не подтвердился — как без него
       assert.equal(anon.status, 200);
       assert.equal(anon.item.ver, undefined);
+    });
+
+    it('токен чужого приложения не подтверждает отзыв; без YANDEX_CLIENT_ID не подтверждается никто', async () => {
+      const alien = await w.post(R(1, { yandexToken: 'yandex-token-foreign' }));
+      assert.deepEqual([alien.status, alien.item.ver], [200, undefined]);
+      let asked = 0;
+      const x = await world(kind, { fetch: (...a) => { asked++; return fetch(...a); } });
+      const r = await x.post(R(2, { yandexToken: 'yandex-token-aaaaaa' }));
+      assert.deepEqual([r.status, r.item.ver, asked], [200, undefined, 0]);
+      await x.cleanup();
+    });
+
+    it('рейтинги переживают тысячи выдуманных мест: ответ есть, настоящее место в нём', async () => {
+      const add = (i, place) => w.store.reviewAdd({
+        id: 'a' + String(i).padStart(12, '0'), place, stars: 5, text: '', tags: [], name: '', fit: '', at: w.clock.t, status: 'ok', why: '', dev: 'd' + i, yuid: '', ver: 0,
+      }, ['d:' + i]);
+      for (let i = 0; i < 5000; i++) await add(i, 'fake' + String(i).padStart(60, '0'));
+      for (let i = 5000; i < 5002; i++) await add(i, 'krasota');
+      if (w.fake) w.fake.pageSize = 1000;     // по 7 записей на страницу тест шёл бы секунды
+      const r = await w.get('ratings=1');
+      assert.equal(r.status, 200, w.logs.join('\n'));
+      assert.equal(Object.keys(r.r).length, 3000);
+      assert.deepEqual(r.r.krasota, [5, 2, null, null, 0, 0]);
     });
 
     it('проверка полей отзыва', async () => {
@@ -692,7 +722,7 @@ export function suite(kind) {
       assert.equal((await w.raw('PUT', '/', { body: '{}' })).status, 405);
       const health = await w.get('');
       assert.deepEqual([health.status, health.ok, health.service], [200, true, 'kuda']);
-      assert.ok(w.logs.length === 0, w.logs.join('\n'));
+      assert.deepEqual(w.logs.filter(l => !l.startsWith('[kuda-sec] ')), []);
       await w.cleanup();
     });
 
@@ -754,6 +784,36 @@ export function suite(kind) {
       const off = await world(kind, { env: { ADMIN_TOKEN: 'short' } });
       assert.equal((await off.login({ password: 'short' })).r.status, 404);
       await off.cleanup();
+    });
+  });
+
+  describe(`[${kind}] безопасность: сессия и адреса`, () => {
+    it('/admin: после «Выйти» прежняя сессия не работает, новый вход — работает', async () => {
+      const w = await world(kind);
+      const { s } = await w.login();
+      w.tick(1000);
+      assert.equal((await w.admin({ s, op: 'view' })).status, 200);
+      assert.equal((await w.admin({ s, op: 'logout' })).status, 200);
+      assert.equal((await w.admin({ s, op: 'view' })).status, 401);
+      w.restart();                                              // выход записан в базе — действует и в другом экземпляре
+      assert.equal((await w.admin({ s, op: 'view' })).status, 401);
+      w.tick(1000);
+      const again = await w.login();
+      assert.equal((await w.admin({ s: again.s, op: 'view' })).status, 200);
+      await w.cleanup();
+    });
+
+    it('адреса одной подсети IPv6 /64 — один адрес: и для жалоб, и для подбора пароля', async () => {
+      const w = await world(kind);
+      const id = (await w.post({ action: 'review', place: 'krasota', stars: 5, text: 'Очень уютное место, вкусно', dev: dev(1) })).item.id;
+      for (let n = 1; n <= 5; n++) await w.post({ action: 'report', id, dev: dev(20 + n), reason: 'спам' }, { ip: '2001:db8:1:2::' + n });
+      assert.equal((await w.get('reviews=krasota')).total, 1);
+      for (let n = 1; n <= 10; n++) assert.equal((await w.login({ ip: '2001:db8:1:2:' + n + '::1', password: 'guess-' + n + '-xxxxxxxx' })).r.status, 401);
+      assert.equal((await w.login({ ip: '2001:db8:1:2:ffff::1' })).r.status, 429);
+      assert.equal((await w.login({ ip: '2001:db8:1:3::1' })).r.status, 200);        // соседняя подсеть — другой человек
+      for (let n = 1; n <= 2; n++) await w.post({ action: 'report', id, dev: dev(30 + n), reason: 'спам' }, { ip: '2001:db8:1:' + (n + 3) + '::1' });
+      assert.equal((await w.get('reviews=krasota')).total, 0);
+      await w.cleanup();
     });
   });
 

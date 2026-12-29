@@ -1,7 +1,5 @@
 # «Куда идём?» API на своём сервере: Node 22 + SQLite в томе /data
-#   docker build -t kuda-api server/
-#   docker run -d --name kuda-api --restart unless-stopped -p 127.0.0.1:8787:8787 -v kuda-data:/data \
-#     -e ALLOWED_ORIGINS=https://твой-сайт.ru -e SITE_ORIGINS=https://твой-сайт.ru -e ADMIN_TOKEN=… -e TRUST_PROXY=1 kuda-api
+# Как собрать и запустить — server/README.md, «Вариант 2»
 FROM node:22-alpine
 
 ENV NODE_ENV=production \

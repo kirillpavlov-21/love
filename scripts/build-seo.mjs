@@ -36,6 +36,7 @@ import vm from 'node:vm';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { calendar, checkIcs } from './ics.mjs';
+import { withCsp } from './csp.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const MIN_ITEMS = 4;                                   // меньше — страницу не делаем
@@ -1580,7 +1581,7 @@ function buildCity(cid) {
     const og = BASE + (ogImage || C.og);
     const rules = exists('rules.html') ? `<a href="${href('rules.html', c)}">Как работают рекомендации</a>` : '';
     const other = OTHERS.map(o => `<a href="${href(o.C.out + '/', c)}">Куда сходить ${esc(o.C.in)}</a>`).join('');
-    return `<!doctype html>
+    return withCsp(`<!doctype html>
 <html lang="ru" data-mode="${mode}">
 <head>
 <meta charset="utf-8">
@@ -1623,7 +1624,7 @@ ${events ? staleNote(c) + '\n' : ''}${body}
 </footer>${events ? '\n' + staleJs() : ''}${tail ? '\n' + tail : ''}
 </body>
 </html>
-`;
+`);
   }
 
   /* ---------- schema.org: адрес — в городе места ---------- */

@@ -9,12 +9,15 @@ export const UA = 'KudaIdemBot/1.0 (+https://kirillpavlov-21.github.io/love/)';
 const API = 'https://commons.wikimedia.org/w/api.php';
 const MIN_WIDTH = 800;
 const MAX_BYTES = 20 * 1024 * 1024;
+const TIMEOUT_MS = 30000;
 // превью Commons отдаёт с thumb.wikimedia.org (раньше — upload.wikimedia.org)
 const IMG_HOSTS = ['upload.wikimedia.org', 'thumb.wikimedia.org'];
+// Openverse: снимки Flickr и свои превью (проверено ответами API)
+export const EXT_HOSTS = [...IMG_HOSTS, 'live.staticflickr.com', 'api.openverse.org'];
 
 async function api(params, fetchImpl) {
   const url = API + '?' + new URLSearchParams({ format: 'json', formatversion: '2', ...params }).toString();
-  const res = await fetchImpl(url, { headers: { 'User-Agent': UA, Accept: 'application/json' } });
+  const res = await fetchImpl(url, { headers: { 'User-Agent': UA, Accept: 'application/json' }, signal: AbortSignal.timeout(TIMEOUT_MS) });
   if (!res.ok) throw new Error(`Commons API: HTTP ${res.status}`);
   const j = await res.json();
   if (j && j.error) throw new Error(`Commons API: ${j.error.code || ''} ${j.error.info || ''}`.trim());
@@ -120,6 +123,34 @@ export async function findCommonsCandidates(place, { fetchImpl = globalThis.fetc
   return out;
 }
 
+const isPhoto = b => b.toString('latin1', 0, 3) === '\xFF\xD8\xFF' || b.toString('latin1', 0, 8) === '\x89PNG\r\n\x1a\n'
+  || (b.toString('latin1', 0, 4) === 'RIFF' && b.toString('latin1', 8, 12) === 'WEBP');
+/* Скачать снимок. Файл загрузил незнакомый человек, а разбирает его sharp на этом компьютере, поэтому: только серверы из hosts
+   (каждое перенаправление проверяем заново), не больше MAX_BYTES (считаем на ходу — content-length может соврать)
+   и только JPEG, PNG или WebP по первым байтам: до разборщиков SVG, HEIF и прочих файл не дойдёт */
+export async function fetchImage(url, { fetchImpl = globalThis.fetch, hosts = IMG_HOSTS } = {}) {
+  let u = new URL(url), res;
+  const signal = AbortSignal.timeout(2 * TIMEOUT_MS);
+  for (let hop = 0; ; hop++) {
+    if (u.protocol !== 'https:' || u.port || !hosts.includes(u.hostname)) throw new Error(`качаем только с ${hosts.join(' или ')}, а не ${u.host}`);
+    res = await fetchImpl(u.href, { headers: { 'User-Agent': UA }, redirect: 'manual', signal });
+    const to = res.status >= 300 && res.status < 400 && res.headers.get('location');
+    if (!to || hop >= 3) break;
+    u = new URL(to, u);
+  }
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const chunks = [];
+  let n = 0;
+  for await (const c of res.body || [new Uint8Array(await res.arrayBuffer())]) {
+    n += c.length;
+    if (n > MAX_BYTES) throw new Error('файл больше 20 МБ');
+    chunks.push(c);
+  }
+  const buf = Buffer.concat(chunks);
+  if (!isPhoto(buf)) throw new Error('это не JPEG, PNG или WebP');
+  return buf;
+}
+
 /* Скачать превью 1280 px с серверов Wikimedia и сохранить две картинки для сайта.
    Возвращает ph: { s, t, a, l, file, u } — как в assets/photos.js */
 export async function savePhoto(cand, id, repoDir, { fetchImpl = globalThis.fetch } = {}) {
@@ -127,14 +158,8 @@ export async function savePhoto(cand, id, repoDir, { fetchImpl = globalThis.fetc
   if (!cand || !cand.file || !cand.thumb) throw new Error('savePhoto: нет файла');
   let u;
   try { u = new URL(cand.thumb); } catch (e) { throw new Error(`savePhoto: плохая ссылка ${cand.thumb}`); }
-  if (u.protocol !== 'https:' || !IMG_HOSTS.includes(u.hostname)) throw new Error(`savePhoto: качаем только с ${IMG_HOSTS.join(' или ')}, а не ${u.hostname}`);
   for (const k of [...u.searchParams.keys()]) if (/^utm_/.test(k)) u.searchParams.delete(k);
-  const res = await fetchImpl(u.href, { headers: { 'User-Agent': UA } });
-  if (!res.ok) throw new Error(`savePhoto: HTTP ${res.status} для ${cand.file}`);
-  const len = Number(res.headers && res.headers.get && res.headers.get('content-length'));
-  if (len > MAX_BYTES) throw new Error(`savePhoto: файл слишком большой (${len} байт)`);
-  const buf = Buffer.from(await res.arrayBuffer());
-  if (buf.length > MAX_BYTES) throw new Error(`savePhoto: файл слишком большой (${buf.length} байт)`);
+  const buf = await fetchImage(u.href, { fetchImpl }).catch(e => { throw new Error(`savePhoto: ${cand.file}: ${e.message}`); });
 
   const s = `assets/ph/${id}.webp`, t = `assets/ph/t/${id}.webp`;
   await fs.mkdir(path.join(repoDir, 'assets/ph/t'), { recursive: true });

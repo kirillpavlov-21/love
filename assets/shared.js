@@ -72,9 +72,22 @@
     for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
     return out;
   }
+  /* Приглашение и голоса целиком — единицы килобайт. Больше 256 КБ после распаковки бывает только у ссылки-бомбы: дальше не читаем */
+  const MAX_BYTES = 256 * 1024;
   async function pipe(bytes, Stream, format) {
-    const res = new Response(new Blob([bytes]).stream().pipeThrough(new Stream(format)));
-    return new Uint8Array(await res.arrayBuffer());
+    const reader = new Blob([bytes]).stream().pipeThrough(new Stream(format)).getReader(), parts = [];
+    let size = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.length;
+      if (size > MAX_BYTES) { reader.cancel().catch(() => {}); throw new Error('too big'); }
+      parts.push(value);
+    }
+    const out = new Uint8Array(size);
+    let at = 0;
+    for (const p of parts) { out.set(p, at); at += p.length; }
+    return out;
   }
   /* Короткие имена полей (только для ссылки) */
   const KEYS = ('her:a me:b catName:c cat:d theme:e greeting:f question:g signature:h finale:i levels:j heartsGoal:k ' +
@@ -134,8 +147,30 @@
     let bytes = fromB64url(code.slice(1));
     if (FORMATS[kind]) bytes = await pipe(bytes, DecompressionStream, FORMATS[kind]);
     else if (!'jc'.includes(kind)) throw new Error('bad code');
-    if (kind === 'c' || kind === 'k') return rekey(JSON.parse(unpackText(bytes)), LONG);
-    return JSON.parse(new TextDecoder().decode(bytes));
+    if (kind === 'c' || kind === 'k') return capInvite(rekey(JSON.parse(unpackText(bytes)), LONG));
+    return capInvite(JSON.parse(new TextDecoder().decode(bytes)));
+  }
+  /* Списки и тексты из чужой ссылки — ограниченной длины: 100 000 одинаковых пунктов или имя на 200 000 букв сжимаются в короткую
+     ссылку и подвешивают вкладку, а в конструкторе ещё и остаются в черновике. Имена короче остального: каждое {her} в тексте их повторяет.
+     Полей черновика (_opts, _gsel…) и __proto__ в ссылках не бывает — убираем: через них лимит обходился бы */
+  function cap(v) {
+    if (typeof v === 'string') return v.slice(0, 500);
+    if (Array.isArray(v)) return v.slice(0, 120).map(cap);
+    if (!isObj(v)) return v;
+    const o = {};
+    for (const k of Object.keys(v)) if (k !== '__proto__') o[k] = cap(v[k]);
+    return o;
+  }
+  function capInvite(src) {
+    if (!isObj(src)) return src;
+    const o = cap(src);
+    for (const k of Object.keys(o)) if (/^_./.test(k)) delete o[k];
+    // имя или текст списком прошли бы мимо лимита — вместо них стандартные
+    for (const k of ['her', 'me', 'catName', 'title', 'greeting', 'question', 'signature', 'finale']) if (k in o && typeof o[k] !== 'string') delete o[k];
+    for (const k of ['her', 'me', 'catName', 'title']) if (k in o) o[k] = o[k].slice(0, 60);
+    for (const k of ['places', 'opts', 'food', 'slots']) if (k in o) o[k] = Array.isArray(o[k]) ? o[k].slice(0, 60) : [];
+    if (isObj(o.dates)) for (const k of ['list', 'skipWeekdays']) if (k in o.dates && !Array.isArray(o.dates[k])) o.dates[k] = [];
+    return o;
   }
   /* То же, но без коротких ключей — для голосов и ответов, где ключи и так короткие */
   async function encodeData(obj) {
@@ -174,7 +209,9 @@
     return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
   function fill(str, inv) {
-    return String(str || '').replace(/\{her\}/g, inv.her).replace(/\{me\}/g, inv.me).replace(/\{cat\}/g, inv.catName).replace(/\{title\}/g, inv.title || '');
+    // за один проход: имя «{me}{me}…» или «$'$'…» иначе разворачивалось бы дальше — из 500 знаков выходили сотни миллионов
+    const v = { her: inv.her, me: inv.me, cat: inv.catName, title: inv.title || '' };
+    return String(str || '').replace(/\{(her|me|cat|title)\}/g, (m, k) => v[k]);
   }
   function hash(str) {
     let h = 5381;
@@ -308,9 +345,10 @@
     cfg = cfg || {};
     // «сегодня» — по Москве: свидание в Москве, а телефон может жить в другом часовом поясе
     const today = parseYmd(todayMsk());
+    const last = addDays(today, 366);   // дальше года календарь не строим: ссылка с 3026 годом подвешивала вкладку, с 9999 — ломала конструктор
     let out = [];
     if (cfg.mode === 'list') {
-      out = (cfg.list || []).map(parseYmd).filter(Boolean);
+      out = (Array.isArray(cfg.list) ? cfg.list : []).slice(0, 120).map(parseYmd);
     } else {
       let start = parseYmd(cfg.start) || addDays(today, 1);
       if (start < today) start = today;
@@ -321,7 +359,7 @@
         if (!skip.includes(d.getDay())) out.push(d);
       }
     }
-    const uniq = Array.from(new Set(out.filter(d => d >= today).map(ymd)));
+    const uniq = Array.from(new Set(out.filter(d => d && d >= today && d <= last).map(ymd)));
     return uniq.sort();
   }
   function fmtDay(s) {
@@ -363,7 +401,7 @@
      В чат не должны уходить километровые ссылки. По очереди пробуем:
      1) свой сервер (config.js → api.url, assets/api.js): ссылка вида …/go.html#s=Ab3cD9e — данные остаются у нас;
      2) свой сокращатель в посреднике (config.js → telegram.relayUrl, action 'short'): тоже …/go.html#s=…;
-     3) clck.ru (сокращатель Яндекса), если он отвечает браузеру;
+     3) clck.ru (сокращатель Яндекса), если он отвечает браузеру, — только для самих приглашений: ответы и голоса ему не отдаём;
      4) если ничего не вышло — исходная ссылка. Результат запоминается на время сессии.
      Каждый способ ждём ограниченное время и обрываем запрос, чтобы он не досылался в фоне. */
   const SHORT_CACHE = 'kuda-short';
@@ -395,7 +433,8 @@
       if (!j.ok || !/^[A-Za-z0-9_-]{1,16}$/.test(j.id || '')) throw new Error('relay');
       return sitePath('go.html') + '#s=' + j.id;
     }, 7000]);
-    tries.push([async signal => {
+    // ответ (&a=: имена, место, день, записка) и голоса компании (&v=: имена, дни, станции метро) чужому сокращателю не отдаём — уйдёт полная ссылка
+    if (!/[#&][av]=/.test(url)) tries.push([async signal => {
       const r = await fetch('https://clck.ru/--?url=' + encodeURIComponent(url), { signal });
       const t = (await r.text()).trim();
       if (!/^https:\/\/clck\.ru\/[A-Za-z0-9_-]+$/.test(t)) throw new Error('clck');

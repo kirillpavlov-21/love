@@ -1,10 +1,18 @@
 # «Куда идём?» на своём сервере: API (Node + SQLite) и Caddy (HTTPS, зеркало сайта).
 # Запускается из setup.sh; вручную: cd /opt/kuda/deploy/vps && docker compose up -d --build
+# Секреты и Caddyfile лежат в /etc/kuda, а не в репозитории: их не перезапишет git и не увидит зеркало сайта.
+x-logging: &logging      # без ротации журнал Docker растёт, пока не кончится диск
+  driver: json-file
+  options: { max-size: "10m", max-file: "5" }
+
 services:
   api:
     build: ../../server
     restart: unless-stopped
-    env_file: .env
+    logging: *logging
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    env_file: /etc/kuda/.env
     environment:
       STORE: sqlite
       SQLITE_PATH: /data/kuda.db
@@ -17,8 +25,9 @@ services:
       - "8787"
 
   caddy:
-    image: caddy:2.8
+    image: caddy:2          # без минорной версии: повторный setup.sh подтянет исправления
     restart: unless-stopped
+    logging: *logging
     depends_on:
       - api
     ports:
@@ -26,7 +35,7 @@ services:
       - "443:443"
       - "443:443/udp"
     volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - /etc/kuda/Caddyfile:/etc/caddy/Caddyfile:ro
       - ../..:/srv/site:ro      # зеркало сайта — сам репозиторий; лишнее закрыто в Caddyfile
       - caddy-data:/data
       - caddy-config:/config

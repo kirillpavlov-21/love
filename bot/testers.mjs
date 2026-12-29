@@ -24,12 +24,14 @@ for (const r of rows) {
   by.set(r.tester, t);
 }
 const day = s => String(s).slice(0, 16).replace('T', ' ');
+// тексты и кнопки — от чужих людей: без управляющих кодов терминала, переводов строки и смены направления письма
+const log = s => console.log(String(s).replace(/[\p{Cc}\u2028-\u202e\u2066-\u2069]/gu, ' '));
 const gap = t => (Date.parse(t.last) - Date.parse(t.first)) / 864e5;
 console.log(`Тестеров: ${by.size}, действий: ${rows.length}, вернулись через 2+ дня: ${[...by.values()].filter(t => gap(t) >= 2).length}\n`);
 for (const [code, t] of [...by.entries()].sort((a, b) => b[1].last.localeCompare(a[1].last))) {
   const btns = Object.entries(t.btns).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ×${n}`).join(', ') || '—';
-  console.log(`■ ${code}: ${day(t.first)} → ${day(t.last)} · дней: ${t.days.size}${gap(t) >= 2 ? ' · вернулся' : ''}`);
-  console.log(`  сообщений ${t.msgs.length}, inline ${t.inline}; кнопки: ${btns}`);
-  t.msgs.slice(-6).forEach(m => console.log(`  » ${m}`));
+  log(`■ ${code}: ${day(t.first)} → ${day(t.last)} · дней: ${t.days.size}${gap(t) >= 2 ? ' · вернулся' : ''}`);
+  log(`  сообщений ${t.msgs.length}, inline ${t.inline}; кнопки: ${btns}`);
+  t.msgs.slice(-6).forEach(m => log(`  » ${m}`));
   console.log('');
 }
