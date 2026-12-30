@@ -603,6 +603,7 @@
     } else if (a === 'share') {
       const url = quickOf(it) || longOf(it);
       const text = it.group ? `${(K.MODES[it.mode] || {}).emoji || ''} ${it.title} — голосуем, куда и когда идём!`.trim() : 'У меня для тебя кое-что есть 💌';
+      if (window.KudaTg) { window.KudaTg.share(url, text); return; }   // внутри Telegram — сразу выбор чата
       if (navigator.share) {
         navigator.share({ title: text, text, url }).catch(err => { if (!err || err.name !== 'AbortError') copyText(url).then(ok => toast(ok ? 'Ссылка скопирована' : 'Не получилось поделиться')); });
       } else copyText(url).then(ok => toast(ok ? 'Ссылка скопирована' : 'Не получилось скопировать'));

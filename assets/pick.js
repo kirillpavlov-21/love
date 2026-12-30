@@ -123,6 +123,9 @@
   const ADULT_ALWAYS = / (?:бар|паб|пив|рюмочн|винн|кальян|хоррор|иммерсивн|ночн)/;
   const KID_GOOD = / (зоопарк|океанариум|планетари|цирк|театр (?:зверей|кукол)|детск|аквапарк|батут|анимаци|динозавр|палеонтолог|парк развлечений|канатная дорога|музей аркада|космонавт|экспериментан)/;
   const KID_FUN = / (каток|ледовая|веревочн|боулинг|скалодром)/;
+  /* Подросткам — движение, техника и игры; куклы, динозавры и уголок зверей — для младших (тест 30.12: «с детьми подростками» отвечали кукольным театром) */
+  const TEEN_GOOD = / (батут|картинг|электрокартинг|скалодром|веревочн|боулинг|каток|ледовая|роллердром|лазертаг|эскейп|квест|vr|виртуальн|аквапарк|музей аркада|планетари|космонавт|парк развлечений|канатная дорога)/;
+  const TEEN_LITTLE = / (?:детск|театр (?:зверей|кукол)|кукольн|мультфильм|динозавр|палеонтолог|сказк|зоопарк)/;
   const KID_SCARY = / (?:психбольниц|морг|маньяк|ужас|страшн|хоррор|бункер|поместье|мистик|мистическ|баб[а-я]* ночь)/;
   const PLUS18 = /18\s*\+/;   // по исходному тексту: norm съедает плюс, и «1894 год» становился «18+»
   const KID_OK = / (?:музей|парк|сад|кинотеатр|фудхолл|пекарн|кондитерск|пышечн|пиццери|усадьб|ботаническ|оранжере|театр|набережн|смотров|корабл)/;
@@ -135,13 +138,18 @@
     let s = 0, ok = true, good = '';
     const two = TWO_RX.test(norm(p.title + ' ' + (p.why || ''))) || hasTag(p, 'anniversary') || hasTag(p, 'first');
     if (q.kids || q.family) {
-      const bad = x => !named(x) && ((k.catOf(x) === 'bar' && !(q.family && asks('bar'))) || (k.catOf(x) === 'pc' && !asks('pc')) || (ADULT_RX.test(kindOf(x)) && !asks('karaoke') && !(asks('quest') && !ADULT_ALWAYS.test(kindOf(x))) && !(q.ev || []).includes('standup'))
+      const bad = x => !named(x) && ((k.catOf(x) === 'bar' && !(q.family && asks('bar'))) || (k.catOf(x) === 'pc' && !asks('pc')) || (ADULT_RX.test(kindOf(x)) && !(asks('karaoke') && !(q.kids && ADULT_ALWAYS.test(kindOf(x)))) && !(asks('quest') && !ADULT_ALWAYS.test(kindOf(x))) && !(q.ev || []).includes('standup'))
         || (q.kids && k.catOf(x) === 'spa' && !/ аквапарк/.test(kindOf(x)) && !asks('banya') && !asks('spa')));
       if (st.some(bad) || (p.when === 'ночь' && q.when !== 'late') || (/ (?:бар|бары|пиво|вино|коктейл)/.test(title) && !asks('bar'))) { s -= 12; ok = false; }
       if (q.kids && (KID_SCARY.test(title + kindOf(st[0]) + noteOf(st[0]) + norm(p.why)) || PLUS18.test([p.title, p.why, st[0].kind, st[0].note].join(' ')))) { s -= 12; ok = false; }
       if (hasTag(p, 'karaoke') && !asks('karaoke')) s -= 4;
       if (st.some(x => (x.price || 1) >= 3) && !q.premium) s -= q.kids ? 4 : 1.5;
-      if (q.kids) {
+      if (q.teen) {
+        // названное в запросе («зоопарк с подростком») не опускаем
+        const m = st.map(x => kindOf(x).match(TEEN_GOOD)).find(Boolean), low = TEEN_LITTLE.test(title + st.map(kindOf).join('')) && !st.some(named);
+        good = m && !low ? m[1] : '';
+        s += low ? -4 : m ? 5 : st.some(x => KID_OK.test(kindOf(x))) ? 1 : -1;
+      } else if (q.kids) {
         const m = st.map(x => kindOf(x).match(KID_GOOD)).find(Boolean), f = st.map(x => kindOf(x).match(KID_FUN)).find(Boolean);
         good = m ? m[1] : f ? f[1] : st.some(x => / (?:детей|детям|детьми|детск[а-я]+ (?:комнат|меню|зон|площадк))/.test(noteOf(x))) ? 'детям' : '';
         s += m ? 6 : good ? 3.5 : st.some(x => KID_OK.test(kindOf(x))) ? 1 : -2;
@@ -266,7 +274,7 @@
       if (fit > 0 && nyNight(mo) && st.every(anyHour) && !(mo.when === 'day' && st.every(openWalk))) s += 2;
       const who = forWho(q, p, st);
       s += who.s;
-      if (who.good) add('🧸', 'интересно детям', 4);
+      if (who.good) add(q.teen ? '🛹' : '🧸', q.teen ? 'интересно подросткам' : 'интересно детям', 4);
       // «на закате» после заката — уже темно: снимаем бонус вечера и штрафуем (закат по месяцам, Москва и Петербург)
       const dusk = p.when === 'закат' && hourOf(mo.ts) > sunsetAt(city, mo.ts) + 0.25;
       if (dusk) s -= 3 + Math.max(0, s);
@@ -368,11 +376,12 @@
         if (avoid.includes('sober') && !hasTag(p, 'sober') && st.some(x => k.catOf(x) === 'bar')) s -= 3;
         if (avoid.includes('loud') && (hasTag(p, 'karaoke') || hasTag(p, 'late') || st.some(x => /клуб|караоке|кальян|рейв/i.test(x.kind || '')))) s -= 2;
         if (avoid.includes('outdoor') && !indoorPlan(p)) s -= 1.5;
-        if (avoid.includes('late') && (p.when === 'ночь' || hasTag(p, 'late'))) s -= 2.5;
+        // сказанное в запросе важнее профиля: «поздно ночью» и «дорогое свидание» — как просили
+        if (avoid.includes('late') && q.when !== 'late' && (p.when === 'ночь' || hasTag(p, 'late'))) s -= 2.5;
         // где вы сейчас: первые свидания — «для первого свидания» выше, давно вместе — новое и праздничное
         if (taste.stage === 'first' && hints.includes('first')) { s += 2; add('💘', 'для первого свидания', 2); }
         if (taste.stage === 'long' && (isNew(p, today) || st.some(x => isNew(x, today)) || hasTag(p, 'anniversary'))) s += 1;
-        if (!bud && taste.bud && price > taste.bud) s -= 1.5 * (price - taste.bud);
+        if (!bud && !q.premium && taste.bud && price > taste.bud) s -= 1.5 * (price - taste.bud);
         if (!pt && taste.station && st[0].lat != null) {
           const d = k.distM(taste.station, st[0]), far = avoid.includes('far'), m = travelMin(city, taste.station, st[0]);
           s += far ? Math.max(-4, 2.5 - m / 10) : Math.max(-1.5, 1.5 - m / 20);
@@ -465,8 +474,15 @@
       // с детьми — по возрасту на афише; без пометки и «детское» в названии — можно, вечеринки и 16+ — нет
       if (q.kids || q.family) {
         const min = parseInt(e.age, 10), t = norm(e.title + ' ' + (e.note || ''));
-        if (e.cat === 'party' || (q.kids && (e.cat === 'standup' || min > (q.age || 6) || (e.time && e.time >= '20:30')))) return null;
-        if (q.kids) { const tale = / (?:дет[иея]|детск|сказк|щелкунчик|цирк|елк|мульт|кукол|семейн)/.test(t); s += tale ? 4 : min <= 6 ? 2 : -2; if (tale || min <= 6) add('🧸', min >= 0 ? e.age : 'для детей', 3); }
+        if (e.cat === 'party' || (q.kids && (e.cat === 'standup' || min > (q.age || (q.teen ? 12 : 6)) || (e.time && e.time >= '20:30')))) return null;
+        if (q.teen) {
+          // детское — по названию: в описании «детям до 13 бесплатно» пишут и про выставку для всех. 0+ на матче и выставке — тоже для всех.
+          // без пометки на афише спектакль или концерт может быть взрослым — не предлагаем
+          const ny = (q.hints || []).includes('newyear'), tale = !(min >= 6) && !ny && / (?:дет[иея]|детск|сказк|елк|мульт|кукол)/.test(norm(e.title));
+          s += tale ? -2 : min >= 6 ? 3 : ['sport', 'exhibition', 'festival', 'show'].includes(e.cat) ? (min >= 0 ? 2 : 1) : -2;
+          if (min >= 6) add('🛹', e.age, 3);
+        }
+        else if (q.kids) { const tale = / (?:дет[иея]|детск|сказк|щелкунчик|цирк|елк|мульт|кукол|семейн)/.test(t); s += tale ? 4 : min <= 6 ? 2 : -2; if (tale || min <= 6) add('🧸', min >= 0 ? e.age : 'для детей', 3); }
       }
       if (q.when && q.when !== 'now' && EV_TIME[q.when] && !EV_TIME[q.when](e)) s -= 3;
       if (day === today && e.time && !e.long && atMsk(day, +e.time.slice(0, 2) + +e.time.slice(3, 5) / 60) < now + 20 * 60e3) s -= 6;   // уже началось — не успеть
@@ -491,7 +507,7 @@
       const tl = ctx.taste ? ctx.taste.vibes || [] : [], tg = { theatre: 'theatre', concert: 'concert', standup: 'standup', culture: 'exhibition', party: 'party' };
       const lk = Object.keys(tg).find(t => tl.includes(t) && tg[t] === e.cat);
       if (lk) { s += 1.5; if (LIKE[lk]) add('💛', LIKE[lk], 2); }
-      if (ctx.taste && (ctx.taste.avoid || []).includes('late') && e.time && e.time >= '22:00') s -= 2;
+      if (ctx.taste && (ctx.taste.avoid || []).includes('late') && q.when !== 'late' && e.time && e.time >= '22:00') s -= 2;
       // тот же исполнитель или спектакль, что человек уже смотрел в афише, — выше и с подписью «🔔 снова Макан»
       const it = ctx.interest ? ctx.interest(e) : null;
       if (it) { s += it.seen ? 1.5 : 3; add('🔔', it.seen ? 'из просмотренного' : 'снова ' + it.label, 4); }

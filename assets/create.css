@@ -91,15 +91,17 @@ body:not(.quick) .btn-more, #placesCard.pick-open .pick-more { display: none; }
 /* переключатели */
 .toggles { display: grid; gap: 8px; margin-bottom: 12px; }
 .toggles.compact { margin-top: 4px; margin-bottom: 0; }
-.tg { position: relative; display: grid; grid-template-columns: 48px 1fr; grid-template-areas: "sw title" "sw sub"; align-items: center; gap: 0 12px; margin: 0; padding: 6px 0; border-radius: 14px; cursor: pointer; }
-.tg input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.tg span { grid-area: sw; width: 46px; height: 28px; border-radius: 99px; background: var(--surface-3); box-shadow: inset 0 0 0 1px var(--line-2); position: relative; transition: background .2s; }
-.tg span::after { content: ''; position: absolute; top: 4px; left: 4px; width: 20px; height: 20px; border-radius: 50%; background: var(--muted); transition: transform .2s, background .2s; }
-.tg input:checked + span { background: var(--accent); box-shadow: none; }
-.tg input:checked + span::after { transform: translateX(18px); background: var(--on-accent); }
-.tg input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
-.tg b { grid-area: title; font-size: 15px; font-weight: 600; color: var(--text); }
-.tg i { grid-area: sub; font-style: normal; color: var(--muted); font-size: 14px; font-weight: 500; }
+/* переключатели — label.tg: просто .tg нельзя, так помечена вся страница внутри Telegram (html.tg) */
+html.tg #pwaSlot, html.tg .kpwa-btn { display: none !important; }
+label.tg { position: relative; display: grid; grid-template-columns: 48px 1fr; grid-template-areas: "sw title" "sw sub"; align-items: center; gap: 0 12px; margin: 0; padding: 6px 0; border-radius: 14px; cursor: pointer; }
+label.tg input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+label.tg span { grid-area: sw; width: 46px; height: 28px; border-radius: 99px; background: var(--surface-3); box-shadow: inset 0 0 0 1px var(--line-2); position: relative; transition: background .2s; }
+label.tg span::after { content: ''; position: absolute; top: 4px; left: 4px; width: 20px; height: 20px; border-radius: 50%; background: var(--muted); transition: transform .2s, background .2s; }
+label.tg input:checked + span { background: var(--accent); box-shadow: none; }
+label.tg input:checked + span::after { transform: translateX(18px); background: var(--on-accent); }
+label.tg input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+label.tg b { grid-area: title; font-size: 15px; font-weight: 600; color: var(--text); }
+label.tg i { grid-area: sub; font-style: normal; color: var(--muted); font-size: 14px; font-weight: 500; }
 
 /* списки */
 .list { display: grid; gap: 18px; margin-bottom: 14px; }
@@ -127,7 +129,7 @@ body:not(.quick) .btn-more, #placesCard.pick-open .pick-more { display: none; }
 .chip input { position: absolute; opacity: 0; width: 1px; }
 .chip span { display: grid; place-items: center; width: 46px; height: 40px; border-radius: 12px; background: var(--surface-2); color: var(--muted); font-weight: 600; cursor: pointer; text-decoration: line-through; }
 .chip input:checked + span { background: rgba(var(--rgb), .14); color: var(--text); text-decoration: none; box-shadow: inset 0 0 0 1px var(--accent); }
-/* сами radio/checkbox прозрачные — рамку фокуса рисуем на подписи, как у .tg */
+/* сами radio/checkbox прозрачные — рамку фокуса рисуем на подписи, как у label.tg */
 .seg input:focus-visible + span, .chip input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* результат */

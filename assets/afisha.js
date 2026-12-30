@@ -1271,6 +1271,7 @@
     };
     track('event_share', { id: ev.id, mode: cur.st.mode });
     try {
+      if (window.KudaTg) { window.KudaTg.share(url, ev.title); return; }   // внутри Telegram — сразу выбор чата
       if (navigator.share) { await navigator.share({ title: ev.title, text: `${ev.title} — ${formatWhen(ev, mskNow(), { noMore: true })}`, url }); return; }
     } catch (e) { if (e && e.name === 'AbortError') return; }
     try { await navigator.clipboard.writeText(url); say('Ссылка скопирована'); }

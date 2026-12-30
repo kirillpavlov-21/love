@@ -26,12 +26,13 @@ const YM = ['https://mc.yandex.ru', 'https://mc.yandex.com'];
 const METRIKA = { script: YM.slice(0, 1), connect: [...YM, 'wss://mc.yandex.ru'], img: YM };
 const YANDEX_ID = { connect: ['https://login.yandex.ru'], img: ['https://avatars.yandex.net'] };
 const SHORT = { connect: ['https://clck.ru'] };
+const TELEGRAM = { script: ['https://telegram.org/js/telegram-web-app.js'] };   // страницы, которые открываются внутри Telegram (assets/tgapp.js)
 /* 'api' — свой сервер и посредник из config.js */
 const PAGES = {
   'index.html': [METRIKA, SHORT, 'api', { media: ['blob:'] }],   // blob: — тихий звук для iPhone (app.js)
-  'start.html': [METRIKA, YANDEX_ID, SHORT, 'api', { script: ['https://telegram.org/js/telegram-web-app.js'], connect: ['https://api.open-meteo.com'] }],
-  'create.html': [METRIKA, YANDEX_ID, SHORT, 'api', { frame: ["'self'"] }],
-  'invites.html': [SHORT, 'api'],
+  'start.html': [METRIKA, YANDEX_ID, SHORT, 'api', TELEGRAM, { connect: ['https://api.open-meteo.com'] }],
+  'create.html': [METRIKA, YANDEX_ID, SHORT, 'api', TELEGRAM, { frame: ["'self'"] }],
+  'invites.html': [SHORT, 'api', TELEGRAM],
   'go.html': ['api'],
   'adult.html': [], 'key.html': [], 'partners.html': [], 'privacy.html': [], 'rules.html': [], '404.html': [],
 };

@@ -2003,7 +2003,7 @@
     if (cs) cs.onclick = () => {
       Sfx.click();
       cs.disabled = true;
-      window.KudaShareCard.share(Object.assign(ticketCard(plan, ev, topInfo), { size: 'story' })).then(r => {
+      window.KudaShareCard.share(Object.assign(ticketCard(plan, ev, topInfo), { size: 'story', from: cs })).then(r => {
         cs.disabled = false;
         if (r === 'saved') toast('Картинка сохранена — выкладывай');
         else if (r === 'error') toast('Не получилось нарисовать картинку');
@@ -2793,7 +2793,7 @@
           const when = [v.day ? shortDay(v.day.d) : '', v.ev && v.ev.time ? v.ev.time : v.slot ? v.slot.tm + (v.slot.tie ? ' или ' + v.slot.tie : '') : ''].filter(Boolean).join(', ');
           const ppl = v.t.plus ? `идут ${v.t.inV.length} + ${v.t.plus}` : `идут ${v.t.inV.length}`;
           vc.disabled = true;
-          window.KudaShareCard.share({ title: v.win.o.title, sub: [when, ppl].filter(Boolean).join(', '), mode: MODE, size: 'square', fileName: 'itog',
+          window.KudaShareCard.share({ title: v.win.o.title, sub: [when, ppl].filter(Boolean).join(', '), mode: MODE, size: 'square', fileName: 'itog', from: vc,
             // QR — на маршрут: ссылка с голосами длинная, в код не помещается, а чужому сокращателю мы её не отдаём
             city: (K.cityConf(K.cityOf(v.plan || v.ev || {})) || {}).name || '', url: v.plan || v.ev ? K.goRoute((v.plan || v.ev).id) : shareLink(),
             stops: st.length ? st.map(p => ({ emoji: p.emoji, name: p.name, meta: K.metroText(p.metro), lat: p.lat, lon: p.lon })) : [{ emoji: v.win.o.emoji || '📍', name: v.win.o.title, meta: v.ev ? v.ev.venue || '' : '' }] })

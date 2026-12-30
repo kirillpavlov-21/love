@@ -371,7 +371,7 @@
   }
 
   /* ---------- адрес страницы: режим и фильтры в строке браузера, чтобы ссылку можно было переслать ---------- */
-  const OWN_PARAMS = ['m', 'city', 'f', 'b', 'cat', 'okr', 'tab', 'place', 'plan', 'event', 'quiz', 'col', 'list', 't', 'q'];
+  const OWN_PARAMS = ['m', 'city', 'f', 'b', 'cat', 'okr', 'tab', 'place', 'plan', 'event', 'quiz', 'col', 'list', 't', 'q', 'profile'];
   function baseQuery() {
     const q = new URLSearchParams();
     q.set('m', mode);
@@ -392,7 +392,8 @@
     const h = location.hash === '#reviews' ? '' : location.hash;
     try { history.replaceState(clean ? null : history.state, '', '?' + baseQuery() + h); } catch (e) { /* file:// и песочницы */ }
   }
-  const sheetUrl = q => '?' + baseQuery() + '&' + q;
+  // данные Telegram после # оставляем, пока их не прочла его библиотека: без них она решит, что открыта в браузере. Убирает их tgapp.js
+  const sheetUrl = q => '?' + baseQuery() + '&' + q + (/tgWebApp/.test(location.hash) ? location.hash : '');
   /* Ссылка на место или план: start.html?m=guys&place=roku — открывается сразу с карточкой (и в городе карточки) */
   const shareUrl = q => location.origin + location.pathname + '?m=' + mode + (city !== 'msk' ? '&city=' + city : '') + '&' + q;
 
@@ -507,7 +508,7 @@
         url: shareUrl('col=' + encodeURIComponent(id)), fileName: id };
     }
     if (!o) return;
-    Object.assign(o, { mode, size, city: cityConf().name });
+    Object.assign(o, { mode, size, city: cityConf().name, from: btn });
     if (btn) btn.disabled = true;
     const r = await SC.share(o);
     if (btn) btn.disabled = false;
@@ -1298,6 +1299,7 @@
   }
 
   async function share(title, url) {
+    if (window.KudaTg) { window.KudaTg.share(url, title); return; }   // внутри Telegram — сразу выбор чата
     try {
       if (navigator.share) { await navigator.share({ title, url }); return; }
     } catch (e) { if (e && e.name === 'AbortError') return; }
@@ -2146,7 +2148,7 @@
       ${prof ? '' : taste /* знакомство — под планами: первым экраном фото «Лучшего сейчас», а не анкета */}
       ${evs.length ? `<h3 class="qr-k">В афише</h3><div class="qr-list">${evs.map(nowEventHtml).join('')}</div>` : ''}
       ${placesFirst ? '' : placeBlock}
-      <p class="now-foot">${tgPollUrl(ids) ? `<a href="${esc(tgPollUrl(ids))}" target="_blank" rel="noopener" data-now-tg>${document.documentElement.classList.contains('tg') ? 'Голосование в чат' : 'Голосование в Telegram'}</a>` : ''}<button type="button" class="link" data-taste>${prof ? 'Мой профиль' : 'Рассказать о себе'}</button><button type="button" class="link" data-remind>Напоминать о ${mode === 'date' ? 'свиданиях' : 'встречах'}</button><a href="rules.html">Как работают рекомендации</a>${learned ? '<button type="button" class="link" data-now-reset>Забыть мои вкусы</button>' : ''}</p>`;
+      <p class="now-foot">${tgPollUrl(ids) ? `<a href="${esc(tgPollUrl(ids))}" target="_blank" rel="noopener" data-now-tg>${document.documentElement.classList.contains('tg') ? 'Голосование в чат' : 'Голосование в Telegram'}</a>` : ''}<button type="button" class="link" data-remind>Напоминать о ${mode === 'date' ? 'свиданиях' : 'встречах'}</button><a href="rules.html">Как работают рекомендации</a>${learned ? '<button type="button" class="link" data-now-reset>Забыть мои вкусы</button>' : ''}</p>`;
     renderTop();
   }
 
@@ -2193,6 +2195,21 @@
       <label class="tq-f"><span>Твоё имя</span><input class="field" id="tqMe" maxlength="30" autocomplete="given-name" value="${esc(TQ.me)}"></label>
       <label class="tq-f"><span>Имя второй половинки</span><input class="field" id="tqPartner" maxlength="30" autocomplete="off" value="${esc(TQ.partner)}"></label>
       ${nav('Готово')}`;
+  }
+  /* «Мой профиль» — кнопка в шапке: что запомнили и «Изменить». Ничего не рассказывали — сразу вопросы */
+  function openProfile() {
+    const t = T.taste && T.taste(), names = a => (a || []).map(k => LABEL[k]).filter(Boolean).join(', ');
+    if (!t) { openTaste(); return; }
+    const who = t.stage === 'first' ? 'Первые свидания' : (QUICK_WHO.find(x => x[0] === t.who) || [])[1];
+    const bud = ['', 'Недорого', 'Средний', 'Можно дороже'][t.bud || 0];
+    const rows = [['С кем', who], ['Нравится', names(t.likes)], ['Настроение', names(t.mood)], ['Бюджет', bud], ['Не надо', names(t.avoid)], ['Откуда едешь', t.station && 'м. ' + t.station.name],
+      ['Имена', [t.me, t.partner].filter(Boolean).join(' и ')]].filter(r => r[1]);
+    openSheet(`<div class="pf ym-hide-content"><h3 tabindex="-1">Мой профиль</h3>
+      ${rows.length ? `<dl>${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
+      <p class="muted">Хранится только на этом устройстве.</p>
+      <div class="row"><button type="button" class="btn primary" id="pfEdit">Изменить</button></div></div>`, { kind: 'profile', label: 'Мой профиль' });
+    $('#pfEdit').onclick = () => openTaste({ edit: true });
+    T.ev('taste_open', { mode, v: 'profile' });
   }
   function openTaste(o) {
     const t = (T.taste && T.taste()) || {};
@@ -2381,6 +2398,7 @@
     if (nb) nb.classList.add('hidden');
   }
   // «Топ дня» и «Топ недели»: событие — карточка афиши, план — карточка плана
+  if ($('.top [data-taste]')) $('.top [data-taste]').onclick = openProfile;
   const topBox = $('#top');
   if (topBox) topBox.addEventListener('click', e => {
     const ev = e.target.closest('[data-open-event]');
@@ -2409,7 +2427,6 @@
     const cx = t.closest('[data-chip-x]');
     if (cx) { askQ = askWithout(askQ, cx.dataset.chipX); $('#askQ').value = askQ; askN = 3; renderAsk(); syncUrl(); T.ev('ask_chip', { v: 'off', mode }); return; }
     if (t.closest('[data-now-clear]')) { askQ = ''; $('#askQ').value = ''; askN = 3; renderAsk(); syncUrl(); $('#askQ').focus(); return; }
-    if (t.closest('[data-taste]')) { openTaste({ edit: !!(T.taste && T.taste()) }); return; }
     const qw = t.closest('[data-quick-who]');
     if (qw) {
       const v = qw.dataset.quickWho, who = v === 'first' ? 'date' : v;
@@ -2678,6 +2695,7 @@
   if (!restoring) syncUrl();             // в адресе остаются режим и фильтры, без plan/place/tab
   if (landTab) goTab(landTab, true);
   if (!openFromQuery(QS, { adopt: restoring, rv: toRv }) && restoring) syncUrl(true);
+  if (QS.get('profile') && !restoring) openProfile();   // кнопка бота «Профиль в приложении»
   guestStrip();
   afterPaint(() => {
     bootAfisha();

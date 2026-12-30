@@ -146,7 +146,7 @@ test('бот: фраза в личке → карточка плана с фот
   assert.ok(kb.some(b => /^g\|[A-Za-z0-9]{8}\|1$/.test(b.callback_data || '')), 'листать ›');
   assert.ok(kb.some(b => b.web_app && /^https:\/\/example\.org\/love\/start\.html\?tg=1&bot=kuda_test_bot&plan=/.test(b.web_app.url)), '«Подробнее» — Mini App');
   assert.ok(kb.some(b => /^опрос [A-Za-z0-9]{8}$/.test(b.switch_inline_query || '')), 'кнопка «Голосование в чат»');
-  assert.ok(kb.some(b => /create\.html\?mode=date&list=/.test(b.url || '')), 'кнопка «Позвать игрой» со списком планов');
+  assert.ok(kb.some(b => /create\.html\?tg=1&bot=kuda_test_bot&mode=date&list=/.test((b.web_app || {}).url || '')), 'кнопка «Позвать игрой» со списком планов');
 });
 
 test('бот: ‹ › и «Другие варианты» меняют ту же карточку', async () => {

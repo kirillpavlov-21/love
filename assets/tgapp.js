@@ -1,4 +1,5 @@
-/* Главная как Telegram Mini App: бот открывает start.html?tg=1 (кнопка «Открыть приложение», меню чата, «Подробнее» у плана).
+/* Сайт как Telegram Mini App: бот открывает start.html?tg=1 (кнопка «Открыть приложение», меню чата, «Подробнее» у плана) или create.html?tg=1 («Позвать»).
+   Режим держится, пока открыта вкладка (sessionStorage kuda-tg): конструктор и «Мои приглашения» — страницы того же приложения.
    ─ шапка, фон и нижняя панель Telegram — в цвет сайта, свайп вниз не закрывает приложение посреди прокрутки;
    ─ системная «Назад» закрывает открытую шторку (шторки живут в истории — DateKit.sheet);
    ─ «Голосование в Telegram» (t.me/<бот>?start=poll_…) — сразу выбор чата через inline-режим бота, плюс большая кнопка внизу;
@@ -12,8 +13,8 @@
   let tries = 0;
   (function wait() {
     const W = window.Telegram && window.Telegram.WebApp;
-    if (W && typeof W.ready === 'function') init(W);
-    else if (++tries < 80) setTimeout(wait, 100);   // до 8 с: в Telegram библиотека обычно уже в кэше
+    if (W && typeof W.ready === 'function' && document.readyState !== 'loading') init(W);
+    else if (document.readyState === 'loading' || ++tries < 80) setTimeout(wait, 100);   // до 8 с после загрузки страницы: в Telegram библиотека обычно уже в кэше
   })();
 
   function init(W) {
@@ -36,6 +37,10 @@
     if (at('7.10')) safe(() => W.setBottomBarColor(BG));
     if (at('7.7')) safe(() => W.disableVerticalSwipes());
     document.documentElement.dataset.tgPlatform = W.platform || '';
+    // дальше по страницам (логотип, конструктор и обратно) остаёмся приложением: ссылки на сайте без ?tg=1, помним на время вкладки.
+    // platform 'unknown' — библиотека загрузилась, но мы не в Telegram
+    if (W.platform && W.platform !== 'unknown') safe(() => sessionStorage.setItem('kuda-tg', '1'));
+    const HUB = !!document.getElementById('deck');   // главная; остальные страницы — её продолжение, «Назад» нужна на них всегда
 
     // полноэкранная игра «Куда пойдём?» (html.dk-lock) — как открытая шторка: нижние кнопки Telegram прячем, «Назад» закрывает игру
     const sheetOpen = () => document.body.classList.contains('sheet-open') || document.documentElement.classList.contains('dk-lock');
@@ -57,6 +62,9 @@
       return true;
     }
 
+    // отправить ссылку: окно выбора чата самого Telegram. Не в Telegram (platform 'unknown') — обычное «Поделиться»
+    if (W.platform && W.platform !== 'unknown') window.KudaTg = { share: (url, text) => { haptic('light'); safe(() => W.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text || ''))); } };
+
     // «Назад» — пока открыта шторка; большая кнопка внизу — голосование, когда шторок нет и вариантов хотя бы два
     const main = at('6.1') && W.MainButton;
     if (main) {
@@ -70,11 +78,13 @@
       safe(() => W.SecondaryButton.setParams({ text: 'Позвать', position: 'left' }));
       W.SecondaryButton.onClick(() => { const a = inviteLink(); if (a) { haptic('light'); a.click(); } });
     }
-    if (at('6.1')) W.BackButton.onClick(() => { haptic('light'); history.back(); });
+    // конструктор открыли сразу кнопкой бота — возвращаться некуда: «Назад» ведёт на главную приложения
+    if (at('6.1')) W.BackButton.onClick(() => { haptic('light'); if (HUB || sheetOpen() || inside) history.back(); else location.replace('start.html?tg=1'); });
+    const inside = document.referrer.startsWith(location.origin + '/');
     let raf = 0;
     const sync = () => {
       raf = 0;
-      if (at('6.1')) safe(() => (sheetOpen() ? W.BackButton.show() : W.BackButton.hide()));
+      if (at('6.1')) safe(() => (!HUB || sheetOpen() ? W.BackButton.show() : W.BackButton.hide()));
       if (main) safe(() => (!sheetOpen() && pollLink() && at('6.7') ? W.MainButton.show() : W.MainButton.hide()));
       if (sec) safe(() => (!sheetOpen() && inviteLink() ? W.SecondaryButton.show() : W.SecondaryButton.hide()));
     };
@@ -91,6 +101,12 @@
     mo.observe(document.body, { attributes: true, attributeFilter: ['class'], childList: true, subtree: true });
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     sync();
+    // вернулись «Назад» на страницу из памяти браузера: кнопки Telegram остались от прошлой страницы, а библиотека помнит свои — включаем заново
+    window.addEventListener('pageshow', e => {
+      if (!e.persisted) return;
+      [at('6.1') && W.BackButton, main, sec].forEach(b => { if (b) safe(() => { b.show(); b.hide(); }); });
+      sync();
+    });
 
     document.addEventListener('click', e => {
       const a = e.target.closest('a[href]');

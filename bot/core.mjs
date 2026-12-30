@@ -54,6 +54,7 @@ export const COMMANDS = [
   { command: 'afisha', description: 'Афиша: сегодня, завтра, выходные' },
   { command: 'opros', description: 'Опрос «куда идём» (в группе)' },
   { command: 'kogda', description: 'Опрос «когда всем удобно»' },
+  { command: 'profil', description: 'Мой профиль: город, с кем, бюджет, вкусы' },
   { command: 'gorod', description: 'Москва или Петербург' },
   { command: 'help', description: 'Как пользоваться' },
 ];
@@ -86,18 +87,22 @@ export function createBot({ api, store, catalog, site, name = '', log = () => {}
 
   /* ---------- люди и ссылки ---------- */
   const userOf = async id => Object.assign({ city: 'msk', mode: '' }, await store.get('u:' + id));
-  const saveUser = (id, u) => store.set('u:' + id, Object.assign({ city: u.city, mode: u.mode }, u.tester ? { tester: u.tester } : null,
+  const saveUser = (id, u) => store.set('u:' + id, Object.assign({ city: u.city, mode: u.mode }, u.tester ? { tester: u.tester } : null, u.taste ? { taste: u.taste } : null,
     u.shown && u.shown.length ? { shown: u.shown.slice(-40) } : null), TTL.user);
+  /* Поменять запись человека: читаем и пишем в одной очереди. Записывать прочитанное до ожидания нельзя — пропадут ответы профиля, нажатые тем временем */
+  const patchUser = (id, fn) => locked('u:' + id, async () => { const x = await userOf(id); fn(x); await saveUser(id, x); return x; });
   const cq = c => (c === 'spb' ? '&city=spb' : '');
   const SRC = '&src=bot';   // сайт отметит визит «из бота» (assets/track.js) и уберёт метку из адреса
   const U = {
     plan: (p, c) => SITE + 'start.html?plan=' + encodeURIComponent(p.id) + cq(c) + SRC,
     place: (p, c) => SITE + 'start.html?place=' + encodeURIComponent(p.id) + cq(c) + SRC,
-    route: p => SITE + 'go.html#r=' + encodeURIComponent(p.id),
+    // сразу в Яндекс Карты, без остановки на странице сайта
+    route: (C, p) => C.K.routeUrl(p) || SITE + 'go.html#r=' + encodeURIComponent(p.id),
     event: (e, c) => SITE + 'start.html?event=' + encodeURIComponent(e.id) + cq(c) + SRC,
     ask: (t, c, m) => SITE + 'start.html?m=' + (m || 'date') + cq(c) + (t ? '&q=' + encodeURIComponent(cut(t, 120)) : '') + SRC,
     // сайт как Mini App в Telegram (assets/tgapp.js): кнопки web_app в личке и меню чата
     // &bot=<ник> — чтобы «Голосование в чат» из приложения вставляло этого бота, а не того, чьё старое сообщение открыли
+    inApp: url => url.replace('.html?', '.html?tg=1' + (botName ? '&bot=' + encodeURIComponent(botName) : '') + '&').replace(SRC, ''),
     app: (c, extra) => SITE + 'start.html?tg=1' + (botName ? '&bot=' + encodeURIComponent(botName) : '') + cq(c) + (extra ? '&' + extra : ''),
     home: (c, tab) => SITE + 'start.html?' + (c === 'spb' ? 'city=spb&' : '') + (tab ? 'tab=' + tab + '&' : '') + SRC.slice(1),
     invite: (C, ids, m, c, title) => {
@@ -110,11 +115,17 @@ export function createBot({ api, store, catalog, site, name = '', log = () => {}
     },
   };
 
+  /* В личке кнопки открывают приложение внутри Telegram, а не сайт в браузере (тест 30.12: «слишком много кнопок ведущих на сайт»).
+     В группах и в карточках из inline-режима Telegram такие кнопки не разрешает — там обычная ссылка */
+  const btn = (text, url, priv) => (priv ? { text, web_app: { url: U.inApp(url) } } : { text, url });
+  const link = (url, html, priv) => (priv ? html : `<a href="${esc(url)}">${html}</a>`);   // из текста приложение не открыть: в личке названия без ссылок, рядом — кнопки
+  const rowsOf = (list, n) => list.reduce((out, x, i) => { if (i % n) out[out.length - 1].push(x); else out.push([x]); return out; }, []);
+
   /* ---------- счётчик ---------- */
   // случайный номер человека для Метрики — 15 цифр, из id Telegram не вычисляется; 'off' — человек отключил (/nostat)
   const newCid = () => { const [a, b] = crypto.getRandomValues(new Uint32Array(2)); return String(1e14 + (a * 2 ** 16 + (b & 0xffff))); };
-  const BTN = { z: 'quiz', s: 'surprise', t: 'top', f: 'photos', w: 'wish', a: 'afisha', c: 'city', m: 'more', p: 'poll', g: 'flip' };
-  const CMDS = { podobrat: 'quiz', quiz: 'quiz', top: 'top', udivi: 'surprise', random: 'surprise', afisha: 'afisha', opros: 'poll', poll: 'poll', kogda: 'days', when: 'days', gorod: 'city', city: 'city', help: 'help' };
+  const BTN = { z: 'quiz', s: 'surprise', t: 'top', f: 'photos', w: 'wish', a: 'afisha', c: 'city', m: 'more', p: 'poll', g: 'flip', u: 'profile' };
+  const CMDS = { podobrat: 'quiz', quiz: 'quiz', top: 'top', udivi: 'surprise', random: 'surprise', afisha: 'afisha', opros: 'poll', poll: 'poll', kogda: 'days', when: 'days', gorod: 'city', city: 'city', profil: 'profile', profile: 'profile', help: 'help' };
   /* Что сделал человек → [цель, параметры]. Набор текста в inline-режиме не считаем: запрос приходит на каждую букву */
   function actionOf(update) {
     const c = update.callback_query, m = update.message;
@@ -191,12 +202,14 @@ export function createBot({ api, store, catalog, site, name = '', log = () => {}
     // музей для друзей. Нет точного — ближайшее с честной пометкой, а не пустой ответ (KudaPick.sift)
     const named = ['words', 'tags', 'cats', 'kinds', 'ev', 'hints'].some(k => (q[k] || []).length), all = !q.mode && (!u.mode || own || named);
     const mine = o.own == null ? !!u.mode : o.own;   // «с кем» человек выбрал сам, а не подставили мы
-    const get = anyMode => C.P.sift(q, C.P.plans(q, { city, mode, anyMode, limit: 30, skip, seen, own: mine }));
+    // опрос для компании — не под вкус того, кто его собрал; «Неважно» в квизе — бюджет из профиля не нужен
+    const taste = o.group || !u.taste ? null : o.anyBud ? Object.assign({}, u.taste, { bud: 0 }) : u.taste;
+    const get = anyMode => C.P.sift(q, C.P.plans(q, { city, mode, anyMode, limit: 30, skip, seen, own: mine, taste }));
     let S = get(all);
     // своего режима не хватило — смотрим все, раз «с кем» не сказали
     if ((S.soft || S.list.length < n) && !all && !q.mode) { const any = get(true); if (any.list.length && !any.soft) S = any; }
     const soft = S.soft, plans = S.list.slice(0, n);
-    const events = o.noEvents || q.unk ? [] : C.P.events(q, { city, mode: q.mode || null, limit: 2 });
+    const events = o.noEvents || q.unk ? [] : C.P.events(q, { city, mode: q.mode || null, limit: 2, taste });
     const places = q.words.length || q.kinds.length ? C.P.places(q, { city, limit: 3 }) : [];
     // с родными, с детьми и одному приглашение — не «свидание»
     return { C, q, city, base: mode, own: mine, mode: q.mode || (own ? 'guys' : plans[0] && plans[0].plan.mode) || mode, plans, events, places, soft, note: S.note, one: plans.map(r => !!r.one) };
@@ -231,13 +244,13 @@ export function createBot({ api, store, catalog, site, name = '', log = () => {}
   function cardKb(C, Q, qid, i, p, priv) {
     const n = Q.ids.length, rows = [];
     if (n > 1) rows.push([{ text: '‹', callback_data: `g|${qid}|${(i + n - 1) % n}` }, { text: `${i + 1} из ${n}`, callback_data: `g|${qid}|${(i + 1) % n}` }, { text: '›', callback_data: `g|${qid}|${(i + 1) % n}` }]);
-    rows.push([priv ? { text: '✨ Подробнее', web_app: { url: U.app(Q.city, 'plan=' + encodeURIComponent(p.id)) } } : { text: '✨ Подробнее', url: U.plan(p, Q.city) },
-      { text: '🗺 Маршрут', url: U.route(p) }]);
+    rows.push([btn('✨ Подробнее', U.plan(p, Q.city), priv), { text: '🗺 Маршрут', url: U.route(C, p) }]);
     const nph = planPhotos(C, p).length;
     if (nph >= 3) rows.push([{ text: `📷 Фото (${Math.min(nph, 10)})`, callback_data: 'f|' + p.id }]);
     const vote = n < 2 ? { text: '🗳️ Обсудить в чате', switch_inline_query: cut(p.title, 40) }
       : priv ? { text: '🗳️ Голосование в чат', switch_inline_query: 'опрос ' + qid } : { text: '🗳️ Опрос в чате', callback_data: 'p|' + qid };
-    rows.push([vote, { text: Q.mode === 'date' ? '💌 Позвать игрой' : '🎮 Позвать игрой', url: U.invite(C, Q.ids, Q.mode, Q.city, Q.text || Q.title || 'Куда идём?') }]);
+    rows.push([vote, btn(Q.mode === 'date' ? '💌 Позвать игрой' : '🎮 Позвать игрой', U.invite(C, Q.ids, Q.mode, Q.city, Q.text || Q.title || 'Куда идём?'), priv)]);
+    if (priv) rows.push(...moreRows(Q.more));
     if (!Q.fixed) rows.push([{ text: '🔄 Другие варианты', callback_data: 'm|' + qid }]);
     if (Q.soft && priv) rows.push([{ text: '🔔 Напиши, когда появится', callback_data: 'w|' + qid }]);
     return { inline_keyboard: rows };
@@ -251,9 +264,9 @@ export function createBot({ api, store, catalog, site, name = '', log = () => {}
   }
   const cardArgs = card => [card.text, card.kb, card.preview];
   const sendCard = (chatId, card) => send(chatId, card.text, card.kb, { link_preview_options: card.preview });
-  const eventLine = (r, city) => `${esc(r.ev.emoji || '🎫')} <a href="${esc(U.event(r.ev, city))}"><b>${esc(r.ev.title)}</b></a>` +
+  const eventLine = (r, city, priv) => `${esc(r.ev.emoji || '🎫')} ${link(U.event(r.ev, city), `<b>${esc(r.ev.title)}</b>`, priv)}` +
     (r.why.length || r.ev.venue ? `\n<i>${[whyText(r.why), r.ev.venue ? esc(cut(r.ev.venue, 48)) : ''].filter(Boolean).join(' · ')}</i>` : '');
-  const placeLine = (r, city) => `📍 <a href="${esc(U.place(r.place, city))}"><b>${esc(r.place.name)}</b></a>${r.place.kind ? ' — ' + esc(r.place.kind) : ''}${r.why.length ? '\n<i>' + whyText(r.why) + '</i>' : ''}`;
+  const placeLine = (r, city, priv) => `📍 ${link(U.place(r.place, city), `<b>${esc(r.place.name)}</b>`, priv)}${r.place.kind ? ' — ' + esc(r.place.kind) : ''}${r.why.length ? '\n<i>' + whyText(r.why) + '</i>' : ''}`;
   const titleOf = q => {
     const day = q.chips.find(c => c.k === 'day');
     return 'Куда идём' + (day ? ' ' + day.t : '') + '?';
@@ -265,39 +278,43 @@ export function createBot({ api, store, catalog, site, name = '', log = () => {}
      предупреждение не нужно. В карточку вписываем при показе, а не при подборе: кнопки живут двое суток, и «сегодня» меняется */
   const nyNote = (C, day, p) => { const d = C.P.nyDay(day || C.K.todayMsk()); return d && (!p || C.P.byHours(p)) ? `🎄 <b>${d} часы работы могут отличаться</b> — позвони или проверь на сайте места` : ''; };
   const dayOf = (C, q) => (q.day || q.kids ? C.P.day(q) : '');
-  const evFoot = R => [R.places.length && R.soft ? '📍 <b>Нашлись места</b>\n' + R.places.map(r => placeLine(r, R.city)).join('\n') : '',
-    R.events.length ? '📅 <b>В афише</b>\n' + R.events.map(r => eventLine(r, R.city)).join('\n') : ''].filter(Boolean).join('\n\n');
-  const queryOf = (R, text, head) => ({ text, city: R.city, mode: R.mode, base: R.base, own: R.own, head: head || '', title: titleOf(R.q), ids: R.plans.map(r => r.plan.id), why: R.plans.map(r => r.why), top: topOf(R, head), day: dayOf(R.C, R.q), foot: evFoot(R),
+  // места и события из текста — кнопками, по одной в ряд: [подпись, адрес на сайте]
+  const moreOf = (R, places) => [...(places ? R.places.map(r => ['📍 ' + cut(r.place.name, 32), U.place(r.place, R.city)]) : []), ...R.events.map(r => [(r.ev.emoji || '🎫') + ' ' + cut(r.ev.title, 32), U.event(r.ev, R.city)])];
+  const moreRows = list => (list || []).map(([t, url]) => [btn(t, url, true)]);
+  const evFoot = (R, priv) => [R.places.length && R.soft ? '📍 <b>Нашлись места</b>\n' + R.places.map(r => placeLine(r, R.city, priv)).join('\n') : '',
+    R.events.length ? '📅 <b>В афише</b>\n' + R.events.map(r => eventLine(r, R.city, priv)).join('\n') : ''].filter(Boolean).join('\n\n');
+  const queryOf = (R, text, head, priv) => ({ text, city: R.city, mode: R.mode, base: R.base, own: R.own, head: head || '', title: titleOf(R.q), ids: R.plans.map(r => r.plan.id), why: R.plans.map(r => r.why), top: topOf(R, head), day: dayOf(R.C, R.q), foot: evFoot(R, priv), more: priv ? moreOf(R, R.soft) : [],
     soft: !!R.soft, one: R.one, ev: R.events.map(r => r.ev.id) });
-  function emptyText(R) {
+  function emptyText(R, priv) {
     const out = [topOf(R, 'Планов под это не нашлось')];
-    if (R.places.length) out.push('', '<b>Зато есть места</b>', R.places.map(r => placeLine(r, R.city)).join('\n'), ...(nyNote(R.C, dayOf(R.C, R.q)) ? ['', nyNote(R.C, dayOf(R.C, R.q))] : []));
-    if (R.events.length) out.push('', evFoot(R));
+    if (R.places.length) out.push('', '<b>Зато есть места</b>', R.places.map(r => placeLine(r, R.city, priv)).join('\n'), ...(nyNote(R.C, dayOf(R.C, R.q)) ? ['', nyNote(R.C, dayOf(R.C, R.q))] : []));
+    if (R.events.length) out.push('', evFoot(R, priv));
     out.push('', '<i>Попробуй проще: «свидание вечером», «бар с видом», «компы до утра».</i>');
     return out.join('\n');
   }
-  const emptyKb = (R, text, qid) => ({ inline_keyboard: [
+  const emptyKb = (R, text, qid, priv) => ({ inline_keyboard: [
+    ...(priv ? moreRows(moreOf(R, true)) : []),
     ...(qid ? [[{ text: '🔔 Напиши, когда появится', callback_data: 'w|' + qid }]] : []),
     [{ text: '🎯 Подобрать за 10 секунд', callback_data: 'z' }, { text: '🎲 Удиви меня', callback_data: 's' }],
-    [{ text: '🌐 Поискать на сайте', url: U.ask(text, R.city, R.mode) }],
+    [btn(priv ? '✨ Поискать в приложении' : '🌐 Поискать на сайте', U.ask(text, R.city, R.mode), priv)],
   ] });
   async function answerQuery(chat, from, u, text, o = {}) {
     text = clip(text, 120);
-    const R = await pick(text, u, Object.assign({ mode: chat.type === 'private' ? 'date' : 'guys' }, o));
+    const priv = chat.type === 'private', R = await pick(text, u, Object.assign({ mode: priv ? 'date' : 'guys', group: !priv }, o));
     // город и «с кем» из запроса запоминаем — в следующий раз подберём там же
     if ((R.q.city && R.q.city !== u.city) || (R.q.mode && R.q.mode !== u.mode)) {
       u.city = R.q.city || u.city; u.mode = R.q.mode || u.mode;
-      await saveUser(from.id, u);
+      await patchUser(from.id, x => { x.city = R.q.city || x.city; x.mode = R.q.mode || x.mode; });
     }
-    const qid = rid(), Q = queryOf(R, text, o.head), priv = chat.type === 'private';
+    const qid = rid(), Q = Object.assign(queryOf(R, text, o.head, priv), o.anyBud ? { anyBud: true } : null);
     // честное «нет» на конкретный запрос — с подпиской «напишу, когда появится» (только в личке: пишем человеку, а не в группу)
     const specific = R.q.words.length || R.q.tags.length || R.q.kinds.length || R.q.ev.length;
     if (!R.plans.length) {
       if (priv && specific) await store.set('q:' + qid, Q, TTL.query);
-      return send(chat.id, emptyText(R), emptyKb(R, text, priv && specific ? qid : ''));
+      return send(chat.id, emptyText(R, priv), emptyKb(R, text, priv && specific ? qid : '', priv));
     }
     await store.set('q:' + qid, Q, TTL.query);
-    if (priv) { const ids = Q.ids; u.shown = (u.shown || []).filter(x => !ids.includes(x[0])).concat(ids.map(id => [id, dayNo()])).slice(-40); await saveUser(from.id, u); }
+    if (priv) await patchUser(from.id, x => { x.shown = (x.shown || []).filter(y => !Q.ids.includes(y[0])).concat(Q.ids.map(id => [id, dayNo()])).slice(-40); });
     return sendCard(chat.id, queryCard(R.C, Q, qid, 0, priv));
   }
 
@@ -403,8 +420,47 @@ export function createBot({ api, store, catalog, site, name = '', log = () => {}
       [{ text: '🗳️ Голосование в чат', switch_inline_query: '' }],
       [cityBtn(u.city)],
     );
+    if (chat.type === 'private') rows.push([{ text: '👤 Мой профиль', callback_data: 'u' }]);
     // картинка сверху — обложка сайта (assets/og-hub.png), превью большой картинкой над текстом
     return send(chat.id, text, { inline_keyboard: rows }, { link_preview_options: { url: SITE + 'assets/og-hub.png', prefer_large_media: true, show_above_text: true } });
+  }
+  /* «Мой профиль»: город, с кем, бюджет, что любишь и чего не надо — подбираем с учётом этого (KudaPick, ctx.taste). Профиль приложения
+     лежит в браузере человека, бот его не видит, поэтому здесь свой, короткий; ответы — те же, что в знакомстве на сайте (assets/hub.js).
+     Кнопки: u — профиль, u|<вопрос> — варианты, u|<вопрос>|<ответ>, u|x — очистить */
+  const PROFILE = {
+    city: { t: 'Город', q: 'Где подбираем?', o: [['msk', 'Москва'], ['spb', 'Петербург']] },
+    who: { t: 'С кем', q: 'С кем ты чаще ходишь куда-то?', o: [['date', 'На свидания'], ['guys', 'С друзьями'], ['girls', 'С подругами']] },
+    bud: { t: 'Бюджет', q: 'Сколько обычно тратишь на себя?', o: [['1', 'До 1 500 ₽'], ['2', 'До 3 000 ₽'], ['3', 'Можно дороже']] },
+    vibes: { t: 'Что люблю', q: 'Что нравится? Можно несколько.', many: true, o: [['culture', 'Музеи и выставки'], ['theatre', 'Театр'], ['concert', 'Концерты'], ['standup', 'Стендап'],
+      ['walk', 'Прогулки и парки'], ['view', 'Красивые виды'], ['food', 'Вкусно поесть'], ['bar', 'Бары и вино'], ['coffee', 'Кофе и десерты'], ['active', 'Что-то активное'],
+      ['banya', 'Баня и спа'], ['kino', 'Кино'], ['karaoke', 'Караоке'], ['quest', 'Квесты'], ['pc', 'Компы и игры'], ['books', 'Книжные']] },
+    avoid: { t: 'Чего не надо', q: 'Чего точно не надо? Можно несколько.', many: true, o: [['sober', 'Без алкоголя'], ['loud', 'Без шума и толпы'], ['outdoor', 'Недолго на улице'], ['late', 'Не допоздна']] },
+  };
+  const profVal = (u, k) => (k === 'city' ? [u.city] : k === 'who' ? [u.mode] : [].concat((u.taste || {})[k] || [])).map(String);
+  function profileView(u, page) {
+    const P = PROFILE[page];
+    if (P) return { text: `👤 <b>${P.t}</b>\n\n${P.q}`, kb: { inline_keyboard: [...rowsOf(P.o.map(([v, t]) => ({ text: (profVal(u, page).includes(v) ? '✓ ' : '') + t, callback_data: `u|${page}|${v}` })), P.many ? 2 : 1), [{ text: P.many ? 'Готово' : '‹ Назад', callback_data: 'u|' }]] } };
+    const line = k => { const has = profVal(u, k), t = PROFILE[k].o.filter(([v]) => has.includes(v)).map(([, x]) => x); return `${PROFILE[k].t}: ${t.length ? `<b>${esc(t.join(', '))}</b>` : 'не выбрано'}`; };
+    return { text: ['👤 <b>Мой профиль</b>', '', ...Object.keys(PROFILE).map(line), '', '<i>Учитываю это, когда подбираю планы. Станцию метро и имена для приглашений можно указать в приложении — там свой профиль, он хранится на твоём устройстве.</i>'].join('\n'),
+      kb: { inline_keyboard: [...rowsOf(Object.keys(PROFILE).map(k => ({ text: PROFILE[k].t, callback_data: 'u|' + k })), 2), [{ text: '✨ Профиль в приложении', web_app: { url: U.app(u.city, 'profile=1') } }],
+        ...(u.mode || u.taste ? [[{ text: 'Очистить профиль', callback_data: 'u|x' }]] : [])] } };
+  }
+  async function profile(chat, uid, c, k, v) {
+    if (chat.type !== 'private') return send(chat.id, 'Профиль — в личном чате со мной: напиши мне /profil.');
+    // нажатия подряд («люблю» — несколько галочек) — по очереди вместе с ответом: ни одно не потеряется, и на экране останется последнее
+    return locked('u:' + uid, async () => {
+      const x = await userOf(uid), P = PROFILE[k], known = !!P && P.o.some(o => o[0] === v);
+      if (k === 'x') { delete x.taste; x.mode = ''; } else if (known) {
+        const t = Object.assign({ vibes: [], avoid: [], bud: 0 }, x.taste);
+        if (k === 'city') x.city = v; else if (k === 'who') x.mode = x.mode === v ? '' : v; else {
+          if (k === 'bud') t.bud = t.bud === +v ? 0 : +v; else t[k] = t[k].includes(v) ? t[k].filter(y => y !== v) : t[k].concat(v);
+          if (t.bud || t.vibes.length || t.avoid.length) x.taste = t; else delete x.taste;
+        }
+      }
+      if (k === 'x' || known) await saveUser(uid, x);
+      const V = profileView(x, v && !(P || {}).many ? '' : k);
+      return c ? editCb(c, V.text, V.kb) : send(chat.id, V.text, V.kb);
+    });
   }
   async function start(msg, u, arg) {
     const chat = msg.chat, priv = chat.type === 'private';
@@ -420,7 +476,7 @@ export function createBot({ api, store, catalog, site, name = '', log = () => {}
     // тест с живыми людьми: t.me/<бот>?start=tester_<код>; выйти — /stoptest
     if ((m = /^tester_([a-z0-9_-]{2,24})$/i.exec(arg)) && priv) {
       u.tester = m[1].toLowerCase();
-      await saveUser(msg.from.id, u);
+      await patchUser(msg.from.id, x => { x.tester = u.tester; });
       await send(chat.id, `🧪 <b>Спасибо, что тестируешь!</b>\nКод теста: <code>${esc(u.tester)}</code>. Пользуйся ботом и приложением как обычно и пиши как есть — так, как написал бы другу.\n\n<i>Пока идёт тест, твои сообщения и нажатия в этом боте сохраняются у автора, чтобы понять, где бот ошибается. Выйти из теста — /stoptest.</i>`);
       return welcome(chat, u);
     }
@@ -456,9 +512,9 @@ export function createBot({ api, store, catalog, site, name = '', log = () => {}
     if (!when) return editCb(c, qzHead(3, 'Когда?'), qzKb('z|' + who + '|' + bud, QUIZ.when));
     const text = [MODE_WORD[who] || '', QUIZ_TEXT.bud[bud] || '', QUIZ_TEXT.when[when] || ''].filter(Boolean).join(' ');
     const u = await userOf(c.from.id);
-    if (MODE_WORD[who]) { u.mode = who; await saveUser(c.from.id, u); }
+    if (MODE_WORD[who]) { u.mode = who; await patchUser(c.from.id, x => { x.mode = who; }); }
     await editCb(c, `🎯 <b>Подобрать за 10 секунд</b> ✓\n<i>${esc(text)}</i>`);
-    return answerQuery(chat, c.from, u, text, { head: 'Подобрал' });
+    return answerQuery(chat, c.from, u, text, { head: 'Подобрал', anyBud: bud === '0' });
   }
   async function quizStart(chat) {
     return send(chat.id, qzHead(1, 'С кем идёшь?'), qzKb('z', QUIZ.who));
@@ -467,12 +523,12 @@ export function createBot({ api, store, catalog, site, name = '', log = () => {}
   /* «Удиви меня»: карточка случайного плана; «Ещё раз» на самой карточке меняет её на месте */
   async function surprise(chat, u, c) {
     const C = await catalog(), city = u.city || 'msk', mode = u.mode || (chat.type === 'private' ? 'date' : 'guys');
-    const r = C.P.plans(C.I.parse('удиви меня', { city }), { city, mode, limit: 1 })[0];
+    const priv = chat.type === 'private', r = C.P.plans(C.I.parse('удиви меня', { city }), { city, mode, limit: 1, taste: priv ? u.taste || null : null })[0];
     if (!r) return send(chat.id, 'Сейчас нечего предложить — попробуй позже.');
     const p = r.plan, card = planCard(C, p, r.why, city, { top: '🎲 <b>Удиви меня</b>', foot: nyNote(C, '', p) });
     const kb = { inline_keyboard: [
-      [{ text: '🎲 Ещё раз', callback_data: 's|e' }, { text: p.mode === 'date' ? '💌 Позвать сюда' : '🎮 Позвать сюда', url: SITE + 'create.html?mode=' + p.mode + '&plan=' + encodeURIComponent(p.id) + cq(city) + SRC }],
-      [chat.type === 'private' ? { text: '✨ Подробнее', web_app: { url: U.app(city, 'plan=' + encodeURIComponent(p.id)) } } : { text: '✨ Подробнее', url: U.plan(p, city) }, { text: '🗺 Маршрут', url: U.route(p) }],
+      [{ text: '🎲 Ещё раз', callback_data: 's|e' }, btn(p.mode === 'date' ? '💌 Позвать сюда' : '🎮 Позвать сюда', SITE + 'create.html?mode=' + p.mode + '&plan=' + encodeURIComponent(p.id) + cq(city) + SRC, priv)],
+      [btn('✨ Подробнее', U.plan(p, city), priv), { text: '🗺 Маршрут', url: U.route(C, p) }],
     ] };
     return c ? editCb(c, card.text, kb, card.preview) : send(chat.id, card.text, kb, { link_preview_options: card.preview });
   }
@@ -484,17 +540,17 @@ export function createBot({ api, store, catalog, site, name = '', log = () => {}
     const R = C.P.top({ city, mode });
     if (!R || !R.day) return send(chat.id, 'Сегодня топа нет — загляни в /afisha или напиши, что хочется.');
     const d = new Date(Date.now() + 3 * 3600e3), priv = chat.type === 'private';
-    const link = x => (x.kind === 'event' ? U.event(x.ev, city) : U.plan(x.plan, city));
+    const urlOf = x => (x.kind === 'event' ? U.event(x.ev, city) : U.plan(x.plan, city));
     const name = x => (x.kind === 'event' ? x.ev.title : x.plan.title), emo = x => (x.kind === 'event' ? x.ev.emoji : x.plan.emoji) || '📍';
     const why = x => esc((x.why || []).slice(0, 2).map(w => w.e + ' ' + w.t).join(' · '));
     const day = R.day, ph = day.kind === 'plan' ? C.K.planPhoto(day.plan) : C.K.evPhoto ? C.K.evPhoto(day.ev) : null, img = ph && ph.src !== 'Flickr' ? commonsThumb(ph.file) : '';
     const text = [`🔥 <b>Топ дня</b> · ${DAY_W[d.getUTCDay()]}, ${d.getUTCDate()} ${MON[d.getUTCMonth()]}`, '',
-      `${esc(emo(day))} <a href="${esc(link(day))}"><b>${esc(name(day))}</b></a>`, `<i>${why(day)}</i>`, '',
-      '📅 <b>Топ недели</b>', ...R.week.map((x, i) => `<b>${i + 1}.</b> ${esc(emo(x))} <a href="${esc(link(x))}">${esc(name(x))}</a>\n<i>${why(x)}</i>`), '',
+      `${esc(emo(day))} ${link(urlOf(day), `<b>${esc(name(day))}</b>`, priv)}`, `<i>${why(day)}</i>`, '',
+      '📅 <b>Топ недели</b>', ...R.week.map((x, i) => `<b>${i + 1}.</b> ${esc(emo(x))} ${link(urlOf(x), esc(name(x)), priv)}\n<i>${why(x)}</i>`), '',
       '<i>Выбор «Куда идём?»: что идёт, по какой цене и с учётом погоды — один на весь день.</i>', ...(nyNote(C) ? ['', nyNote(C)] : []),
       img ? `<i>📷 ${esc(C.K.cleanAuthor(ph.a) || 'автор на Wikimedia Commons')}${ph.l ? ', ' + esc(ph.l) : ''} · Wikimedia Commons</i>` : ''].filter(x => x !== null).join('\n').trim();
-    const open = day.kind === 'plan' && priv ? { text: '✨ Топ дня подробнее', web_app: { url: U.app(city, 'plan=' + encodeURIComponent(day.plan.id)) } } : { text: '✨ Топ дня подробнее', url: link(day) };
-    const kb = { inline_keyboard: [[open], [{ text: '🎯 Подобрать под себя', callback_data: 'z' }, { text: '🎲 Удиви меня', callback_data: 's' }]] };
+    // в личке «Топ недели» открывают кнопки с номерами
+    const kb = { inline_keyboard: [[btn('✨ Топ дня подробнее', urlOf(day), priv)], ...(priv ? rowsOf(R.week.map((x, i) => btn(String(i + 1), urlOf(x), true)), 4) : []), [{ text: '🎯 Подобрать под себя', callback_data: 'z' }, { text: '🎲 Удиви меня', callback_data: 's' }]] };
     const preview = img ? { url: img, prefer_large_media: true, show_above_text: true } : NOPREV;
     return c ? editCb(c, text, kb, preview) : send(chat.id, text, kb, { link_preview_options: preview });
   }
@@ -502,16 +558,17 @@ export function createBot({ api, store, catalog, site, name = '', log = () => {}
   const AF = { today: 'сегодня', tomorrow: 'завтра', weekend: 'на выходных' };
   /* Афиша: события столбиком (эмодзи, название-ссылка, когда · сколько · где); переключатель дня меняет это же сообщение */
   async function afisha(chat, u, arg, c) {
-    const C = await catalog(), city = u.city || 'msk';
+    const C = await catalog(), city = u.city || 'msk', priv = chat.type === 'private';
     const when = /tomorrow|завтр/i.test(arg || '') ? 'tomorrow' : /weekend|выходн/i.test(arg || '') ? 'weekend' : 'today';
     const extra = String(arg || '').replace(/today|tomorrow|weekend|сегодня|завтра|на выходных|выходные/ig, '').trim();
     const q = C.I.parse(AF[when] + ' ' + extra, { city });
     const evs = C.P.events(q, { city, limit: 8 });
     const head = `📅 <b>Афиша ${city === 'spb' ? 'Петербурга' : 'Москвы'} · ${AF[when]}</b>`;
-    const body = evs.length ? evs.map(r => eventLine(r, city)).join('\n\n') : '<i>Пока ничего не нашлось — загляни во всю афишу на сайте.</i>';
-    const all = chat.type === 'private' ? { text: '✨ Вся афиша в приложении', web_app: { url: U.app(city, 'tab=events') } } : { text: '🌐 Вся афиша', url: U.home(city, 'events') };
+    const body = evs.length ? evs.map((r, i) => (priv ? `<b>${i + 1}.</b> ` : '') + eventLine(r, city, priv)).join('\n\n') : `<i>Пока ничего не нашлось — загляни во всю афишу${priv ? '' : ' на сайте'}.</i>`;
+    const all = btn(priv ? '✨ Вся афиша в приложении' : '🌐 Вся афиша', U.home(city, 'events'), priv);
     const kb = { inline_keyboard: [
       Object.keys(AF).map(k => ({ text: (k === when ? '• ' : '') + AF[k].replace(/^./, s => s.toUpperCase()), callback_data: 'a|' + k + '|e' })),
+      ...(priv ? rowsOf(evs.map((r, i) => btn(String(i + 1), U.event(r.ev, city), true)), 4) : []),
       [all],
     ] };
     return c ? editCb(c, head + '\n\n' + body, kb) : send(chat.id, head + '\n\n' + body, kb);
@@ -520,7 +577,7 @@ export function createBot({ api, store, catalog, site, name = '', log = () => {}
   async function groupPoll(msg, u, arg) {
     const chat = msg.chat;
     if (chat.type === 'private') return answerQuery(chat, msg.from, u, arg || (u.mode === 'date' ? 'свидание' : 'с друзьями'), { limit: 4, head: 'Варианты для опроса' });
-    const R = await pick(arg, u, { mode: 'guys', limit: 4, noEvents: true });
+    const R = await pick(arg, u, { mode: 'guys', limit: 4, noEvents: true, group: true });
     const opts = planOpts(R.C, R.plans.map(r => r.plan), R.city), ny = nyNote(R.C, dayOf(R.C, R.q));
     const links = R.plans.map((r, i) => `<b>${i + 1}.</b> <a href="${esc(U.plan(r.plan, R.city))}">${esc(r.plan.title)}</a>${r.why.length ? '\n<i>' + whyText(r.why) + '</i>' : ''}`).join('\n\n');
     return nativePoll(chat.id, titleOf(R.q), opts, links ? '📋 <b>Подробнее о вариантах</b>\n\n' + links + (ny ? '\n\n' + ny : '') + '\n\n<i>Когда всем удобно — /kogda</i>' : '');
@@ -562,8 +619,9 @@ export function createBot({ api, store, catalog, site, name = '', log = () => {}
         case 'afisha': return afisha(chat, u, arg);
         case 'opros': case 'poll': return groupPoll(msg, u, arg);
         case 'kogda': case 'when': return daysPoll(msg);
+        case 'profil': case 'profile': return profile(chat, msg.from.id);
         case 'gorod': case 'city': return cityMenu(chat, u);
-        case 'stoptest': delete u.tester; await saveUser(msg.from.id, u); return send(chat.id, 'Готово: тест закончен, больше ничего не сохраняю. Спасибо! 🙌');
+        case 'stoptest': await patchUser(msg.from.id, x => { delete x.tester; }); return send(chat.id, 'Готово: тест закончен, больше ничего не сохраняю. Спасибо! 🙌');
         case 'nostat': await locked('m:' + msg.from.id, () => store.set('m:' + msg.from.id, 'off'));   // в той же очереди, что и счёт: иначе соседнее сообщение затрёт отказ
           return send(chat.id, 'Готово: твои нажатия больше не считаю.');
         case 'stopwish': await store.del('w:' + msg.from.id); return send(chat.id, 'Хорошо, больше не жду — подписки на «напиши, когда появится» удалены.');
@@ -573,6 +631,9 @@ export function createBot({ api, store, catalog, site, name = '', log = () => {}
     const q = botName ? text.replace(new RegExp('@' + botName, 'ig'), ' ').trim() : text;
     // «привет», «ты кто», «что умеешь» — приветствие с примерами; «спасибо» — короткий ответ, а не случайный план
     if (GREET.test(q)) return welcome(chat, u);
+    // названия кнопок словами: «Сменить город» искали как запрос (тест 30.12)
+    if (/^(?:(?:сменить|поменять|изменить|выбрать|другой) )?город$/i.test(q)) return cityMenu(chat, u);
+    if (/^(?:мой )?профиль$/i.test(q)) return profile(chat, msg.from.id);
     if (THANKS.test(q)) return send(chat.id, 'Рад помочь 🙌 Если что — просто напиши, что хочется, или жми /podobrat.');
     return answerQuery(chat, msg.from, u, q);
   }
@@ -586,6 +647,8 @@ export function createBot({ api, store, catalog, site, name = '', log = () => {}
     if (k === 'z') { await answerCb(c); return quiz(c, parts); }
     if (k === 's') { await answerCb(c); return surprise(chat, u, parts[1] === 'e' ? c : null); }
     if (k === 't') { await answerCb(c); return topList(chat, u); }
+    // с кнопки приветствия — новым сообщением, приветствие остаётся; внутри профиля — в том же
+    if (k === 'u') { await answerCb(c, parts[1] === 'x' ? 'Профиль очищен' : ''); return profile(chat, c.from.id, parts.length > 1 ? c : null, parts[1], parts[2]); }
     // «📷 Фото»: альбом до 10 снимков плана, у каждого — место, автор и лицензия
     if (k === 'f') {
       const C = await catalog(), p = C.K.planById(String(parts[1] || '')), list = p ? planPhotos(C, p).slice(0, 10) : [];
@@ -604,7 +667,7 @@ export function createBot({ api, store, catalog, site, name = '', log = () => {}
     if (k === 'a') { await answerCb(c); return afisha(chat, u, parts[1], parts[2] === 'e' ? c : null); }
     if (k === 'c') {
       u.city = parts[1] === 'spb' ? 'spb' : 'msk';
-      await saveUser(c.from.id, u);
+      await patchUser(c.from.id, x => { x.city = u.city; });
       await answerCb(c, u.city === 'spb' ? 'Теперь — Петербург' : 'Теперь — Москва');
       // на нажатой кнопке — уже новый город: со старым её жмут ещё и ещё (тест 30.12)
       const kb = c.message && c.message.reply_markup && c.message.reply_markup.inline_keyboard, isCity = b => /^c\|/.test(b.callback_data || '');
@@ -627,7 +690,7 @@ export function createBot({ api, store, catalog, site, name = '', log = () => {}
       // «Другие варианты» — новые планы в этом же сообщении, показанные не повторяем
       if (k === 'm') {
         const seen = (Q.seen || Q.ids).slice(-30);
-        const R = await pick(Q.text, Object.assign({}, u, { city: Q.city, mode: Q.base || Q.mode }), { skip: seen, mode: Q.base || Q.mode, own: Q.own, noEvents: true });
+        const R = await pick(Q.text, Object.assign({}, u, { city: Q.city, mode: Q.base || Q.mode }), { skip: seen, mode: Q.base || Q.mode, own: Q.own, noEvents: true, group: !priv, anyBud: Q.anyBud });
         // точные кончились — так и говорим, а не подсовываем похожее под той же шапкой
         if (!R.plans.length || (R.soft && !Q.soft)) return answerCb(c, 'Больше вариантов под этот запрос нет — попробуй другие слова');
         await answerCb(c);
@@ -664,7 +727,7 @@ export function createBot({ api, store, catalog, site, name = '', log = () => {}
       const C = await catalog();
       results.push(await voteArticle('Когда всем удобно?', dayOpts(C, 7), '', 'Ближайшие 7 дней — каждый отметит свои', iq.from.id));
     } else {
-      const R = await pick(text, u, { limit: 5, mode: u.mode || 'guys', noEvents: true });
+      const R = await pick(text, u, { limit: 5, mode: u.mode || 'guys', noEvents: true, group: true });   // уйдёт в чат: вкусы того, кто собрал, там ни к чему
       const plans = R.plans.map(r => r.plan), day = dayOf(R.C, R.q);
       if (plans.length > 1) results.push(await voteArticle(titleOf(R.q), planOpts(R.C, plans.slice(0, 4), R.city), U.list(R.C, plans.slice(0, 4).map(p => p.id), R.city, text || 'Куда идём'), 'Голосование: ' + plans.slice(0, 4).map(p => p.title).join(' · '), iq.from.id));
       R.plans.forEach(r => {
@@ -673,7 +736,7 @@ export function createBot({ api, store, catalog, site, name = '', log = () => {}
           type: 'article', id: 'p' + ref(p.id), title: p.title,
           description: cut(R.C.K.planStops(p).map(x => x.name).join(' → ') + (r.why.length ? ' · ' + r.why.map(w => w.t).join(' · ') : ''), 200),
           input_message_content: { message_text: card.text, parse_mode: 'HTML', link_preview_options: card.preview },
-          reply_markup: { inline_keyboard: [[{ text: '✨ Подробнее', url: U.plan(p, R.city) }, { text: '🗺 Маршрут', url: U.route(p) }]] },
+          reply_markup: { inline_keyboard: [[{ text: '✨ Подробнее', url: U.plan(p, R.city) }, { text: '🗺 Маршрут', url: U.route(R.C, p) }]] },
         }, th ? { thumbnail_url: th } : null));
       });
     }
@@ -732,10 +795,10 @@ export function createBot({ api, store, catalog, site, name = '', log = () => {}
         const head = `🔔 Появилось то, что ты искал: «${w.t}»`, ev = evHits(R, w);
         try {
           if (R.plans.length && !R.soft) {
-            const qid = rid(), Q = queryOf(R, w.t, head);
+            const qid = rid(), Q = queryOf(R, w.t, head, true);
             await store.set('q:' + qid, Q, TTL.query);
             await sendCard(w.chat, queryCard(R.C, Q, qid, 0, true));
-          } else if (ev.length) await send(w.chat, esc(head) + '\n\n' + ev.slice(0, 3).map(r => eventLine(r, R.city)).join('\n'));
+          } else if (ev.length) await send(w.chat, esc(head) + '\n\n' + ev.slice(0, 3).map(r => eventLine(r, R.city, true)).join('\n'), { inline_keyboard: moreRows(moreOf({ events: ev.slice(0, 3), city: R.city })) });
           else { left.push(w); continue; }
           sent++;
         } catch (e) { if (log) log(`подписка ${uid}: ${e.message}`); left.push(w); }

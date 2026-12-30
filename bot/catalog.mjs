@@ -73,6 +73,7 @@ const API = `(() => {
     planById: id => plan(id),
     planStops: id => K.planStops(plan(id)),
     planPhoto: id => K.planPhoto(plan(id)),
+    routeUrl: id => { const st = K.planStops(plan(id)); return st.length ? K.routeUrl(st) : ''; },
     cityOf: id => K.cityOf(String(id)),
     todayMsk: () => K.todayMsk(),
     dayNum: d => K.dayNum(String(d)),
@@ -129,7 +130,7 @@ export async function buildCatalog(src) {
       indoorPlan: p => J('indoorPlan', idOf(p)),
     },
     K: {
-      planById: id => J('planById', id), planStops: p => J('planStops', idOf(p)) || [], planPhoto: p => J('planPhoto', idOf(p)),
+      planById: id => J('planById', id), planStops: p => J('planStops', idOf(p)) || [], planPhoto: p => J('planPhoto', idOf(p)), routeUrl: p => J('routeUrl', idOf(p)) || '',
       cityOf: x => J('cityOf', idOf(x)), todayMsk: () => J('todayMsk'), dayNum: d => J('dayNum', d), numDay: n => J('numDay', n),
       distM: (a, b) => J('distM', { lat: a.lat, lon: a.lon }, { lat: b.lat, lon: b.lon }), cleanAuthor: s => J('cleanAuthor', s),
     },

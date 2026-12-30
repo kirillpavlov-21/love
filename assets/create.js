@@ -1795,6 +1795,7 @@
       const text = isGroup() ? `${MC().emoji} ${$('#title').value.trim() || MC().title} — голосуем, куда и когда идём!` : 'У меня для тебя кое-что есть 💌';
       // «Поделиться» открываем сразу, без ожидания сети: короткая ссылка уже готова, если блок был на экране
       const url = shortOf[long] || long;
+      if (window.KudaTg) { window.KudaTg.share(url, text); return; }   // внутри Telegram — сразу выбор чата
       if (navigator.share) { try { await navigator.share({ title: text, text, url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
       if (await copyText(url)) toast('Ссылка скопирована'); else showLink();
     };

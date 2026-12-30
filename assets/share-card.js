@@ -1,6 +1,6 @@
 /* Картинка для чата и сторис (A9): заголовок, остановки, схема маршрута точками по координатам (без тайлов карт),
    город, QR на короткую ссылку и подпись сайта. Рисуем на canvas: 'story' — 1080×1920, 'square' — 1080×1080.
-   window.KudaShareCard.render(o) → Promise<Blob JPEG>; share(o) → 'shared' | 'saved' | 'cancel' | 'error':
+   window.KudaShareCard.render(o) → Promise<Blob JPEG>; share(o) → 'shared' | 'saved' | 'shown' (готовая картинка на экране) | 'cancel' | 'error':
    navigator.share({ files }) там, где он умеет файлы, иначе скачивание (так во встроенном браузере Telegram).
    o: { title, sub, stops: [{ emoji, name, meta, lat, lon }], city, url, mode, size, fileName } — сеть не нужна,
    кроме короткой ссылки: длинную (> 200 байт) сокращаем через DateKit.shortLink. */
@@ -145,19 +145,69 @@
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 10000);
   }
+  /* Готовая картинка на экране: отправить, скопировать или сохранить долгим нажатием. Нужна в приложении внутри Telegram: файл оттуда
+     не скачивается, а второе «Поделиться» подряд система не открывает — раньше кнопка в этом случае молчала (тест 30.12).
+     Картинку вписываем в адрес data: — blob: в <img> запрещает политика страницы (scripts/csp.mjs). Класс lightbox — чтобы главная закрыла окно вместе с карточкой */
+  const EASE = 'font:600 15px/1.2 system-ui,-apple-system,sans-serif;min-height:48px;padding:0 20px;border-radius:14px;cursor:pointer;';
+  async function show(blob, file, title, from) {
+    const src = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(blob); });
+    const ov = document.createElement('div');
+    ov.tabIndex = -1;   // нажали на саму картинку — клавиатура остаётся в этом окне, а не уходит в карточку под ним
+    ov.className = 'lightbox card-view';
+    ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Готовая картинка');
+    ov.style.cssText = 'position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));background:#08070B;cursor:default;';
+    const touch = window.matchMedia && matchMedia('(pointer: coarse)').matches;
+    const send = file && navigator.canShare && navigator.canShare({ files: [file] }), copy = navigator.clipboard && navigator.clipboard.write && typeof ClipboardItem === 'function';
+    const b = (act, t, main) => `<button type="button" data-cv="${act}" style="${EASE}${main ? 'border:0;background:#FF6F91;color:#1C0A10' : 'border:1px solid rgba(244,241,234,.24);background:transparent;color:#F4F1EA'}">${t}</button>`;
+    ov.innerHTML = `<img alt="Картинка для отправки" style="display:block;min-height:0;max-width:100%;max-height:66vh;flex:0 1 auto;border-radius:14px;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto">
+      <p role="status" style="margin:0;color:#F4F1EA;font:500 15px/1.4 system-ui,-apple-system,sans-serif;text-align:center">${touch ? 'Зажми картинку, чтобы сохранить или отправить' : 'Нажми на картинку правой кнопкой, чтобы сохранить'}</p>
+      <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px">${send ? b('send', 'Отправить', true) : ''}${copy ? b('copy', 'Скопировать', !send) : ''}</div>
+      <button type="button" data-cv="close" aria-label="Закрыть" style="position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:rgba(244,241,234,.12);color:#F4F1EA;cursor:pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
+    const img = ov.querySelector('img'), note = ov.querySelector('p');
+    img.src = src;
+    const close = () => { ov.remove(); if (from && from.isConnected) from.focus({ preventScroll: true }); };
+    // буфер обмена понимает только PNG; обещание вместо готового файла — иначе Safari не даст скопировать после ожидания
+    const png = () => new Promise(ok => { const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight; c.getContext('2d').drawImage(img, 0, 0); c.toBlob(ok, 'image/png'); });
+    ov.addEventListener('click', async e => {
+      const t = e.target.closest('[data-cv]'), act = t && t.dataset.cv;
+      if (act === 'close' || e.target === ov) { close(); return; }
+      if (act === 'copy') {
+        try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': png() })]); note.textContent = 'Скопировано. Вставь картинку в чат'; }
+        catch (err) { note.textContent = 'Скопировать не получилось. ' + (touch ? 'Зажми картинку или сделай снимок экрана' : 'Нажми на картинку правой кнопкой'); }
+      }
+      if (act === 'send') {
+        try { await navigator.share({ files: [file], title }); close(); }
+        catch (err) { if (!err || err.name !== 'AbortError') note.textContent = 'Окно отправки не открылось. ' + (touch ? 'Зажми картинку или сделай снимок экрана' : 'Скопируй картинку и вставь её в чат'); }
+      }
+    });
+    ov.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); return; }
+      if (e.key !== 'Tab') return;
+      const f = [...ov.querySelectorAll('button')], i = f.indexOf(document.activeElement);
+      e.preventDefault();
+      f[(i + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus();
+    });
+    document.querySelectorAll('.card-view').forEach(x => x.remove());
+    document.body.appendChild(ov);
+    ov.querySelector('button').focus();
+    return 'shown';
+  }
   async function share(o) {
     o = o || {};
+    const from = o.from || document.activeElement;   // куда вернуть фокус; кнопку на время рисования выключают, и сама она его теряет
     let blob;
     try { blob = await render(o); } catch (e) { return 'error'; }
     if (!blob) return 'error';
     const name = (o.fileName || 'kuda-idem') + (o.size === 'square' ? '-chat' : '-story') + '.jpg';
-    const file = typeof File === 'function' ? new File([blob], name, { type: 'image/jpeg' }) : null;
+    const file = typeof File === 'function' ? new File([blob], name, { type: 'image/jpeg' }) : null, title = o.title || 'Куда идём?';
+    // в приложении внутри Telegram — сразу готовая картинка: «Поделиться» там есть не везде и во второй раз подряд не открывается
+    if (document.documentElement.classList.contains('tg')) return show(blob, file, title, from);
     try {
       if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({ files: [file], title: o.title || 'Куда идём?' });
+        await navigator.share({ files: [file], title });
         return 'shared';
       }
-    } catch (e) { if (e && e.name === 'AbortError') return 'cancel'; }
+    } catch (e) { return e && e.name === 'AbortError' ? 'cancel' : show(blob, file, title, from); }
     download(blob, name);
     return 'saved';
   }

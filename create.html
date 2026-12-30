@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://mc.yandex.ru; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://mc.yandex.ru https://mc.yandex.com https://avatars.yandex.net; connect-src 'self' https://mc.yandex.ru https://mc.yandex.com wss://mc.yandex.ru https://login.yandex.ru https://clck.ru; frame-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-U6LbNAogUjDUm6VbGGntJV8Y8fDaVY8KqStYcUXq7t0=' https://mc.yandex.ru https://telegram.org/js/telegram-web-app.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://mc.yandex.ru https://mc.yandex.com https://avatars.yandex.net; connect-src 'self' https://mc.yandex.ru https://mc.yandex.com wss://mc.yandex.ru https://login.yandex.ru https://clck.ru; frame-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Конструктор — Куда идём?</title>
   <meta name="robots" content="noindex, nofollow">
@@ -14,8 +14,21 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Onest:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="assets/create.css?v=64">
-  <link rel="stylesheet" href="assets/reviews.css?v=64">
+  <link rel="stylesheet" href="assets/create.css?v=65">
+  <link rel="stylesheet" href="assets/reviews.css?v=65">
+  <script>
+  // приложение внутри Telegram: пришли с главной или кнопкой бота — «Назад», цвета и выбор чата (assets/tgapp.js)
+  (function () {
+    var on = /[?&]tg=1(&|$)/.test(location.search) || /tgWebApp/.test(location.hash);
+    try { on = on || sessionStorage.getItem('kuda-tg') === '1'; } catch (e) { /* без хранилища */ }
+    if (!on) return;
+    document.documentElement.classList.add('tg');
+    // каким ботом открыли: конструктор уберёт параметры из адреса раньше, чем загрузится tgapp.js
+    var b = /[?&]bot=([A-Za-z0-9_]{5,32})/.exec(location.search);
+    try { if (b) sessionStorage.setItem('kuda-tg-bot', b[1].toLowerCase()); } catch (e) { /* без хранилища */ }
+    ['assets/tgapp.js?v=65', 'https://telegram.org/js/telegram-web-app.js'].forEach(function (src) { var s = document.createElement('script'); s.async = true; s.src = src; document.head.appendChild(s); });
+  })();
+  </script>
 </head>
 <body data-mode="date" class="quick">
   <header class="top">
@@ -245,25 +258,25 @@
   </div>
   <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="config.js?v=64"></script>
-  <script src="assets/shared.js?v=64"></script>
-  <script src="assets/places.js?v=64"></script>
-  <script src="assets/places-spb.js?v=64"></script>
-  <script src="assets/places-info.js?v=64"></script>
-  <script src="assets/events.js?v=64"></script>
-  <script src="assets/events-spb.js?v=64"></script>
-  <script src="assets/sport.js?v=64"></script>
-  <script src="assets/auto.js?v=64"></script>
-  <script src="assets/photos.js?v=64"></script>
-  <script src="assets/gallery.js?v=64"></script>
-  <script src="assets/collections.js?v=64"></script>
-  <script src="assets/collections-auto.js?v=64"></script>
-  <script src="assets/cols.js?v=64"></script>
-  <script src="assets/api.js?v=64"></script>
-  <script src="assets/reviews.js?v=64"></script>
-  <script src="assets/track.js?v=64"></script>
-  <script src="assets/auth.js?v=64"></script>
-  <script src="assets/create.js?v=64"></script>
-  <script src="assets/pwa.js?v=64"></script>
+  <script src="config.js?v=65"></script>
+  <script src="assets/shared.js?v=65"></script>
+  <script src="assets/places.js?v=65"></script>
+  <script src="assets/places-spb.js?v=65"></script>
+  <script src="assets/places-info.js?v=65"></script>
+  <script src="assets/events.js?v=65"></script>
+  <script src="assets/events-spb.js?v=65"></script>
+  <script src="assets/sport.js?v=65"></script>
+  <script src="assets/auto.js?v=65"></script>
+  <script src="assets/photos.js?v=65"></script>
+  <script src="assets/gallery.js?v=65"></script>
+  <script src="assets/collections.js?v=65"></script>
+  <script src="assets/collections-auto.js?v=65"></script>
+  <script src="assets/cols.js?v=65"></script>
+  <script src="assets/api.js?v=65"></script>
+  <script src="assets/reviews.js?v=65"></script>
+  <script src="assets/track.js?v=65"></script>
+  <script src="assets/auth.js?v=65"></script>
+  <script src="assets/create.js?v=65"></script>
+  <script src="assets/pwa.js?v=65"></script>
 </body>
 </html>
