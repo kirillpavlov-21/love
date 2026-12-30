@@ -17,6 +17,7 @@ import { telegram, botToken } from './tg.mjs';
 import { fileStore } from './store.mjs';
 import { loadCatalog, SITE } from './catalog.mjs';
 import { createBot, setupBot, COMMANDS } from './core.mjs';
+import { botMetrika, metrikaToken } from './metrika.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const site = process.env.SITE_URL || SITE;
@@ -29,13 +30,15 @@ const store = fileStore(process.env.BOT_STORE || path.join(os.homedir(), '.kuda'
 const me = await api('getMe');
 await api('deleteWebhook', { drop_pending_updates: false });
 await api('setMyCommands', { commands: COMMANDS }).catch(e => log('команды не поставились:', e.message));
-await setupBot(api, site, log);   // кнопка меню → Mini App, описание бота, если своего нет
+await setupBot(api, site, log, me.username);   // кнопка меню → Mini App, описание бота, если своего нет
 const C = await loadCatalog(src);
 log(`каталог: ${C.D.scenarios.length} планов${C.missing.length ? ' (не загрузились: ' + C.missing.join(', ') + ')' : ''}`);
 // журнал тестеров (/start tester_<код>): одна строка JSON на действие, только у автора бота (сводка — node bot/testers.mjs)
 const TESTERS = process.env.BOT_TESTERS || path.join(os.homedir(), '.kuda', 'logs', 'testers.jsonl');
 const audit = rec => fs.promises.mkdir(path.dirname(TESTERS), { recursive: true, mode: 0o700 }).then(() => fs.promises.appendFile(TESTERS, JSON.stringify(rec) + '\n', { mode: 0o600 })).catch(e => log('журнал тестеров:', e.message));
-const bot = createBot({ api, store, catalog: () => loadCatalog(src), site, name: me.username, audit, log });
+// Яндекс Метрика: без ключа (~/.kuda/metrika-token) ничего не шлёт
+const stats = botMetrika({ counter: ((C.cfg || {}).analytics || {}).metrikaId, token: metrikaToken(), site, log });
+const bot = createBot({ api, store, catalog: () => loadCatalog(src), site, name: me.username, audit, log, stat: stats && stats.hit });
 // «напиши, когда появится»: проверяем подписки раз в 6 часов (каталог и афиша обновляются раз в сутки)
 const wishes = () => bot.checkWishes().then(n => { if (n) log(`подписки: отправил ${n}`); }).catch(e => log(`подписки: ${e.message}`));
 setTimeout(wishes, 2 * 60e3).unref?.();
@@ -43,7 +46,7 @@ setInterval(wishes, 6 * 3600e3).unref?.();
 log(`бот @${me.username} работает. Напиши ему в Telegram: https://t.me/${me.username}`);
 
 let offset = 0;
-for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => { store.flush(); log('остановлен'); process.exit(0); });
+for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, async () => { /* хранилище — и до, и после Метрики: пока её ждём, голоса ещё приходят */ store.flush(); if (stats) await Promise.race([stats.flush(), new Promise(r => setTimeout(r, 1500))]); store.flush(); log('остановлен'); process.exit(0); });
 for (;;) {
   let ups = [];
   try {

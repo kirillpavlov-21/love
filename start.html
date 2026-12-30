@@ -2,7 +2,7 @@
 <html lang="ru" data-mode="date">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-HUJH5W6oooFB8JlxC0LbAzlfF1I0oME967xvqZJsQgM=' 'sha256-ZEn8Bv+0pQF/I5SAajCnTfbYKXUjHw8dwXiuDWq0Bf8=' 'sha256-S0H86Hi9V+ru9bTYR5l5h/cqZTG2TSVAl0GwZo/O1/g=' https://mc.yandex.ru https://telegram.org/js/telegram-web-app.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://mc.yandex.ru https://mc.yandex.com https://avatars.yandex.net; connect-src 'self' https://mc.yandex.ru https://mc.yandex.com wss://mc.yandex.ru https://login.yandex.ru https://clck.ru https://api.open-meteo.com; frame-src https://mc.yandex.ru https://mc.yandex.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-HUJH5W6oooFB8JlxC0LbAzlfF1I0oME967xvqZJsQgM=' 'sha256-ZEn8Bv+0pQF/I5SAajCnTfbYKXUjHw8dwXiuDWq0Bf8=' 'sha256-S0H86Hi9V+ru9bTYR5l5h/cqZTG2TSVAl0GwZo/O1/g=' https://mc.yandex.ru https://telegram.org/js/telegram-web-app.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://mc.yandex.ru https://mc.yandex.com https://avatars.yandex.net; connect-src 'self' https://mc.yandex.ru https://mc.yandex.com wss://mc.yandex.ru https://login.yandex.ru https://clck.ru https://api.open-meteo.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Куда сходить в Москве и Петербурге: готовые планы на вечер, свидание, с друзьями | Куда идём?</title>
   <meta name="description" content="Готовые планы на вечер в Москве и Петербурге: место, ужин рядом и маршрут. Для свидания, друзей и девичника. Скинь ссылку — решите голосованием за пару минут.">
@@ -21,7 +21,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preload" href="assets/hub.css?v=62" as="style">
+  <link rel="preload" href="assets/hub.css?v=63" as="style">
   <!-- Какие скрипты нужны этой странице. Каталог и афиша — только своего города: Москва — places.js, places-info.js, events.js;
        Петербург — places-spb.js, events-spb.js (так первый план появляется на 1–2 секунды раньше). Город — как у hub.js:
        карточка из ссылки (?plan=, ?place=, ?event=, ?col=, ?list=) → ?city= → выбранный раньше (localStorage 'kuda-city') → Москва;
@@ -67,9 +67,9 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Onest:wght@400;500;600;700&display=swap" media="print" id="fontsCss">
   <script>(function (l) { var on = function () { l.media = 'all'; }; if (l.sheet) on(); else l.onload = on; })(document.getElementById('fontsCss'));</script>
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Onest:wght@400;500;600;700&display=swap"></noscript>
-  <link rel="stylesheet" href="assets/hub.css?v=62">
-  <link rel="stylesheet" href="assets/afisha.css?v=62">
-  <link rel="stylesheet" href="assets/reviews.css?v=62">
+  <link rel="stylesheet" href="assets/hub.css?v=63">
+  <link rel="stylesheet" href="assets/afisha.css?v=63">
+  <link rel="stylesheet" href="assets/reviews.css?v=63">
   <!-- без JavaScript карточек планов не будет — место под них (hub.css) не держим -->
   <noscript><style>.cards:empty { min-height: 0; }</style></noscript>
 </head>
@@ -214,11 +214,11 @@
   <div class="sheet-bg hidden" id="sheetBg"><div class="psheet" id="sheet" role="dialog" aria-modal="true" aria-label="Карточка"></div></div>
   <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
   <div class="consent hidden" id="consent" role="dialog" aria-label="Аналитика">
-    <p>Мы запоминаем, какие места и планы тебе нравятся, чтобы подсказывать похожие, — это хранится только в твоём браузере. С разрешения подключим Яндекс Метрику: она помогает понять, что людям интересно. <a href="privacy.html">Подробнее</a></p>
+    <p>Можно подключить Яндекс Метрику? Она показывает, чем пользуются на сайте, — без имён и текстов. <a href="privacy.html">Подробнее</a></p>
     <div class="row"><button class="btn ghost" id="consentNo" type="button">Только нужное</button><button class="btn primary" id="consentYes" type="button">Разрешить</button></div>
   </div>
 
-  <script src="config.js?v=62"></script>
+  <script src="config.js?v=63"></script>
   <!-- Загрузчик: те же скрипты и в том же порядке, что раньше стояли тегами, но каталог и афиша — только города из KUDA_BOOT (см. <head>),
        а сервер и отзывы (api.js, reviews.js) — только когда сервер включён в config.js (api.url).
        Нет KUDA_BOOT (страница из старого кэша) — подключаем всё, как раньше. Петербург без Москвы: каталог начинается пустым

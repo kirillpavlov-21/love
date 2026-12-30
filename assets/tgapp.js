@@ -22,6 +22,16 @@
     const haptic = kind => safe(() => { if (kind) W.HapticFeedback.impactOccurred(kind); else W.HapticFeedback.selectionChanged(); });
     safe(() => W.ready());
     safe(() => W.expand());
+    // после # Telegram кладёт данные человека (id, имя). Библиотека их уже прочла и запомнила до закрытия вкладки — из адреса убираем,
+    // чтобы не ушли со ссылкой и в счётчик (assets/track.js ждёт этого); ?tg=1 оставляет режим приложения после обновления страницы
+    const clean = () => { if (/tgWebApp/.test(location.hash)) safe(() => {
+      const u = new URL(location.href);
+      u.searchParams.set('tg', '1');
+      history.replaceState(history.state, '', u.pathname + u.search);
+    }); };
+    clean();
+    // карточка из ссылки открылась раньше нас — прежний адрес остался в истории: чистим, когда к нему вернулись
+    window.addEventListener('popstate', clean);
     if (at('6.1')) { safe(() => W.setHeaderColor(BG)); safe(() => W.setBackgroundColor(BG)); }
     if (at('7.10')) safe(() => W.setBottomBarColor(BG));
     if (at('7.7')) safe(() => W.disableVerticalSwipes());
@@ -30,10 +40,18 @@
     // полноэкранная игра «Куда пойдём?» (html.dk-lock) — как открытая шторка: нижние кнопки Telegram прячем, «Назад» закрывает игру
     const sheetOpen = () => document.body.classList.contains('sheet-open') || document.documentElement.classList.contains('dk-lock');
     const pollLink = () => document.querySelector('a[data-now-tg]');
+    /* Каким ботом открыли: бот дописывает к ссылке &bot=<ник>. switchInlineQuery вставляет в чат именно его, поэтому выбор чата —
+       только если это бот из config.js. Кнопки прежнего бота так не подписаны — тогда идём по ссылке к нынешнему (openTelegramLink ниже) */
+    const APP_BOT = String(((window.DATE_CONFIG || {}).telegram || {}).app || '').toLowerCase();
+    let openedBy = '';
+    safe(() => {
+      openedBy = (new URLSearchParams(location.search).get('bot') || sessionStorage.getItem('kuda-tg-bot') || '').toLowerCase();
+      if (openedBy) sessionStorage.setItem('kuda-tg-bot', openedBy);
+    });
     // голосование: inline-запрос «опрос <номер> <номер>…» — бот соберёт карточку с кнопками в выбранном чате
     function vote(a) {
       const m = POLL.exec(a.href);
-      if (!m || !at('6.7')) return false;
+      if (!m || !at('6.7') || !APP_BOT || openedBy !== APP_BOT) return false;
       haptic('medium');
       safe(() => W.switchInlineQuery('опрос ' + m[1].split('_').join(' '), ['users', 'groups', 'supergroups']));
       return true;
@@ -43,14 +61,14 @@
     const main = at('6.1') && W.MainButton;
     if (main) {
       safe(() => W.MainButton.setParams(Object.assign({ text: 'Голосование в чат', color: ACCENT, text_color: ON_ACCENT }, at('7.10') ? { has_shine_effect: true } : null)));
-      W.MainButton.onClick(() => { const a = pollLink(); if (a) vote(a); });
+      W.MainButton.onClick(() => { const a = pollLink(); if (a && !vote(a)) safe(() => W.openTelegramLink(a.href)); });
     }
     // вторая кнопка внизу — «Позвать»: приглашение сразу с этими планами («Пусть выберет из этих»)
     const inviteLink = () => document.querySelector('a[data-now-invite]');
     const sec = at('7.10') && W.SecondaryButton;
     if (sec) {
       safe(() => W.SecondaryButton.setParams({ text: 'Позвать', position: 'left' }));
-      W.SecondaryButton.onClick(() => { const a = inviteLink(); if (a) { haptic('light'); location.href = a.href; } });
+      W.SecondaryButton.onClick(() => { const a = inviteLink(); if (a) { haptic('light'); a.click(); } });
     }
     if (at('6.1')) W.BackButton.onClick(() => { haptic('light'); history.back(); });
     let raf = 0;

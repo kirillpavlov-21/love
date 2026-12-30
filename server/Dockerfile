@@ -1,5 +1,4 @@
 # «Куда идём?» API на своём сервере: Node 22 + SQLite в томе /data
-# Как собрать и запустить — server/README.md, «Вариант 2»
 FROM node:22-alpine
 
 ENV NODE_ENV=production \

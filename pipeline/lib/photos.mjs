@@ -1,5 +1,5 @@
 /* Фото мест — только Wikimedia Commons со свободной лицензией (CC0, общественное достояние, CC BY, CC BY-SA, FAL).
-   Ищем файлы рядом с точкой места, сохраняем в assets/ph/<id>.webp (720 px) и assets/ph/t/<id>.webp (240×240),
+   Ищем файлы рядом с точкой места, сохраняем в assets/ph/<id>.webp (до 1080 px) и assets/ph/t/<id>.webp (480×480),
    автора и лицензию отдаём в формате, который понимает сайт (ph: { s, t, a, l, file, u }). */
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -151,20 +151,41 @@ export async function fetchImage(url, { fetchImpl = globalThis.fetch, hosts = IM
   return buf;
 }
 
-/* Скачать превью 1280 px с серверов Wikimedia и сохранить две картинки для сайта.
-   Возвращает ph: { s, t, a, l, file, u } — как в assets/photos.js */
+/* Размеры картинок сайта — одни для всех, кто их пишет (ежедневный добор, галереи, конвейер). Экран телефона — 3 точки на пиксель:
+   карточка на всю ширину (350 px) просит ~1050 точек, квадратное превью (до 160 px) — 480. Меньше — на телефоне видно мыло */
+export const PHOTO_W = 1080, PHOTO_H = 1620, THUMB = 480;
+export const photoBig = buf => sharp(buf, { failOn: 'error' }).rotate()               // rotate() — поворот по EXIF
+  .resize({ width: PHOTO_W, height: PHOTO_H, fit: 'inside', withoutEnlargement: true }).webp({ quality: 73, effort: 5 });
+export const photoThumb = buf => sharp(buf, { failOn: 'error' }).rotate()
+  .resize(THUMB, THUMB, { fit: 'cover', position: sharp.strategy.attention }).webp({ quality: 75, effort: 5 });
+
+/* Вертикальный кадр для колоды «Куда пойдём?» (assets/ph/d/): карточка там во весь экран, и широкий снимок пришлось бы растянуть втрое.
+   null — обычный файл и так высокий или исходник мал, кадр не нужен */
+export async function photoDeck(buf) {
+  const m = await sharp(buf, { failOn: 'error' }).metadata();
+  const [w, h] = (m.orientation || 1) > 4 ? [m.height, m.width] : [m.width, m.height];
+  const now = h * Math.min(1, PHOTO_W / w, PHOTO_H / h), H = Math.min(PHOTO_H, h, Math.floor(w * 1.5));
+  if (now >= 1300 || H < now * 1.3) return null;
+  return sharp(buf, { failOn: 'error' }).rotate().resize(Math.round(H / 1.5), H, { fit: 'cover', position: sharp.strategy.attention }).webp({ quality: 68, effort: 5 });
+}
+/* Модели и поиску хватает превью 1280 px; в сайт берём 1920 px, если снимок не меньше */
+export const wideThumb = (thumb, width) => (width > 1920 ? thumb.replace(/\/1280px-/, '/1920px-') : thumb);
+
+/* Скачать превью с серверов Wikimedia и сохранить картинки для сайта: большую, квадратную и, если нужна, вертикальную.
+   Возвращает ph: { s, t, a, l, file, u, d? } — как в assets/photos.js */
 export async function savePhoto(cand, id, repoDir, { fetchImpl = globalThis.fetch } = {}) {
   if (!/^[a-z0-9][a-z0-9-]{0,80}$/.test(String(id || ''))) throw new Error(`savePhoto: плохой id «${id}»`);
   if (!cand || !cand.file || !cand.thumb) throw new Error('savePhoto: нет файла');
   let u;
-  try { u = new URL(cand.thumb); } catch (e) { throw new Error(`savePhoto: плохая ссылка ${cand.thumb}`); }
+  try { u = new URL(wideThumb(cand.thumb, cand.width)); } catch (e) { throw new Error(`savePhoto: плохая ссылка ${cand.thumb}`); }
   for (const k of [...u.searchParams.keys()]) if (/^utm_/.test(k)) u.searchParams.delete(k);
   const buf = await fetchImage(u.href, { fetchImpl }).catch(e => { throw new Error(`savePhoto: ${cand.file}: ${e.message}`); });
 
   const s = `assets/ph/${id}.webp`, t = `assets/ph/t/${id}.webp`;
   await fs.mkdir(path.join(repoDir, 'assets/ph/t'), { recursive: true });
-  const img = () => sharp(buf, { failOn: 'error' }).rotate();               // rotate() — поворот по EXIF
-  await img().resize({ width: 720, withoutEnlargement: true }).webp({ quality: 72 }).toFile(path.join(repoDir, s));
-  await img().resize(240, 240, { fit: 'cover', position: sharp.strategy.attention }).webp({ quality: 72 }).toFile(path.join(repoDir, t));
-  return { s, t, a: cand.artist, l: cand.license, file: cand.file, u: 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(cand.file) };
+  await photoBig(buf).toFile(path.join(repoDir, s));
+  await photoThumb(buf).toFile(path.join(repoDir, t));
+  const deck = await photoDeck(buf), d = deck && `assets/ph/d/${id}.webp`;
+  if (deck) { await fs.mkdir(path.join(repoDir, 'assets/ph/d'), { recursive: true }); await deck.toFile(path.join(repoDir, d)); }
+  return { s, t, a: cand.artist, l: cand.license, file: cand.file, u: 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(cand.file), ...(d ? { d } : {}) };
 }

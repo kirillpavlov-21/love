@@ -88,6 +88,7 @@ window.DATE_CONFIG.telegram.relayUrl = 'https://script.google.com/macros/s/x/exe
     assert.ok(p(f)['script-src'].includes('https://mc.yandex.ru'), f);
     assert.ok(p(f)['connect-src'].includes('https://mc.yandex.ru'), f);
     assert.ok(p(f)['img-src'].includes('https://mc.yandex.ru'), f);
+    assert.ok(!(p(f)['frame-src'] || []).some(x => /yandex/.test(x)), f + ': рамке Метрики счётчик отдал бы адрес вместе с # (имена, данные Telegram)');
   }
   for (const f of ['start.html', 'create.html']) {
     assert.ok(p(f)['connect-src'].includes('https://login.yandex.ru'), f);

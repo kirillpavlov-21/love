@@ -16,7 +16,7 @@ export function botToken(env = process.env) {
 }
 
 export function telegram(token, opts = {}) {
-  if (!token) throw new Error('нет токена бота: задай TG_TOKEN или положи его в ~/.kuda/tg-token (bot/README.md)');
+  if (!token) throw new Error('нет токена бота: задай TG_TOKEN или положи его в ~/.kuda/tg-token');
   const base = (opts.base || 'https://api.telegram.org') + '/bot' + token + '/';
   return async function api(method, params = {}) {
     const { _timeout, ...body } = params;

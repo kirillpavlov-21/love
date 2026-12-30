@@ -1,7 +1,6 @@
 # Автообновление каталога «Куда идём?»: источники → модель → проверки → Pull Request с assets/auto.js.
 # Список источников, состояние и отчёты живут в отдельной ветке pipeline-data — на сайт она не публикуется,
 # но в публичном репозитории видна на GitHub всем.
-# Подробности и настройка: pipeline/README.md
 name: Каталог — автообновление
 
 on:
@@ -42,7 +41,7 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
           if [ -z "$ANTHROPIC_API_KEY" ]; then
-            echo "::error title=Нет секрета ANTHROPIC_API_KEY::Добавьте его: Settings → Secrets and variables → Actions → New repository secret. Подробно — pipeline/README.md."
+            echo "::error title=Нет секрета ANTHROPIC_API_KEY::Добавьте его: Settings → Secrets and variables → Actions → New repository secret."
             exit 1
           fi
 
@@ -74,7 +73,7 @@ jobs:
           # Состояние конвейера каталога
 
           Служебная ветка: на сайт не публикуется. Здесь sources.json (какие каналы и аккаунты читать),
-          state.json (что уже прочитано, кеш геокодера) и reports/ (отчёты запусков). Как настроить — pipeline/README.md в main.
+          state.json (что уже прочитано, кеш геокодера) и reports/ (отчёты запусков).
           EOF
             git add -A
             git commit -qm 'Состояние конвейера: начало'

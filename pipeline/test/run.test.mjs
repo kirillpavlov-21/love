@@ -261,8 +261,8 @@ test('новое место: все поля по формату сайта, ф�
   });
   const big = await sharp(path.join(s.B.repo, p.ph.s)).metadata();
   const small = await sharp(path.join(s.B.repo, p.ph.t)).metadata();
-  assert.equal(big.width, 720);
-  assert.deepEqual([small.width, small.height], [240, 240]);
+  assert.equal(big.width, 1080);
+  assert.deepEqual([small.width, small.height], [480, 480]);
 });
 
 test('закрытие, событие и подборка', async () => {

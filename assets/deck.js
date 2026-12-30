@@ -190,7 +190,7 @@
     const peek = pool.filter(x => x !== cur && x.ph && x.ph.t).slice(0, 2), n = wantN();
     root.innerHTML = `<h2 class="dkp-h" id="deckTitle">Куда пойдём?</h2>
       ${seg(WHO, 'who', 'С кем')}${seg(WHEN, 'when', 'Когда')}
-      ${cur ? `<button type="button" class="dkp-stack" data-dk="play" aria-hidden="true" tabindex="-1">${peek.map(x => `<img class="dkp-back" src="${esc(x.ph.t)}" alt="" decoding="async">`).join('')}
+      ${cur ? `<button type="button" class="dkp-stack" data-dk="play" aria-hidden="true" tabindex="-1">${peek.map(x => `<img class="dkp-back" src="${esc(x.ph.s)}" alt="" decoding="async">`).join('')}
         <span class="dkp-front"><img src="${esc(cur.ph.s)}" alt="" decoding="async"><span class="dk-txt"><b>${esc(cur.title)}</b><span>${esc(cur.line)}</span></span><small class="dk-cr">${credit(cur)}</small></span></button>` : ''}
       <button type="button" class="btn primary wide dkp-go" data-dk="play"${cur ? '' : ' disabled'}>${cur ? 'Листать 10 карточек' : 'Под это пока пусто'}</button>
       ${n ? `<button type="button" class="link dkp-want" data-dk="want">Хочу сходить: ${n}</button>` : ''}`;
@@ -202,11 +202,25 @@
   const sheetOpen = () => document.documentElement.classList.contains('sheet-lock');   // шторка карточки открыта поверх игры
   const cardHtml = (x, back) => `
     <article class="dk-card${back ? ' back' : ''}" data-id="${esc(x.id)}" ${back ? 'aria-hidden="true"' : 'tabindex="0" aria-describedby="dkHint"'}>
-      <img src="${esc(x.ph.s)}" alt="" draggable="false" decoding="async">
+      <img class="dk-ph" src="${esc(x.ph.d || x.ph.s)}" alt="" draggable="false" decoding="async">
       <span class="dk-tag yes" aria-hidden="true">Хочу</span><span class="dk-tag no" aria-hidden="true">Не то</span>
       <div class="dk-txt"><b>${esc(x.title)}</b><span>${esc(x.line)}</span>${factsHtml(x.facts)}</div>
       <small class="dk-cr">${credit(x)}</small>
     </article>`;
+
+  /* Маленький снимок во весь экран — мыло. Если его пришлось бы растянуть больше чем вдвое, показываем крупно, но в своём размере, на размытом фоне из него же */
+  function fitPhoto(c) {
+    const im = c.querySelector('.dk-ph'), w = c.clientWidth, h = c.clientHeight, nw = im.naturalWidth, nh = im.naturalHeight, dpr = window.devicePixelRatio || 1;
+    if (!nw || !w || Math.max(w * dpr / nw, h * dpr / nh) <= 2) return;
+    const bg = im.cloneNode(); bg.className = 'dk-bg'; bg.setAttribute('aria-hidden', 'true');
+    im.style.height = Math.round(Math.min(h * 0.66, Math.max(w * nh / nw, nh * 2 / dpr, h * 0.42))) + 'px';
+    c.insertBefore(bg, im); c.classList.add('fit');
+  }
+  const fitPhotos = () => game.el.querySelectorAll('.dk-card').forEach(c => {
+    const im = c.querySelector('.dk-ph');
+    im.addEventListener('error', () => { im.src = im.src.replace('/ph/d/', '/ph/'); }, { once: true });
+    if (im.complete && im.naturalWidth) fitPhoto(c); else im.addEventListener('load', () => fitPhoto(c), { once: true });
+  });
 
   function openGame() {
     ensure();
@@ -251,6 +265,7 @@
         <button type="button" class="dk-round yes" data-g="yes" aria-label="Хочу: ${esc(cur.title)}">${ic('heart')}</button>
         <button type="button" class="dk-done" data-g="done"${game.liked.length ? '' : ' disabled'}>Показать выбор</button>
       </div></div>`;
+    fitPhotos();
     attach();
     const c = game.el.querySelector('.dk-card:not(.back)'); if (c) c.focus({ preventScroll: true });
   }

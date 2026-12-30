@@ -8,7 +8,8 @@
           learned(kind, id) — поправка модели «Для тебя» (−∞…+∞), rating(id места) — оценка гостей, seen — Set id (показанное — ниже),
           limit, diverse — без общих остановок, plans — свой список планов (иначе все планы города и режима) }
    Учитываем: с кем, время дня и день, часы работы (DateKit.openState) на момент встречи, погоду, бюджет, станцию, район,
-   настроение (теги и подсказки), слова запроса по названиям и типам, сезон, фото, оценки, вкус. why — причины для подписи «почему так». */
+   настроение (теги и подсказки), слова запроса по названиям и типам, сезон, фото, оценки, вкус. С детьми и с роднёй — без баров, ночных
+   и взрослых мест; одному, компанией и с роднёй — цена на человека и без планов «для двоих» (r.one). why — причины для подписи «почему так». */
 (function () {
   'use strict';
 
@@ -42,7 +43,10 @@
       const wd = wdOf(today);
       day = wd === 6 || wd === 0 ? today : I() ? I().plusDays(now, (6 - wd + 7) % 7) : today;
     }
-    let when = q.when === 'now' ? whenAt(hourOf(now)) : q.when || (day === today ? whenAt(hourOf(now)) : q.day === 'weekend' ? 'day' : 'eve');
+    // с детьми и без времени — днём; если уже вечер — завтра днём: зоопарк и музеи закрываются рано
+    const kidDay = q.kids && !q.when && (!q.day || q.day === today);
+    if (kidDay && !q.day && hourOf(now) >= 16 && I()) day = I().plusDays(now, 1);
+    let when = q.when === 'now' ? whenAt(hourOf(now)) : q.when || (day === today ? whenAt(hourOf(now)) : q.day === 'weekend' || q.kids ? 'day' : 'eve');
     let ts = atMsk(day, AT[when]);
     if (day === today && (q.when === 'now' || ts < now + 30 * 60e3)) ts = now + 30 * 60e3;
     // глубокая ночь: «сегодня» уже наступило, а вечер прошёл — подбираем на «сейчас»
@@ -97,6 +101,55 @@
   // теги-занятия: если назвали, план без них не «подходит» (в отличие от общих «активно», «поговорить», «культура»)
   const SPEC_TAGS = new Set(['rink', 'banya', 'karaoke', 'quest', 'pc', 'spa', 'brunch', 'dog']);
   const planPrice = st => (st.length ? Math.max(...st.map(p => p.price || 1)) : 1);
+  /* Занятие, названное в запросе («тир», «настолки»): начало слова в типе, названии или описании места и в названии плана.
+     Без границы слова «тир» находился в «квар-тир-е», а «насто» — в «настоящем» */
+  const KIND_RX = {
+    'настол': / (?:настольн|настолк|антикафе|игротек|мафия|мафию)/, 'тир': / тир(?:а|е|у|ом|ы)?(?= )/, 'кино': / (?:кинотеатр|кинозал|кино(?= )|киноклуб)/,
+    'vr': / (?:vr|вр|виртуальн)/, 'рэп': / (?:рэп|трэп|хип хоп)/, 'мастер': / (?:мастерск|мастер класс|гончар|керамик|лепк|студия керамик|творческая студия)/, 'теннис': / (?:теннис|падел)/,
+  };
+  const kindHit = (txt, w) => (KIND_RX[w] || (KIND_RX[w] = new RegExp(' ' + w))).test(txt);
+  const kindOf = p => norm((p.kind || '') + ' ' + p.name), noteOf = p => norm(p.note || '');
+  /* С кем нельзя: с ребёнком и с роднёй — без баров, компьютерных клубов, караоке, вечеринок и страшных квестов (если их не назвали сами);
+     с ребёнком — ещё без бань и спа. KID_GOOD — где детям интересно */
+  const ADULT_RX = / (?:бар|паб|гастропаб|пив|рюмочн|винн|винотек|кальян|лаунж|караоке|хоррор|иммерсивн|ночн|вечеринк|танцевальн|стендап|некропол|клуб(?= ) (?:живой)?)| (?:квест (?:с актер|перформанс)|экшн квест|мафия клуб)/;
+  const ADULT_ALWAYS = / (?:бар|паб|пив|рюмочн|винн|кальян|хоррор|иммерсивн|ночн)/;
+  const KID_GOOD = / (зоопарк|океанариум|планетари|цирк|театр (?:зверей|кукол)|детск|аквапарк|батут|анимаци|динозавр|палеонтолог|парк развлечений|канатная дорога|музей аркада|космонавт|экспериментан)/;
+  const KID_FUN = / (каток|ледовая|веревочн|боулинг|скалодром)/;
+  const KID_SCARY = / (?:психбольниц|морг|маньяк|ужас|страшн|хоррор|бункер|поместье|мистик|мистическ|баб[а-я]* ночь)/;
+  const PLUS18 = /18\s*\+/;   // по исходному тексту: norm съедает плюс, и «1894 год» становился «18+»
+  const KID_OK = / (?:музей|парк|сад|кинотеатр|фудхолл|пекарн|кондитерск|пышечн|пиццери|усадьб|ботаническ|оранжере|театр|набережн|смотров|корабл)/;
+  const TWO_RX = / (?:вдвоем|на двоих|для двоих|свидани|романт|влюблен|наедине|для пар|любим[а-я]* человек)/;
+  const GROUP_RX = / (?:боулинг|караоке|бан[яи]|квест|лазертаг|картинг|бильярд|мафия|фудхолл|пивоварн|пейнтбол|батут|верев|грузинск|узбекск)/;
+  /* Насколько план подходит тем, с кем идут: [поправка к оценке, годится ли вообще, интересно ли детям] */
+  function forWho(q, p, st) {
+    const k = K(), asks = t => (q.tags || []).includes(t) || (q.cats || []).includes(t), named = x => (q.kinds || []).some(w => kindHit(kindOf(x), w)) || (!q.kids && (q.words || []).some(w => hit(norm(x.name), w)));
+    const title = norm(p.title), little = q.kids && q.age && q.age < 8;
+    let s = 0, ok = true, good = '';
+    const two = TWO_RX.test(norm(p.title + ' ' + (p.why || ''))) || hasTag(p, 'anniversary') || hasTag(p, 'first');
+    if (q.kids || q.family) {
+      const bad = x => !named(x) && ((k.catOf(x) === 'bar' && !(q.family && asks('bar'))) || (k.catOf(x) === 'pc' && !asks('pc')) || (ADULT_RX.test(kindOf(x)) && !asks('karaoke') && !(asks('quest') && !ADULT_ALWAYS.test(kindOf(x))) && !(q.ev || []).includes('standup'))
+        || (q.kids && k.catOf(x) === 'spa' && !/ аквапарк/.test(kindOf(x)) && !asks('banya') && !asks('spa')));
+      if (st.some(bad) || (p.when === 'ночь' && q.when !== 'late') || (/ (?:бар|бары|пиво|вино|коктейл)/.test(title) && !asks('bar'))) { s -= 12; ok = false; }
+      if (q.kids && (KID_SCARY.test(title + kindOf(st[0]) + noteOf(st[0]) + norm(p.why)) || PLUS18.test([p.title, p.why, st[0].kind, st[0].note].join(' ')))) { s -= 12; ok = false; }
+      if (hasTag(p, 'karaoke') && !asks('karaoke')) s -= 4;
+      if (st.some(x => (x.price || 1) >= 3) && !q.premium) s -= q.kids ? 4 : 1.5;
+      if (q.kids) {
+        const m = st.map(x => kindOf(x).match(KID_GOOD)).find(Boolean), f = st.map(x => kindOf(x).match(KID_FUN)).find(Boolean);
+        good = m ? m[1] : f ? f[1] : st.some(x => / (?:детей|детям|детьми|детск[а-я]+ (?:комнат|меню|зон|площадк))/.test(noteOf(x))) ? 'детям' : '';
+        s += m ? 6 : good ? 3.5 : st.some(x => KID_OK.test(kindOf(x))) ? 1 : -2;
+        if (q.outdoor && st.some(x => / (?:парк|сад|усадьб|зоопарк)/.test(kindOf(x)))) s += 3;
+        if (little && st.some(x => / (?:лазертаг|бильярд|картинг|скалодром|квест)/.test(kindOf(x)) && !named(x))) s -= 5;
+      } else if (st.some(x => ['culture', 'walk'].includes(k.catOf(x)))) s += 1.5;
+      if (q.family && !asks('active') && (hasTag(p, 'active') || hasTag(p, 'banya')) && !asks('banya') && !asks('spa')) s -= 3;
+    }
+    if (q.solo) {
+      if (['karaoke', 'banya', 'quest', 'pc', 'active', 'spa'].some(t => hasTag(p, t) && !asks(t)) || (p.when === 'ночь' && q.when !== 'late')) { s -= 4; ok = false; }
+      if (st.every(x => ['culture', 'walk', 'coffee', 'books', 'food'].includes(k.catOf(x)))) s += 1.5;
+    }
+    if (q.group && q.n > 4 && st.some(x => GROUP_RX.test(kindOf(x)))) s += 1;
+    if ((q.solo || q.kids || q.family || q.group) && two) s -= 3;
+    return { s, ok, good };
+  }
   const priceWhy = (price, mode) => {
     const n = Math.max(1, Math.min(3, price || 1));
     return mode === 'date' ? ['💸', '≈' + NB + ['', `до 3${NB}000`, `3–6${NB}тыс.`, `от 6${NB}000`][n] + NB + '₽ на двоих']
@@ -119,8 +172,9 @@
   const minWhy = (min, d, from) => (d < 1800 ? `${min}${NB}мин пешком ${from}` : `≈${NB}${min}${NB}мин ${from}`);
   /* Слово запроса в тексте: по корню («грузинскую» → «грузинск»). Корень короче, чем у станций метро: не меньше пяти букв и ~70 %
      слова («привет» не находит «приватный», «кальян» — «Игру в кальмара»), пятибуквенные — без последней («пиццу» → «пицц») */
-  const stemQ = w => (w.length <= 4 ? w : w.length === 5 ? w.slice(0, 4) : w.slice(0, Math.max(5, Math.ceil(w.length * 0.7))));
-  const hit = (txt, w) => txt.includes(' ' + stemQ(w));
+  const WHOLE = new Set(['аниме']);   // не склоняется: «аним» нашёл бы музей анимации
+  const stemQ = w => (w.length <= 4 || WHOLE.has(w) ? w : w.length === 5 ? w.slice(0, 4) : w.slice(0, Math.max(5, Math.ceil(w.length * 0.7))));
+  const hit = (txt, w) => (/^рамен[а-ж]?$/.test(w) ? / рамен(?!к)/.test(txt) : txt.includes(' ' + stemQ(w)));   // «рамен» — суп, а не «Раменки»
   const isNew = (x, today) => { const a = x && x.added; return !!a && /^\d{4}-\d{2}-\d{2}$/.test(a) && a <= today && K().dayNum(today) - K().dayNum(a) <= 30; };
   /* Часы работы по ходу плана: к каждой остановке приходим после предыдущих (сколько там пробудем — как STAY в shared.js,
      плюс дорога пешком); место должно быть открыто ещё хотя бы MIN_OPEN минут. «Открыто до» — по той остановке, что закрывается раньше */
@@ -152,6 +206,9 @@
   const cmpUntil = (a, b) => { const m = t => { const [h, mm] = t.split(':').map(Number); return (h < 6 ? h + 24 : h) * 60 + mm; }; return m(a) - m(b); };
 
   /* ---------- планы ---------- */
+  // слова по корням — как root2 в intent.js: «в Большом театре» = «Большой театр»
+  const roots = t => ' ' + norm(t).trim().split(' ').map(w => (w.length <= 4 ? w : w.slice(0, Math.max(4, w.length - 2)))).join(' ') + ' ';
+  const wasAt = (q, x) => (q.been || []).some(w => hit(kindOf(x), w)) || ((q.beenNames || []).length > 0 && q.beenNames.includes(roots(x.name).trim()));
   function plans(q, ctx) {
     q = q || {}; ctx = ctx || {};
     const k = K(), city = q.city || ctx.city || k.city(), mode = q.mode || ctx.mode || 'date';
@@ -159,7 +216,9 @@
     const D = k.kuda();
     /* С кем — не сказали, а ctx.anyMode: смотрим планы всех режимов, свой режим чуть выше («компы» найдутся и со вкладки «Свидание») */
     const any = !q.mode && !!ctx.anyMode;
-    const pool = (ctx.plans || D.scenarios.filter(s => s && (any || s.mode === mode) && Array.isArray(s.stops) && s.stops.length &&
+    /* «Посидеть с подругами», «поболтать с другом» словами: свои планы — первыми, но тихое кафе из других режимов тоже годится */
+    const wide = !!(q.text && q.mode && q.mode !== 'date');
+    const pool = (ctx.plans || D.scenarios.filter(s => s && (any || wide || s.mode === mode) && Array.isArray(s.stops) && s.stops.length &&
       s.stops.every(id => k.placeById(id)) && k.seasonOk(s) && k.cityOf(s) === city)).filter(s => !(ctx.skip && ctx.skip.has(s.id)));
     const genreRx = (q.ev || []).map(g => GENRE_KIND[g]).filter(Boolean);
     // непогода в день встречи: ctx.wetOn(день) — по прогнозу (главная), иначе ctx.wet — только на сегодня
@@ -168,17 +227,27 @@
     const pt = q.station || (q.near || ctx.nearAlways ? ctx.point : null) || null;
     const taste = ctx.taste || null;
     const words = (q.words || []).map(w => w.toLowerCase());
+    // назвали место целиком («в Большом театре») — планы с ним первыми, а не всё, где встретилось «большой»
+    const askRoots = q.text ? roots(q.ask || q.text) : '';
+    const named = x => { const n = roots(x.name); return n.length > 6 && askRoots.includes(n); };
     const scored = pool.map((p, idx) => {
       const st = k.planStops(p);
       if (!st.length) return null;
       const why = [], add = (e, t, w) => why.push({ e, t, w: w || 1 });
       // spec — конкретное занятие (падел, каток, баня, караоке, компы…): «подходит» только план, где оно есть, а не любой «активный»
-      let want = 0, got = 0, matched = !words.length, specWant = 0, specGot = 0;
-      const hints = k.planHints(p), price = planPrice(st), priceMode = q.solo ? 'solo' : p.mode || mode;
+      let want = 0, got = 0, matched = !words.length, strong = matched, specWant = 0, specGot = 0;
+      const hints = k.planHints(p), price = planPrice(st), one = !!(q.solo || q.kids || q.family || q.group) || (q.mode || p.mode || mode) !== 'date', priceMode = one ? 'one' : p.mode || mode;
       let s = WHEN_W[mo.when][p.when] || 0;
+      const who = forWho(q, p, st);
+      s += who.s;
+      if (who.good) add('🧸', 'интересно детям', 4);
       // «на закате» после заката — уже темно: снимаем бонус вечера и штрафуем (закат по месяцам, Москва и Петербург)
       if (p.when === 'закат' && hourOf(mo.ts) > sunsetAt(city, mo.ts) + 0.25) s -= 3 + Math.max(0, s);
-      if (any && p.mode === mode) s += 2;
+      const own = !!(q.solo || q.kids || q.family || q.group);
+      if (any && p.mode === mode && !own) s += 2;
+      if (wide && p.mode !== mode) { s -= 3; if (p.mode === 'date' && TWO_RX.test(norm(p.title + ' ' + (p.why || '')))) s -= 4; }
+      // «с кем» и «чем заняться» не сказали — компьютерные клубы и бани не навязываем
+      if (mode !== 'guys' && !own && ['pc', 'banya'].some(t => hasTag(p, t) && !(q.tags || []).includes(t))) s -= any && p.mode === mode ? 1 : 2.5;
       // жанр афиши в запросе («стендап», «театр») — планы с таким местом
       genreRx.forEach(([r, e, t]) => { want++; if (st.some(x => r.test(x.kind || '') || r.test(x.name || ''))) { got++; s += 3; add(e, t, 3); } });
       if (mo.when === 'late' && hasTag(p, 'late')) s += 2;
@@ -195,6 +264,10 @@
       const bud = q.bud || 0;
       if (bud && price > bud) s -= 4 * (price - bud);
       else if (bud) add(...priceWhy(price, priceMode), 2);
+      // бюджет не назвали и «пошикарнее» не просили — самое дорогое не первым
+      if (q.text && !bud && !q.premium && !q.rub && price >= 3) s -= 1.5;
+      // назвали точную сумму: «до 2 000 ₽» — места за 1 500–3 000 ₽ ниже тех, что точно укладываются
+      if (q.rub && price === 2 && q.rub < 3000) s -= (3000 - q.rub) / 500;
       if (q.premium) { if (price >= 3) s += 1.5; if (st.some(x => x.mich)) { s += 1.5; add('⭐', 'гид Michelin', 3); } }
       // где
       let min = null;
@@ -220,24 +293,26 @@
         want++;
         if (st.some(x => k.catOf(x) === c)) { got++; s += 2.5; if (CAT_WHY[c] && c !== 'walk') add(...CAT_WHY[c], 2); }
       });
-      (q.kinds || []).forEach(w => { want++; specWant++; if (st.some(x => norm(x.kind).includes(w) || norm(x.name).includes(w))) { got++; specGot++; s += 4; } });
+      (q.kinds || []).forEach(w => { want++; specWant++; const strong = st.some(x => kindHit(kindOf(x), w)) || kindHit(norm(p.title), w); if (strong || (w !== 'кино' && st.some(x => kindHit(noteOf(x), w)))) { got++; specGot++; s += strong ? 6 : 2.5; } });
       if (want && !got) s -= 3;
       if (q.romantic && (hasTag(p, 'view') || hints.includes('view') || hints.includes('scenic'))) { s += 1.5; add('✨', 'красиво', 2); }
       if (q.fresh) { if (st.some(x => isNew(x, today)) || isNew(p, today)) { s += 3; add('✨', 'новое', 3); } else s -= 1; }
       if (q.free) s += st.every(k.freeWalk) ? 5 : -2.5;
       // «надоели рестораны», «не хочу в бар»: план с таким местом — ниже
       (q.not || []).forEach(c => {
-        const has = c === 'kino' ? st.some(x => /кино/i.test(x.kind || '')) : c === 'party' ? st.some(x => GENRE_KIND.party[0].test(x.kind || '')) : c === 'pc' ? hasTag(p, 'pc') : st.some(x => k.catOf(x) === c);
+        const has = c === 'kino' ? st.some(x => /кино/i.test(x.kind || '')) : c === 'party' ? st.some(x => GENRE_KIND.party[0].test(x.kind || '')) : c === 'pc' || c === 'quest' ? hasTag(p, c) : st.some(x => k.catOf(x) === c);
         if (has) s -= 5;
       });
       // день рождения компанией: караоке, квест, баня, ночь — выше
       if (q.bday && p.mode !== 'date' && ['karaoke', 'quest', 'banya', 'late', 'active', 'pc'].some(t => hasTag(p, t))) { s += 1.5; add('🎂', 'для дня рождения', 2); }
       // слова — по названиям и типам мест
       if (words.length) {
-        const name = norm(p.title + ' ' + st.map(x => x.name).join(' ')), kind = norm(st.map(x => (x.kind || '') + ' ' + (x.note || '')).join(' ') + ' ' + (p.why || ''));
-        words.forEach(w => { if (hit(name, w)) { s += 4; matched = true; } else if (hit(kind, w)) { s += 2.5; matched = true; } });
+        const name = norm(p.title + ' ' + st.map(x => x.name).join(' ')), kind = norm(st.map(x => x.kind || '').join(' ')), note = norm(st.map(x => x.note || '').join(' ') + ' ' + (p.why || ''));
+        // как и названные занятия (kinds): само место — 6, упоминание в описании — 2.5
+        words.forEach(w => { const main = hit(name, w) || hit(kind, w); if (main || hit(note, w)) { s += main ? 6 : 2.5; matched = true; if (main) strong = true; } });
         if (!matched) s -= 3;
       }
+      if (askRoots && st.some(named)) { s += 6; matched = strong = true; }
       // известное всем (pop: Красная площадь, ВДНХ…) — ниже, если его не назвали; красивое на фото (hint 'photo') — чуть выше
       if (!words.length && st.some(x => x.pop)) s -= 2;
       if (hints.includes('photo')) s += 0.6;
@@ -277,13 +352,37 @@
         }
       }
       if (ctx.seen && ctx.seen.has(p.id)) s -= 1.5;
+      if (st.some(x => wasAt(q, x))) { s -= 8; who.ok = false; }
       if (q.random) s += (Math.random() - 0.5) * 5;
       if (!why.length || (bud === 0 && why.length < 2)) add(...priceWhy(price, priceMode), 0.5);
-      return { plan: p, score: s, why: tidy(why), closed: oa.closed ? oa.closed.p.name : '', match: matched && (!want || got > 0) && (!specWant || specGot > 0) && !(bud && price > bud) && !(q.free && !st.every(k.freeWalk)), i: idx, min };
+      // rest — всё, кроме незнакомых слов, сошлось; topic — и слова тоже
+      const rest = who.ok && (!want || got > 0) && (!specWant || specGot > 0), topic = rest && matched;
+      // known — то, что назвали словом, в плане есть, даже если остальное не сошлось
+      return { plan: p, strong, known: words.length ? matched : specGot > 0, score: s, why: tidy(why), closed: oa.closed ? oa.closed.p.name : '', one, good: who.good, fits: who.ok, topic, rest: rest && !(bud && price > bud), match: topic && !(bud && price > bud) && !(q.free && !st.every(k.freeWalk)), i: idx, min };
     }).filter(Boolean).sort((a, b) => (b.score - a.score) || a.i - b.i);
     const asked = !!(q.station || q.near);
     const close = asked ? scored.filter(x => x.min == null || x.min <= NEAR_MIN) : scored;
-    return pickTop(close.length ? close : scored, ctx.limit || 3, ctx.diverse !== false, x => x.plan.stops);
+    const base = close.length ? close : scored, lim = ctx.limit || 3, keys = x => (x.good ? x.plan.stops.concat('kid:' + x.good) : x.plan.stops);
+    if (!specific(q)) return pickTop(base, lim, ctx.diverse !== false, keys);
+    // назвали что-то конкретное — сначала точные (само место, за ним — упоминание в описании), потом всё ближе и ближе (те же ступени, что в sift): лимит не отрежет подходящее,
+    // а «без общих остановок» не выкинет десять катков ради одного
+    const tier = x => (x.match ? (x.strong && !x.closed ? 0 : 1) : x.topic ? 2 : x.rest ? 3 : x.fits ? 4 : 5), out = [], known = scored.some(x => x.known);
+    for (let n = 0; n < 6 && out.length < lim; n++) out.push(...pickTop(base.filter(x => tier(x) === n), lim - out.length, ctx.diverse !== false, keys));
+    out.forEach(x => { x.known = known; });
+    return out;
+  }
+  /* Что из найденного показать под запрос: точное; нет такого — то же занятие, но дороже; нет и его — ближайшее по остальным словам.
+     → { list, soft, note } — note говорит честно, чего не нашлось. Одно правило для сайта и бота */
+  const specific = q => !!((q.words || []).length || (q.tags || []).length || (q.cats || []).length || (q.kinds || []).length || (q.ev || []).length || (q.hints || []).length || q.free || q.kids || q.family);
+  function sift(q, found) {
+    const list = specific(q) ? found.filter(r => r.match) : found;
+    if (list.length || !found.length) return { list, soft: false, note: '' };
+    const near = found.filter(r => r.topic), about = q.about ? `По ${/ /.test(q.about) ? 'словам' : 'слову'} «${q.about}» ` : '';
+    if (near.length && (q.bud || q.free)) return { list: near, soft: true, note: q.free ? 'Бесплатного под это нет, есть платное' : 'В этот бюджет не укладывается ни один план, есть дороже' };
+    // на бессмыслицу — честное «не нашлось», а не случайные планы
+    if (!(q.chips || []).length && !(q.kinds || []).length) return { list: [], soft: false, note: '' };
+    const rest = found.filter(r => r.rest), ok = found.filter(r => r.fits);
+    return { list: rest.length ? rest : ok.length ? ok : found, soft: true, note: found[0].known ? 'Плана, где всё это сразу, нет' : about ? about + 'готовых планов нет' : 'Точно под это готовых планов нет' };
   }
   /* Причины: важные — первыми, без повторов, не больше трёх */
   const tidy = why => why.sort((a, b) => b.w - a.w).filter((x, i, a) => a.findIndex(y => y.t === x.t) === i).slice(0, 3).map(({ e, t }) => ({ e, t }));
@@ -318,8 +417,8 @@
     // «Хаски 5 декабря» честнее, чем чужой концерт сегодня
     const named = (q.words || []).concat(q.kinds || []);
     const evTxt = e => norm(e.title + ' ' + (e.venue || '') + ' ' + (e.note || ''));
-    if (!q.day && named.length && !list.some(e => named.some(w => hit(evTxt(e), w)))) list = list.concat((k.events({ from: today, to: I().plusDays(now, 60), mode }) || []).filter(e => k.inCity(e, city) && !list.includes(e)));
-    const maxRub = q.free ? 0 : q.bud === 1 ? 1500 : q.bud === 2 ? 3000 : Infinity;
+    if (!q.day && named.length && !list.some(e => named.some(w => hit(evTxt(e), w) || kindHit(evTxt(e), w)))) list = list.concat((k.events({ from: today, to: I().plusDays(now, 60), mode }) || []).filter(e => k.inCity(e, city) && !list.includes(e)));
+    const maxRub = q.free ? 0 : q.rub ? q.rub : q.bud === 1 ? 1500 : q.bud === 2 ? 3000 : Infinity;
     const pt = q.station || (q.near ? ctx.point : null);
     const words = q.words || [];
     const scored = list.map((e, i) => {
@@ -330,6 +429,12 @@
       let s = 0;
       if ((q.ev || []).length) { if (q.ev.includes(e.cat)) s += 4; else s -= 4; }
       if ((q.tags || []).includes('culture') && ['theatre', 'exhibition', 'concert', 'lecture'].includes(e.cat)) s += 1.5;
+      // с детьми — по возрасту на афише; без пометки и «детское» в названии — можно, вечеринки и 16+ — нет
+      if (q.kids || q.family) {
+        const min = parseInt(e.age, 10), t = norm(e.title + ' ' + (e.note || ''));
+        if (e.cat === 'party' || (q.kids && (e.cat === 'standup' || min > (q.age || 6) || (e.time && e.time >= '20:30')))) return null;
+        if (q.kids) { const tale = / (?:дет[иея]|детск|сказк|щелкунчик|цирк|елк|мульт|кукол|семейн)/.test(t); s += tale ? 4 : min <= 6 ? 2 : -2; if (tale || min <= 6) add('🧸', min >= 0 ? e.age : 'для детей', 3); }
+      }
       if (q.when && q.when !== 'now' && EV_TIME[q.when] && !EV_TIME[q.when](e)) s -= 3;
       if (day === today && e.time && !e.long && atMsk(day, +e.time.slice(0, 2) + +e.time.slice(3, 5) / 60) < now + 20 * 60e3) s -= 6;   // уже началось — не успеть
       const p0 = Array.isArray(e.price) ? +e.price[0] : null;
@@ -345,7 +450,7 @@
         // shortcut: описательное слово («спектакль для подростков») тоже считается именем — пусто вместо «любой спектакль»; если жалоб много — словарь таких слов в intent.js
         if (words.length) s += n ? 4 * n : (q.ev || []).length ? -8 : -3;
         // конкретное занятие или жанр («рэп», «квиз») — событие подходит, только если оно правда про это
-        const kn = (q.kinds || []).filter(w => hit(txt, w) || (w === 'рэп' && (hit(txt, 'трэп') || hit(txt, 'хип хоп')))).length;
+        const kn = (q.kinds || []).filter(w => kindHit(txt, w)).length;
         if ((q.kinds || []).length) s += kn ? 5 * kn : -6;
       }
       if (e.long) s -= (q.ev || []).includes('exhibition') ? 0 : 1;
@@ -361,7 +466,7 @@
       return { ev: e, day, score: s, why: tidy(why), i };
     }).filter(Boolean).sort((a, b) => (b.score - a.score) || a.i - b.i);
     // спросили про жанр или назвали что-то словами — только то, что подходит; иначе — без явно неподходящего
-    const strict = (q.ev || []).length || words.length || q.free || (q.tags || []).length || (q.cats || []).length || (q.kinds || []).length;
+    const strict = (q.ev || []).length || words.length || q.free || (q.tags || []).length || (q.cats || []).length || (q.kinds || []).length || q.kids;
     return scored.filter(x => x.score > (strict ? 0 : -2)).slice(0, ctx.limit || 2);
   }
   const dayLine = (day, e, today) => {
@@ -424,7 +529,7 @@
     const out = Object.entries(D.places).map(([id, raw], i) => {
       if (!raw || raw.adult || raw.closed || !k.seasonOk(raw)) return null;
       const p = Object.assign({ id }, raw);
-      if (k.cityOf(p) !== city) return null;
+      if (k.cityOf(p) !== city || wasAt(q, p)) return null;
       let s = 0, rel = 0, named = false;
       const why = [], add = (e, t, w) => why.push({ e, t, w: w || 1 });
       if (words.length) {
@@ -434,13 +539,14 @@
       (q.hints || []).forEach(h => { if (k.placeHints(p).includes(h)) { s += 3; rel++; } });
       if (p.pop && !named) s -= 1.5;
       (q.cats || []).forEach(c => { if (k.catOf(p) === c) { s += 3; rel++; } });
-      (q.kinds || []).forEach(w => { if (norm(p.kind).includes(w)) { s += 3; rel++; } });
+      (q.kinds || []).forEach(w => { if (kindHit(kindOf(p), w)) { s += 3; rel++; } else if (w !== 'кино' && kindHit(noteOf(p), w)) { s += 1.5; rel++; } });
       (q.tags || []).forEach(t => { if (k.placeHints(p).includes(t)) s += 1.5; });
       if (!rel && !(pt && !words.length && !(q.cats || []).length)) return null;
       if (pt && p.lat != null) { const d = k.distM(pt, p); s += Math.max(-5, 4 - d / 600); add('📍', distWhy(d, q.station ? 'от м.' + NB + q.station.name : 'от тебя'), 3); }
       const o = k.openState(p, mo.ts), left = leftOpen(o, mo.ts);
       if (o) { if (o.open && !(left != null && left < MIN_OPEN)) { s += 1; if (mo.now && o.until) add('🕐', 'открыто до ' + o.until, 4); } else s -= 2.5; }
       if (q.bud && (p.price || 1) > q.bud) s -= 2 * ((p.price || 1) - q.bud);
+      if (!named && (q.kids || q.family) && !forWho(q, { title: '', tags: [] }, [p]).ok) return null;
       if (q.indoor && !indoorPlace(p)) s -= 2;
       if (p.ph) s += 0.3;
       return { place: p, score: s, why: tidy(why), i };
@@ -448,5 +554,5 @@
     return out.slice(0, ctx.limit || 4);
   }
 
-  window.KudaPick = { plans, events, places, top, moment, indoorPlace, indoorPlan, whenAt, TAG_WHY };
+  window.KudaPick = { plans, sift, specific, events, places, top, moment, indoorPlace, indoorPlan, whenAt, TAG_WHY };
 })();

@@ -1,6 +1,6 @@
 /* Каталог сайта глазами конвейера: читает assets/places.js (+ places-spb.js), events.js (+ events-spb.js, sport.js),
    auto.js и таблицы станций из geo.js (FIXED — Москва, FIXED_SPB — Петербург),
-   ищет совпадения новых мест с уже известными (только в том же городе), придумывает id и проверяет планы по правилам из README. */
+   ищет совпадения новых мест с уже известными (только в том же городе), придумывает id и проверяет планы по правилам каталога. */
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -462,7 +462,7 @@ function role(p) {
   return 'act';
 }
 
-/* Проверка плана по правилам из README/спецификации. places — словарь мест (или весь каталог) */
+/* Проверка плана по правилам каталога. places — словарь мест (или весь каталог) */
 export function validatePlan(plan, places, opts = {}) {
   const errors = [];
   const P = placesOf(places);

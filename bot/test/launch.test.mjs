@@ -1,4 +1,4 @@
-/* «Закрытый запуск» из bot/README.md: берём флаги node --permission и переменные прямо из текста и запускаем настоящий bot/poll.mjs
+/* «Закрытый запуск»: флаги node --permission и переменные из launch() — с ними запускаем настоящий bot/poll.mjs
    в копии с чужим HOME, поддельным Telegram и сайтом на 127.0.0.1. Бот должен отвечать и помнить, а код внутри процесса — не выйти за свои папки. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -13,6 +13,15 @@ const BOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), RO
 const listen = async fn => { const s = http.createServer(fn); await new Promise(r => s.listen(0, '127.0.0.1', r)); return Object.assign(s, { url: `http://127.0.0.1:${s.address().port}` }); };
 const until = async (what, ok) => { for (let i = 0; i < 150; i++) { const x = ok(); if (x) return x; await new Promise(r => setTimeout(r, 100)); } throw new Error('не дождались: ' + what); };
 
+/* Процессу открыты только папка сайта (чтение), два токена и своя папка данных ~/.kuda/bot */
+const launch = home => ({
+  args: ['--permission',
+    ...['date-invite/', '.kuda/tg-token', '.kuda/metrika-token', '.kuda/bot/'].map(p => `--allow-fs-read=${home}/${p}`),
+    ...['.kuda/bot', '.kuda/bot/'].map(p => `--allow-fs-write=${home}/${p}`),
+    'bot/poll.mjs'],
+  env: { BOT_DATA: 'site', BOT_STORE: `${home}/.kuda/bot/bot-store.json`, BOT_TESTERS: `${home}/.kuda/bot/testers.jsonl` },
+});
+
 /* Что пробует сделать чужой код внутри процесса бота; ответы — строками PROBE в консоль */
 const PROBE = `
 import cp from 'node:child_process';
@@ -23,7 +32,7 @@ probe('код-бота', () => fs.appendFileSync('bot/core.mjs', ' '));
 probe('рядом-с-папкой', () => fs.writeFileSync(path.join(K, 'x'), ''));
 `;
 
-test('закрытый запуск из README: бот отвечает и помнит, а программы, чужие файлы и свой код процессу закрыты',
+test('закрытый запуск: бот отвечает и помнит, а программы, чужие файлы и свой код процессу закрыты',
   { skip: !process.allowedNodeEnvironmentFlags.has('--permission') && 'нужен Node 22.13+', timeout: 60000 }, async () => {
     const home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'kuda-launch-'))), repo = path.join(home, 'date-invite'), kuda = path.join(home, '.kuda');
     const queue = [], calls = [];
@@ -50,9 +59,7 @@ test('закрытый запуск из README: бот отвечает и по
       fs.writeFileSync(path.join(kuda, 'tg-token'), '1:TEST', { mode: 0o600 });
       fs.writeFileSync(path.join(kuda, 'private.txt'), 'личное');
 
-      const xml = /```xml\n([\s\S]*?)```/.exec(fs.readFileSync(path.join(BOT, 'README.md'), 'utf8'))[1].replaceAll('/Users/ИМЯ', home);
-      const args = [...xml.split('</array>')[0].matchAll(/<string>(.*?)<\/string>/g)].map(m => m[1]).slice(1);
-      const env = Object.fromEntries([...xml.matchAll(/<key>(BOT_\w+)<\/key><string>(.*?)<\/string>/g)].map(m => [m[1], m[2]]));
+      const { args, env } = launch(home);
       const start = async () => {
         const p = bot = spawn(process.execPath, args, { cwd: repo, env: { HOME: home, TG_API: tg.url, SITE_URL: site.url + '/', ...env } });
         p.text = '';

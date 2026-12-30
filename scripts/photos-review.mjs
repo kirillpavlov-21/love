@@ -51,7 +51,7 @@ export function reject(ids, why = 'лица людей') {
     }
     if (changed) fs.writeFileSync(af, src.slice(0, at + 3) + JSON.stringify(data, null, 2) + ');\n');
   }
-  for (const img of imgs) for (const p of [`assets/ph/${img}.webp`, `assets/ph/t/${img}.webp`]) fs.rmSync(path.join(ROOT, p), { force: true });
+  for (const img of imgs) for (const p of [`assets/ph/${img}.webp`, `assets/ph/t/${img}.webp`, `assets/ph/d/${img}.webp`]) fs.rmSync(path.join(ROOT, p), { force: true });
   addBlocked(ROOT, keys, why);
   return [...new Set(gone)];
 }
@@ -63,11 +63,12 @@ async function review(base) {
   } catch (e) { console.error(`git diff с ${base} не вышел: ${e.message}`); process.exit(1); }
   // новые файлы, ещё не в индексе
   names = names.concat(execFileSync(GIT, ['-C', ROOT, 'ls-files', '--others', '--exclude-standard', '--', 'assets/ph'], { encoding: 'utf8' }).split('\n'));
-  const files = [...new Set(names.filter(n => /^assets\/ph\/[^/]+\.webp$/.test(n)))].filter(n => fs.existsSync(path.join(ROOT, n)));
+  const files = [...new Set(names.filter(n => /^assets\/ph\/(d\/)?[^/]+\.webp$/.test(n)))].filter(n => fs.existsSync(path.join(ROOT, n)));
   if (!files.length) { console.log('REVIEW_NONE=1 (новых фото нет)'); return; }
   const faces = await facesIn(files.map(f => path.join(ROOT, f)));
-  const flagged = faces ? files.filter(f => faces[path.join(ROOT, f)] > 0).map(f => path.basename(f, '.webp')) : [];
-  const unchecked = faces ? files.filter(f => !(faces[path.join(ROOT, f)] >= 0)).map(f => path.basename(f, '.webp')) : [];
+  const face = f => !!faces && faces[path.join(ROOT, f)] > 0, uniq = l => [...new Set(l.map(f => path.basename(f, '.webp')))];   // у места два кадра: обычный и для колоды
+  const flagged = uniq(files.filter(face));
+  const unchecked = faces ? uniq(files.filter(f => !(faces[path.join(ROOT, f)] >= 0))) : [];
   console.log(faces ? `FACES_FOUND=${flagged.join(',')}` : 'FACES_FOUND=? (детектор недоступен — только осмотр)');
   if (unchecked.length) console.log(`FACES_UNCHECKED=${unchecked.join(',')} (детектор не смог прочитать — смотреть особенно внимательно)`);
 
@@ -80,7 +81,7 @@ async function review(base) {
     for (let i = 0; i < chunk.length; i++) {
       const x = (i % C) * W, y = Math.floor(i / C) * (H + 26), id = path.basename(chunk[i], '.webp');
       comp.push({ input: await sharp(path.join(ROOT, chunk[i])).resize(W - 6, H, { fit: 'contain', background: '#000' }).toBuffer(), left: x, top: y });
-      const label = id.replace(/[<&>]/g, '') + (flagged.includes(id) ? ' — ЛИЦО?' : '');
+      const label = id.replace(/[<&>]/g, '') + (chunk[i].includes('/ph/d/') ? ' (колода)' : '') + (face(chunk[i]) ? ' — ЛИЦО?' : '');
       comp.push({ input: Buffer.from(`<svg width="${W}" height="26"><rect width="100%" height="100%" fill="#fff"/><text x="6" y="19" font-size="17" font-family="Arial">${label}</text></svg>`), left: x, top: y + H });
     }
     const file = path.join(out, `${TODAY}-${s + 1}.jpg`);

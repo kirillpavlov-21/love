@@ -351,7 +351,7 @@ html[data-acc="shades"] .cat .acc-shades, html[data-acc="bow"] .cat .acc-bow { d
 .home-risk p { margin: 0; font-size: 14px; line-height: 1.4; color: var(--muted-2); }
 .bridges-line { margin: 0 0 14px; color: var(--muted-2); font-size: 14px; line-height: 1.45; }
 /* плашка про аналитику не закрывает открытую карточку */
-body.sheet-open .consent { display: none; }
+body.sheet-open .consent, html.dk-lock .consent, body.sheet-open #kudaTester, html.dk-lock #kudaTester { display: none; }
 
 /* ---------- запуск: шапка, вкладки, герой ---------- */
 .skip { position: absolute; left: 12px; top: -80px; z-index: 70; padding: 10px 14px; border-radius: 12px; background: var(--text); color: var(--bg); font-weight: 700; text-decoration: none; }
@@ -855,6 +855,8 @@ html.dk-lock, html.dk-lock body { overflow: hidden; }
 .dk-card.drag { transition: none; cursor: grabbing; }
 .dk-card.back { transform: scale(.94) translateY(12px); opacity: .55; pointer-events: none; }
 .dk-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; -webkit-user-drag: none; }
+.dk-card.fit .dk-ph { inset: 0 0 auto; -webkit-mask-image: linear-gradient(#000 82%, transparent); mask-image: linear-gradient(#000 82%, transparent); }
+.dk-card .dk-bg { transform: scale(1.2); filter: blur(28px) brightness(.62) saturate(1.2); }
 .dk-card::after { content: ''; position: absolute; inset: 45% 0 0; background: linear-gradient(to top, rgba(10, 9, 14, .92), rgba(10, 9, 14, 0)); pointer-events: none; }
 .dk-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .dk-txt { position: absolute; left: 18px; right: 18px; bottom: 18px; z-index: 1; display: grid; gap: 6px; }

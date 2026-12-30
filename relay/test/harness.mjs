@@ -854,7 +854,7 @@ test('раскрытие: устаревший сдвиг строк в кэше
 
 test('в relay/ нет названий Telegram-каналов и чужих аккаунтов', () => {
   const allowed = new Set(['BotFather', 'userinfobot']);
-  for (const f of ['Code.gs', 'README.md', 'appsscript.json']) {
+  for (const f of ['Code.gs', 'appsscript.json']) {
     const src = fs.readFileSync(path.join(RELAY, f), 'utf8');
     for (const m of src.matchAll(/t\.me\/([A-Za-z0-9_]{3,})/g)) assert.ok(allowed.has(m[1]), f + ': t.me/' + m[1]);
     for (const m of src.matchAll(/(?:^|[^\w.@/])@([A-Za-z][A-Za-z0-9_]{3,})/g)) assert.ok(allowed.has(m[1]), f + ': @' + m[1]);

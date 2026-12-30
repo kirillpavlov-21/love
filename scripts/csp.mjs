@@ -12,7 +12,7 @@
    политику ставит scripts/build-seo.mjs этой же функцией withCsp.
 
    Чего <meta> не умеет: запретить показ сайта в чужой рамке (frame-ancestors). В style-src есть 'unsafe-inline' —
-   в разметке много style="…". Адреса Метрики не проверены с живым счётчиком (metrikaId пуст): при включении посмотри консоль. */
+   в разметке много style="…". */
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -21,7 +21,9 @@ import { fileURLToPath } from 'node:url';
 
 /* Адреса по назначению. Метрика и вход через Яндекс — всегда: пока номера и client_id в config.js пустые, к ним никто не обращается */
 const YM = ['https://mc.yandex.ru', 'https://mc.yandex.com'];
-const METRIKA = { script: YM.slice(0, 1), connect: [...YM, 'wss://mc.yandex.ru'], img: YM, frame: YM };
+/* Рамок Метрике не даём нарочно: в скрытую рамку mc.yandex.ru/metrika/match.html счётчик передаёт адрес страницы целиком, вместе с #…,
+   а там имена и тексты приглашения или данные Telegram. Без рамки визиты, цели и Вебвизор работают (проверено с живым счётчиком 30.12.2026) */
+const METRIKA = { script: YM.slice(0, 1), connect: [...YM, 'wss://mc.yandex.ru'], img: YM };
 const YANDEX_ID = { connect: ['https://login.yandex.ru'], img: ['https://avatars.yandex.net'] };
 const SHORT = { connect: ['https://clck.ru'] };
 /* 'api' — свой сервер и посредник из config.js */

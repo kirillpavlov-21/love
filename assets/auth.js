@@ -4,7 +4,7 @@
    3) Сам токен — только в sessionStorage этой вкладки, до её закрытия или выхода: KudaAuth.token() отдаёт его
       модулю отзывов, а наш сервер проверяет его в login.yandex.ru и ставит отметку «вошёл через Яндекс ID».
       Токен никуда больше не уходит и не пишется в журнал.
-   Настройка: config.js → auth.yandexClientId (как зарегистрировать приложение — docs/yandex-login.md). */
+   Настройка: config.js → auth.yandexClientId (id приложения с oauth.yandex.ru). */
 (function () {
   'use strict';
 

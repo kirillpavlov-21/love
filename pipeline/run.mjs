@@ -528,7 +528,7 @@ async function runPipeline(opts, deps, box) {
     return k && Object.prototype.hasOwnProperty.call(sources.city, k) ? sources.city[k] : normCity(p && p.city);
   };
   const setCity = p => { const c = postCity(p); if (c) p.city = c; else delete p.city; return p; };
-  if (!sources.telegram.length && !sources.instagram.length && !sources.inbox) log('sources: список пуст — читать нечего (см. pipeline/README.md)');
+  if (!sources.telegram.length && !sources.instagram.length && !sources.inbox) log('sources: список пуст — читать нечего');
 
   // в логах (а они в публичном репозитории видны всем) — не имена каналов, а номера
   const labels = new Map();
@@ -775,13 +775,13 @@ async function runPipeline(opts, deps, box) {
       if (i < 0) return { note: `ни один из ${cands.length} снимков не показывает место` };
       const ph = await savePhoto(cands[i], id, repoDir, { fetchImpl });
       if (leak(ph)) {
-        await Promise.all([ph.s, ph.t].map(f => fs.rm(path.join(repoDir, f), { force: true })));
+        await Promise.all([ph.s, ph.t, ph.d].filter(Boolean).map(f => fs.rm(path.join(repoDir, f), { force: true })));
         return { note: 'в подписи фото имя источника — фото не взято' };
       }
       // лиц людей на сайте не должно быть; мелкие детектор пропускает — их смотрят глазами (scripts/photos-review.mjs)
-      const faces = await facesIn([path.join(repoDir, ph.s)]).catch(() => null);
-      if (faces && faces[path.join(repoDir, ph.s)] > 0) {
-        await Promise.all([ph.s, ph.t].map(f => fs.rm(path.join(repoDir, f), { force: true })));
+      const shots = [ph.s, ph.d].filter(Boolean).map(f => path.join(repoDir, f)), faces = await facesIn(shots).catch(() => null);
+      if (faces && shots.some(f => faces[f] > 0)) {
+        await Promise.all([ph.s, ph.t, ph.d].filter(Boolean).map(f => fs.rm(path.join(repoDir, f), { force: true })));
         addBlocked(repoDir, [ph.file]);
         return { note: 'на фото лицо человека — фото не взято' };
       }

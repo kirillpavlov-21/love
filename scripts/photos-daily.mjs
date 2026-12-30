@@ -9,7 +9,7 @@
    Площадкам афиши без фото (их нет в каталоге или у места нет снимка) — так же, по названию площадки и её точке:
    строка «@<venue>» в photos.js, картинка assets/ph/v-<имя>.webp; у разных сцен одного театра — общий снимок.
    У заведений (еда, бары, бани…) название часто — обычное слово, поэтому для них только снимки с координатами рядом (шаги 1 и 2).
-   Сохраняет assets/ph/<id>.webp (720 px) и assets/ph/t/<id>.webp (240×240), дописывает assets/photos.js.
+   Сохраняет assets/ph/<id>.webp (до 1080 px), assets/ph/t/<id>.webp (480×480) и вертикальный кадр для колоды assets/ph/d/<id>.webp, дописывает assets/photos.js.
    Лиц людей на сайте быть не должно: снимки из scripts/photos-blocked.json не берём, скачанные проверяем детектором лиц
    (pipeline/lib/faces.mjs) — с лицом фото не ставим и заносим в тот же список; мелкие лица потом ищут глазами (photos-review.mjs).
    Что уже искали — в ~/.kuda/photos-tried.json (повтор через 30 дней).
@@ -18,14 +18,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import os from 'node:os';
-import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import { findCommonsCandidates, freeLicense, cleanArtist, stripHtml, fetchImage, EXT_HOSTS, UA } from '../pipeline/lib/photos.mjs';
+import { findCommonsCandidates, freeLicense, cleanArtist, stripHtml, fetchImage, photoBig, photoThumb, photoDeck, wideThumb, EXT_HOSTS, UA } from '../pipeline/lib/photos.mjs';
 import { facesIn, loadBlocked, addBlocked, photoKey } from '../pipeline/lib/faces.mjs';
 import { parseStations } from '../pipeline/lib/catalog.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const sharp = createRequire(path.join(ROOT, 'pipeline/package.json'))('sharp');
 const ARGS = process.argv.slice(2);
 const LIMIT = +(ARGS[ARGS.indexOf('--limit') + 1] || 0) || 60;
 const DRY = ARGS.includes('--dry');
@@ -135,7 +133,7 @@ async function commonsByName(id, p, keys) {
     if (!license || (!artist && !/CC0|достояние/.test(license))) continue;
     const file = title.replace(/ /g, '_');
     if (used.has(file)) continue;
-    return { kind: 'commons', file, thumb: ii.thumburl || ii.url, artist: artist || 'неизвестный автор', license };
+    return { kind: 'commons', file, thumb: wideThumb(ii.thumburl || ii.url, ii.width), artist: artist || 'неизвестный автор', license };
   }
   return null;
 }
@@ -175,7 +173,7 @@ async function building(p) {
   const numRx = new RegExp('(^|[^0-9])' + ak.num + '([^0-9]|$)');
   // снимки транспорта («Moscow trolleybus … Gogolevsky») и интерьеров — не дом
   const x = cs.find(x => !used.has(x.file) && hasKey(x.title, ak.keys) && numRx.test(norm(x.title)) && !/trolleybus|tram\b|tramway|\bbus\b|троллейбус|трамва|автобус|train|поезд|электрич|interior|интерьер/i.test(x.title));
-  return x ? { kind: 'commons', file: x.file, thumb: x.thumb, artist: x.artist, license: x.license, b: 1 } : null;
+  return x ? { kind: 'commons', file: x.file, thumb: wideThumb(x.thumb, x.width), artist: x.artist, license: x.license, b: 1 } : null;
 }
 
 /* ---------- сохранение ---------- */
@@ -183,10 +181,16 @@ async function save(id, c) {
   const buf = await fetchImage(c.thumb, { hosts: EXT_HOSTS });
   if (DRY) return;
   fs.mkdirSync(path.join(ROOT, 'assets/ph/t'), { recursive: true });
-  const img = () => sharp(buf, { failOn: 'error' }).rotate();
-  await img().resize({ width: 720, withoutEnlargement: true }).webp({ quality: 72 }).toFile(path.join(ROOT, `assets/ph/${id}.webp`));
-  await img().resize(240, 240, { fit: 'cover', position: sharp.strategy.attention }).webp({ quality: 72 }).toFile(path.join(ROOT, `assets/ph/t/${id}.webp`));
+  await photoBig(buf).toFile(path.join(ROOT, `assets/ph/${id}.webp`));
+  await photoThumb(buf).toFile(path.join(ROOT, `assets/ph/t/${id}.webp`));
+  const deck = await photoDeck(buf);
+  if (!deck) return false;
+  fs.mkdirSync(path.join(ROOT, 'assets/ph/d'), { recursive: true });
+  await deck.toFile(path.join(ROOT, `assets/ph/d/${id}.webp`));
+  return true;
 }
+/* строка таблицы с отметкой «есть вертикальный кадр» */
+const withDeck = v => [...v, null, null, null].slice(0, Math.max(4, v.length)).concat(v[4] ? [] : [{}]).map((x, i) => (i === 4 ? { ...x, d: 1 } : x));
 function writePhotosJs(rows) {
   if (!rows.length || DRY) return;
   const f = path.join(ROOT, 'assets/photos.js');
@@ -208,13 +212,13 @@ for (const [id, p, img] of items) {
   // площадка есть в каталоге под другим id (у события не указан place), и у места уже есть фото — берём его
   // только театр, музей, парк…: у мест каталога cat бывает пуст, а «Ресторан» — лишь в kind (филиал Театра Пушкина ≠ кафе «Пушкинъ»); джаз-клуб на Таганке ≠ театр
   const mate = p.venue && keys.length && !/клуб|бар|паб|кафе|ресторан/i.test(p.name) && Object.values(K.places).find(q => q.ph && !q.closed && landmark(q) && Number.isFinite(q.lat) && distM(p, q) < 250 && (hasKey(q.name, keys) || hasKey(p.name, keysOf(q.name))));
-  if (mate) { const mi = mate.ph.s.replace(/^assets\/ph\/|\.webp$/g, ''); rows.push([id, mate.ph.file ? [mate.ph.file, mate.ph.a, mate.ph.l, mi] : [mate.ph.u, mate.ph.a, mate.ph.l, mi, { src: mate.ph.src, u: mate.ph.u }], mi, true]); log.push(`${id}: ✓ фото места «${mate.name}»`); continue; }
+  if (mate) { const mi = mate.ph.s.replace(/^assets\/ph\/|\.webp$/g, ''); const mv = mate.ph.file ? [mate.ph.file, mate.ph.a, mate.ph.l, mi] : [mate.ph.u, mate.ph.a, mate.ph.l, mi, { src: mate.ph.src, u: mate.ph.u }]; if (mate.ph.b && !mv[4]) mv[4] = { b: 1 }; rows.push([id, mate.ph.d ? withDeck(mv) : mv, mi, true]); log.push(`${id}: ✓ фото места «${mate.name}»`); continue; }
   if (twin && distM(p, twin.p) < 400) { rows.push([id, [...twin.v.slice(0, 3), twin.img, ...(twin.v[4] ? [twin.v[4]] : [])], twin.img, true]); log.push(`${id}: ✓ тот же снимок, что у «${twin.p.venue}»`); continue; }
   if (!keys.length && (landmark(p) || BUILDING_OFF)) { log.push(`${id}: имя слишком общее — пропуск`); continue; }
   let c = null;
   for (const step of ONLY_B ? (!landmark(p) ? [() => building(p)] : []) : [
     ...(keys.length ? [
-      async () => { const cs = await findCommonsCandidates(p, { radiusM: 150, limit: 12 }); const x = cs.find(x => !used.has(x.file) && hasKey(x.title, keys)); return x ? { kind: 'commons', file: x.file, thumb: x.thumb, artist: x.artist, license: x.license } : null; },
+      async () => { const cs = await findCommonsCandidates(p, { radiusM: 150, limit: 12 }); const x = cs.find(x => !used.has(x.file) && hasKey(x.title, keys)); return x ? { kind: 'commons', file: x.file, thumb: wideThumb(x.thumb, x.width), artist: x.artist, license: x.license } : null; },
       () => commonsByName(id, p, keys),
     ] : []),
     ...(keys.length && landmark(p) ? [() => openverse(id, p, keys)] : []),
@@ -226,9 +230,10 @@ for (const [id, p, img] of items) {
   }
   if (!c) continue;
   try {
-    await save(img, c);
+    const deck = await save(img, c);
     used.add(c.kind === 'ext' ? c.thumb : c.file);
-    const v = c.kind === 'ext' ? [c.file, c.artist, c.license, p.venue ? img : null, { src: c.src, u: c.u }] : c.b ? [c.file, c.artist, c.license, p.venue ? img : null, { b: 1 }] : p.venue ? [c.file, c.artist, c.license, img] : [c.file, c.artist, c.license];
+    let v = c.kind === 'ext' ? [c.file, c.artist, c.license, p.venue ? img : null, { src: c.src, u: c.u }] : c.b ? [c.file, c.artist, c.license, p.venue ? img : null, { b: 1 }] : p.venue ? [c.file, c.artist, c.license, img] : [c.file, c.artist, c.license];
+    if (deck) v = withDeck(v);
     rows.push([id, v, img]);
     if (p.venue) byBase.set(p.name, { p, v, img });
     log.push(`${id}: ✓ ${c.kind === 'ext' ? c.src : c.b ? 'Commons, дом' : 'Commons'} — ${c.file.slice(0, 60)}`);
@@ -236,12 +241,12 @@ for (const [id, p, img] of items) {
 }
 /* лица: такие снимки не ставим и больше не предлагаем */
 if (rows.length && !DRY) {
-  const pathOf = r => path.join(ROOT, `assets/ph/${r[2]}.webp`);
-  const faces = await facesIn([...new Set(rows.map(pathOf))]);
+  const pathOf = r => path.join(ROOT, `assets/ph/${r[2]}.webp`), deckOf = r => path.join(ROOT, `assets/ph/d/${r[2]}.webp`);
+  const faces = await facesIn([...new Set(rows.flatMap(r => [pathOf(r), ...(r[1][4] && r[1][4].d ? [deckOf(r)] : [])]))]);
   if (!faces) log.push('детектор лиц недоступен — фото проверят глазами (photos-review.mjs)');
   else {
-    const bad = rows.filter(r => faces[pathOf(r)] > 0);
-    bad.forEach(([id, , img]) => { ['', 't/'].forEach(d => fs.rmSync(path.join(ROOT, `assets/ph/${d}${img}.webp`), { force: true })); log.push(`${id}: на фото лицо — не взято`); });
+    const bad = rows.filter(r => faces[pathOf(r)] > 0 || faces[deckOf(r)] > 0);
+    bad.forEach(([id, , img]) => { ['', 't/', 'd/'].forEach(d => fs.rmSync(path.join(ROOT, `assets/ph/${d}${img}.webp`), { force: true })); log.push(`${id}: на фото лицо — не взято`); });
     addBlocked(ROOT, bad.map(([, v]) => (v[4] && v[4].u ? v[4].u : v[0])));
     rows = rows.filter(r => !bad.includes(r));
     rows.filter(r => !(faces[pathOf(r)] >= 0)).forEach(([id]) => log.push(`${id}: детектор не прочитал фото — проверить глазами`));

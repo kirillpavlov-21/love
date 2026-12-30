@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { FILES, buildCatalog } from '../catalog.mjs';
 import { memoryStore } from '../store.mjs';
 import { createBot, setupBot } from '../core.mjs';
+import { botMetrika, metrikaToken, VISIT_MS } from '../metrika.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const NOW = Date.UTC(2026, 10, 3, 16, 0);
@@ -143,7 +144,7 @@ test('бот: фраза в личке → карточка плана с фот
     'фото над текстом — только с автором и лицензией');
   const kb = m.params.reply_markup.inline_keyboard.flat();
   assert.ok(kb.some(b => /^g\|[A-Za-z0-9]{8}\|1$/.test(b.callback_data || '')), 'листать ›');
-  assert.ok(kb.some(b => b.web_app && /^https:\/\/example\.org\/love\/start\.html\?tg=1&plan=/.test(b.web_app.url)), '«Подробнее» — Mini App');
+  assert.ok(kb.some(b => b.web_app && /^https:\/\/example\.org\/love\/start\.html\?tg=1&bot=kuda_test_bot&plan=/.test(b.web_app.url)), '«Подробнее» — Mini App');
   assert.ok(kb.some(b => /^опрос [A-Za-z0-9]{8}$/.test(b.switch_inline_query || '')), 'кнопка «Голосование в чат»');
   assert.ok(kb.some(b => /create\.html\?mode=date&list=/.test(b.url || '')), 'кнопка «Позвать игрой» со списком планов');
 });
@@ -338,6 +339,9 @@ test('оформление: кнопка меню открывает Mini App, �
   assert.equal(T.last('setChatMenuButton').params.menu_button.web_app.url, 'https://example.org/love/start.html?tg=1');
   assert.equal(T.all('setMyDescription').length, 0, 'описание владельца осталось');
   assert.equal(T.all('setMyShortDescription').length, 1);
+  // с именем бота — приложение знает, кто его открыл (assets/tgapp.js: голосование вставляет в чат именно этого бота)
+  await setupBot(api, 'https://example.org/love', () => {}, 'kuda_test_bot');
+  assert.equal(T.last('setChatMenuButton').params.menu_button.web_app.url, 'https://example.org/love/start.html?tg=1&bot=kuda_test_bot');
 });
 
 test('как пишут люди: сленг понят, конкретное занятие — точно, незнакомое слово — «по остальному», а не пусто', async () => {
@@ -355,7 +359,7 @@ test('как пишут люди: сленг понят, конкретное з
   assert.match(T.last('sendMessage').params.text, /<b>[^<]*Падел[^<]*<\/b>/, 'падел — план с паделом, а не любой «активный»');
   await bot.handle(msg('аниме кафе'));
   const m = T.last('sendMessage').params.text;
-  assert.match(m, /Про «аниме» готовых планов нет — подобрал по остальному/);
+  assert.match(m, /По слову «аниме» готовых планов нет — подобрал ближайшее/);
   assert.ok(!/Планов под это не нашлось/.test(m));
   await bot.handle(msg('привет'));
   assert.match(T.last('sendMessage').params.text, /Привет! Я — «Куда идём\?»/);
@@ -379,7 +383,7 @@ test('тестеры: /start tester_код — журнал действий, «
   await bot.handle(msg('/start tester_Anya'));
   assert.equal((await store.get('u:11')).tester, 'anya');
   const app = T.last('sendMessage').params.reply_markup.inline_keyboard.flat().find(b => b.web_app);
-  assert.match(app.web_app.url, /start\.html\?tg=1&tester=anya$/);
+  assert.match(app.web_app.url, /start\.html\?tg=1&bot=kuda_test_bot&tester=anya$/);
   await bot.handle(msg('свидание в субботу'));
   await bot.handle({ callback_query: { id: 'c1', from: ann, data: 'z', message: { message_id: 3, chat: priv } } });
   assert.deepEqual(log.map(r => [r.tester, r.kind]), [['anya', 'message'], ['anya', 'message'], ['anya', 'button']]);
@@ -586,4 +590,96 @@ test('каталог с сайта: не дошёл один файл — ост
     const next = await loadCatalog(src);
     assert.ok(next !== full && !next.missing.length, 'сайт ожил — каталог обновился');
   } finally { srv.closeAllConnections(); srv.close(); }
+});
+
+/* ---------- Яндекс Метрика (bot/metrika.mjs) ---------- */
+test('Метрика: только название действия и случайный номер — ни текста, ни имени, ни id из Telegram', async () => {
+  const T = fakeApi(), store = memoryStore(), hits = [];
+  const bot = createBot({ api: T.api, store, catalog: async () => C, site: 'https://example.org/love/', name: 'kuda_test_bot', stat: (...a) => hits.push(a) });
+  const from = { id: 777000111, first_name: 'Аня', username: 'anya_secret' }, chat = { id: 777000111, type: 'private' };
+  await bot.handle({ message: { from, chat, text: '/start poll_abc123_def456' } });
+  await bot.handle({ message: { from, chat, text: 'свидание у Чистых прудов' } });
+  await bot.handle({ message: { from, chat, text: 'привет' } });
+  await bot.handle({ message: { from, chat, text: '/top' } });
+  await bot.handle({ inline_query: { id: '1', from, query: 'баня' } });
+  await new Promise(r => setTimeout(r, 20));
+  assert.deepEqual(hits.map(h => h[1]), ['bot_start', 'bot_ask', 'bot_button']);
+  assert.deepEqual(hits.map(h => h[2]), [{ from: 'poll' }, undefined, { button: 'top' }]);
+  assert.equal(new Set(hits.map(h => h[0])).size, 1, 'у человека один номер');
+  assert.match(hits[0][0], /^\d{15}$/);
+  assert.doesNotMatch(JSON.stringify(hits), /777000111|Аня|anya|пруд/);
+  // отключился — больше ничего
+  await bot.handle({ message: { from, chat, text: '/nostat' } });
+  await bot.handle({ message: { from, chat, text: 'бар с видом' } });
+  await new Promise(r => setTimeout(r, 20));
+  assert.equal(hits.length, 3);
+  assert.equal(await store.get('m:777000111'), 'off');
+});
+
+test('Метрика: пачка — визит открывает pageview, без пустой строки в конце, ключ не попадает в адрес и журнал', async () => {
+  const sent = [], logs = [], token = 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee';
+  let t = Date.UTC(2026, 11, 30, 9, 0), ok = true;
+  const fetchImpl = async (url, o) => { sent.push({ url, body: o.body }); if (!ok) throw new Error('fetch failed ' + token); return { ok: true, text: async () => '' }; };
+  const M = botMetrika({ counter: '116373187', token, site: 'https://example.org/love/', fetchImpl, log: (...a) => logs.push(a.join(' ')), delay: 1e6, now: () => t });
+  M.hit('123456789012345', 'bot_start', { from: 'menu' });
+  t += 60e3; M.hit('123456789012345', 'bot_ask');
+  t += VISIT_MS + 1; M.hit('123456789012345', 'bot_ask');
+  M.hit('не номер', 'bot_ask'); M.hit('123456789012345', 'чужая цель');
+  await M.flush();
+  const rows = sent[0].body.split('\n').map(l => Object.fromEntries(new URLSearchParams(l)));
+  assert.deepEqual(rows.map(r => r.t + (r.ea ? ':' + r.ea : '')), ['pageview', 'event:bot_start', 'event:bot_ask', 'pageview', 'event:bot_ask']);
+  assert.ok(rows.every(r => r.cid === '123456789012345' && r.ms === token && r.dl.startsWith('https://example.org/love/')));
+  assert.equal(sent[0].url, 'https://mc.yandex.ru/collect/?tid=116373187');
+  ok = false; M.hit('123456789012345', 'bot_ask'); await M.flush(); M.hit('123456789012345', 'bot_ask'); await M.flush();
+  assert.equal(logs.length, 1, 'об ошибке — один раз');
+  assert.ok(!logs[0].includes(token));
+  await M.flush();
+  assert.equal(sent.length, 3, 'пустую пачку не шлём');
+});
+
+test('Метрика: пачка сообщений — один номер; отказ без срока; пачка не ушла — визит открывается заново', async () => {
+  const T = fakeApi(), store = memoryStore(), hits = [], ttl = {}, set = store.set.bind(store);
+  store.set = (k, v, t) => { ttl[k] = t; return set(k, v, t); };
+  const get = store.get.bind(store); store.get = async k => { await new Promise(r => setTimeout(r, 2)); return get(k); };
+  const bot = createBot({ api: T.api, store, catalog: async () => C, site: 'https://example.org/love/', name: 'kuda_test_bot', stat: (...a) => hits.push(a) });
+  await Promise.all(['баня', 'бар', 'каток'].map(t => bot.handle(msg(t))));
+  await new Promise(r => setTimeout(r, 60));
+  assert.equal(hits.length, 3); assert.equal(new Set(hits.map(h => h[0])).size, 1);
+  assert.ok(ttl['m:11'] > 3e7, 'номер живёт год');
+  await bot.handle(msg('/nostat')); assert.equal(ttl['m:11'], undefined, 'отказ не истекает');
+
+  await store.del('m:11'); hits.length = 0;
+  await Promise.all(['/nostat', 'баня', 'бар'].map(t => bot.handle(msg(t))));
+  await new Promise(r => setTimeout(r, 60));
+  assert.equal(await store.get('m:11'), 'off', 'отказ в пачке с другими сообщениями не теряется');
+
+  const sent = []; let ok = false;
+  const M = botMetrika({ counter: '116373187', token: 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee', site: 'https://example.org/love/', delay: 1e6, log() {}, now: () => 1e12,
+    fetchImpl: async (u, o) => { if (!ok) throw new Error('нет сети'); sent.push(o.body); return { ok: true, text: async () => '' }; } });
+  M.hit('123456789012345', 'bot_ask'); await M.flush(); ok = true;
+  M.hit('123456789012345', 'bot_ask'); await M.flush();
+  assert.match(sent[0], /t=pageview/);
+});
+
+test('бот: точные варианты кончились — говорит об этом, а не подсовывает похожее; ссылки бота помечены', async () => {
+  const { T, bot, store } = make();
+  await bot.handle(msg('гончарный'));
+  const kb = T.last('sendMessage').params.reply_markup.inline_keyboard.flat(), more = kb.find(b => /^m\|/.test(b.callback_data || '')).callback_data, qid = more.split('|')[1];
+  assert.ok(kb.filter(b => /create\.html/.test(b.url || '')).every(b => /&src=bot/.test(b.url)), '«Позвать» — с меткой');
+  const press = () => bot.handle({ callback_query: { id: 'x', from: ann, data: more, message: { message_id: 101, chat: priv } } });
+  for (let i = 0; i < 12; i++) {
+    const before = (await store.get('q:' + qid)).ids.join();
+    await press();
+    const Q = await store.get('q:' + qid);
+    assert.equal(Q.soft, false, 'похожее под шапкой точного не показываем');
+    if (Q.ids.join() === before) break;
+  }
+  assert.match(T.last('answerCallbackQuery').params.text, /Больше вариантов под этот запрос нет/);
+});
+
+test('Метрика: без ключа или счётчика — выключена', () => {
+  assert.equal(botMetrika({ counter: '116373187', token: '' }), null);
+  assert.equal(botMetrika({ counter: '', token: 'x'.repeat(36) }), null);
+  assert.equal(metrikaToken({ METRIKA_MS_FILE: '/нет/такого/файла' }), '');
+  assert.equal(metrikaToken({ METRIKA_MS: 'это не ключ' }), '');
 });

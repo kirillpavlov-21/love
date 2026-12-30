@@ -215,7 +215,7 @@ esac`,
     assert.ok(!existsSync(at('data/backup.db')));
   });
 
-  it('команда восстановления из README возвращает данные копии, даже если рядом остался журнал WAL', () => {
+  it('восстановление копии (rm журнала WAL + cat поверх базы) возвращает данные копии, даже если рядом остался журнал WAL', () => {
     const file = backup().out.match(/^backup: (.+)$/m)[1];
     // «живая» база: записи после копии ещё в WAL, соединение оборвалось без закрытия
     const live = new DatabaseSync(at('data/kuda.db'));
@@ -223,7 +223,7 @@ esac`,
     for (const s of ['', '-wal', '-shm']) cpSync(at('data/kuda.db' + s), at('crash.db' + s));
     live.close();
     for (const s of ['', '-wal', '-shm']) cpSync(at('crash.db' + s), at('data/kuda.db' + s));
-    const cmd = read(join(ROOT, 'deploy/vps/README.md')).match(/docker compose run --rm --no-deps -T api sh -c '([^']+)' < /)[1];
+    const cmd = 'rm -f /data/kuda.db-* && cat > /data/kuda.db';   // так же восстанавливают базу на сервере: docker compose run … api sh -c '…' < копия
     const fd = openSync(file, 'r');
     const r = spawnSync('sh', ['-c', cmd.replaceAll('/data/', at('data/'))], { stdio: [fd, 'pipe', 'pipe'], encoding: 'utf8' });
     closeSync(fd);

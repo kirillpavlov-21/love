@@ -42,54 +42,6 @@ STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
-UID:ev-orfey-i-evridika-ledovoe-shou-tatyany-20261218-20261229@kirillpavlov
- -21.github.io
-DTSTAMP:20261214T000000Z
-DTSTART;VALUE=DATE:20261229
-DTEND;VALUE=DATE:20261230
-SUMMARY:Орфей и Эвридика. Ледовое шоу Татьян
- ы Навки
-LOCATION:Мегаспорт\, Ходынский бул.\, 3
-GEO:55.786572;37.539894
-DESCRIPTION:Новогоднее ледовое шоу по мифу об 
- Орфее: Кацалапов\, Синицина\, Загитова\, С
- отникова\, видеопроекции и большие декор
- ации. Есть дневные показы.\n1 500–7 000 ₽\, 0+
- \nБилеты и подробности: https://navka.show/shows/orfey-e
- vridika\nПозвать друзей — в «Куда идём?»: https:
- //kirillpavlov-21.github.io/love/start.html?event=ev-orfey-i-evridika-ledo
- voe-shou-tatyany-20261218&m=date
-URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-orfey-i-evri
- dika-ledovoe-shou-tatyany-20261218&m=date
-CATEGORIES:Шоу
-STATUS:CONFIRMED
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:ev-ostrov-mechty-novogodnyaya-programma-20261228-20261229@kirillpavlov-
- 21.github.io
-DTSTAMP:20261214T000000Z
-DTSTART;VALUE=DATE:20261229
-DTEND;VALUE=DATE:20261230
-SUMMARY:Новогодняя программа «Острова мечты
- » · бесплатно
-LOCATION:Остров мечты\, пр. Андропова\, 1
-GEO:55.691729;37.678789
-DESCRIPTION:Праздник под куполом\, где тепло в 
- любой мороз. Со 2 по 6 января с 15:00 до 22:00 на
- д площадью летают светящиеся фигуры. Вхо
- д в променад свободный.\nБесплатно\nБилет
- ы и подробности: https://dreamisland.ru/events/novogodnyaya-p
- rogramma-v-ostrove-mechty-2027\nПозвать друзей — в «Ку
- да идём?»: https://kirillpavlov-21.github.io/love/start.html?event=
- ev-ostrov-mechty-novogodnyaya-programma-20261228&m=date
-URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-ostrov-mecht
- y-novogodnyaya-programma-20261228&m=date
-CATEGORIES:Фестиваль
-STATUS:CONFIRMED
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
 UID:ev-ledovaya-moskva-shkola-volshebstva-20261230@kirillpavlov-21.github.i
  o
 DTSTAMP:20261214T000000Z
@@ -581,6 +533,54 @@ DESCRIPTION:Каток открывают на ночь: вход с 23:45\
 URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-nochnoe-kata
  nie-vdnkh-20270106&m=date
 CATEGORIES:Спорт
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ev-orfey-i-evridika-ledovoe-shou-tatyany-20261218-20270107@kirillpavlov
+ -21.github.io
+DTSTAMP:20261214T000000Z
+DTSTART;VALUE=DATE:20270107
+DTEND;VALUE=DATE:20270108
+SUMMARY:Орфей и Эвридика. Ледовое шоу Татьян
+ ы Навки
+LOCATION:Мегаспорт\, Ходынский бул.\, 3
+GEO:55.786572;37.539894
+DESCRIPTION:Новогоднее ледовое шоу по мифу об 
+ Орфее: Кацалапов\, Синицина\, Загитова\, С
+ отникова\, видеопроекции и большие декор
+ ации. Есть дневные показы.\n1 500–7 000 ₽\, 0+
+ \nБилеты и подробности: https://navka.show/shows/orfey-e
+ vridika\nПозвать друзей — в «Куда идём?»: https:
+ //kirillpavlov-21.github.io/love/start.html?event=ev-orfey-i-evridika-ledo
+ voe-shou-tatyany-20261218&m=date
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-orfey-i-evri
+ dika-ledovoe-shou-tatyany-20261218&m=date
+CATEGORIES:Шоу
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ev-ostrov-mechty-novogodnyaya-programma-20261228-20270107@kirillpavlov-
+ 21.github.io
+DTSTAMP:20261214T000000Z
+DTSTART;VALUE=DATE:20270107
+DTEND;VALUE=DATE:20270108
+SUMMARY:Новогодняя программа «Острова мечты
+ » · бесплатно
+LOCATION:Остров мечты\, пр. Андропова\, 1
+GEO:55.691729;37.678789
+DESCRIPTION:Праздник под куполом\, где тепло в 
+ любой мороз. Со 2 по 6 января с 15:00 до 22:00 на
+ д площадью летают светящиеся фигуры. Вхо
+ д в променад свободный.\nБесплатно\nБилет
+ ы и подробности: https://dreamisland.ru/events/novogodnyaya-p
+ rogramma-v-ostrove-mechty-2027\nПозвать друзей — в «Ку
+ да идём?»: https://kirillpavlov-21.github.io/love/start.html?event=
+ ev-ostrov-mechty-novogodnyaya-programma-20261228&m=date
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-ostrov-mecht
+ y-novogodnyaya-programma-20261228&m=date
+CATEGORIES:Фестиваль
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT

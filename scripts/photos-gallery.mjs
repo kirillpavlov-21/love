@@ -12,7 +12,7 @@
      node scripts/photos-gallery.mjs [--limit 120] [--ids a,b] [--dry]
        — до 6 кандидатов на место в ~/.kuda/gallery-stage/<id>-<k>.webp и контактные листы (подпись «id k»), пути — строками REVIEW_SHEET=…
      node scripts/photos-gallery.mjs --accept "patriki:3,1 museon:2"
-       — выбранные снимки в нужном порядке → assets/ph/g/<id>-<n>.webp (720 px) и превью assets/ph/g/t/<id>-<n>.webp, строки в assets/gallery.js.
+       — выбранные снимки в нужном порядке → assets/ph/g/<id>-<n>.webp (до 1080 px) и превью assets/ph/g/t/<id>-<n>.webp, строки в assets/gallery.js.
          Если у места не было главного фото, первый снимок галереи становится главным.
      node scripts/photos-gallery.mjs --reject patriki-3,museon-2 [--why "не то место"] — убрать снимок из галереи навсегда */
 import fs from 'node:fs';
@@ -21,7 +21,7 @@ import vm from 'node:vm';
 import os from 'node:os';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import { freeLicense, cleanArtist, stripHtml, fetchImage, EXT_HOSTS, UA } from '../pipeline/lib/photos.mjs';
+import { freeLicense, cleanArtist, stripHtml, fetchImage, photoBig, photoThumb, EXT_HOSTS, UA } from '../pipeline/lib/photos.mjs';
 import { facesIn, loadBlocked, addBlocked, photoKey } from '../pipeline/lib/faces.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -57,7 +57,7 @@ export function writeGallery(G, file = GAL) {
   fs.writeFileSync(file, `/* Галереи мест: ещё несколько снимков к главному фото (assets/photos.js). Собирает scripts/photos-gallery.mjs.
    Только свободные лицензии (CC0, CC BY, CC BY-SA, FAL, общественное достояние), без лиц людей.
    Формат: id места → [[файл на Commons или заголовок, автор, лицензия, номер, { src: 'Flickr', u: страница } | 0], …].
-   Картинка — assets/ph/g/<id>-<номер>.webp (720 px). Если у места нет главного фото, первым становится снимок галереи
+   Картинка — assets/ph/g/<id>-<номер>.webp (до 1080 px). Если у места нет главного фото, первым становится снимок галереи
    (превью — assets/ph/g/t/<id>-<номер>.webp). Подпись с автором и лицензией — под каждым снимком. */
 (function () {
   const G = /*G*/${body}/*/G*/;
@@ -99,7 +99,7 @@ if (arg('--accept')) {
       n++;
       fs.mkdirSync(path.join(ROOT, 'assets/ph/g/t'), { recursive: true });
       fs.copyFileSync(src, path.join(ROOT, `assets/ph/g/${id}-${n}.webp`));
-      await sharp(src).resize(240, 240, { fit: 'cover', position: sharp.strategy.attention }).webp({ quality: 72 }).toFile(path.join(ROOT, `assets/ph/g/t/${id}-${n}.webp`));
+      await photoThumb(src).toFile(path.join(ROOT, `assets/ph/g/t/${id}-${n}.webp`));
       rows.push([x.file, x.artist, x.license, n, x.ext || 0]);
     }
     if (rows.length) G[id] = rows;
@@ -400,7 +400,7 @@ for (const [id, p] of todo) {
     k++;
     try {
       const buf = await fetchImg(x.c);
-      if (!DRY) await sharp(buf, { failOn: 'error' }).rotate().resize({ width: 720, withoutEnlargement: true }).webp({ quality: 70 }).toFile(path.join(STAGE, `${id}-${k}.webp`));
+      if (!DRY) await photoBig(buf).toFile(path.join(STAGE, `${id}-${k}.webp`));
       list.push({ k, file: x.c.file, artist: x.c.artist, license: x.c.license, ext: x.c.kind === 'ext' ? { src: x.c.src, u: x.c.u } : 0, s: +x.s.toFixed(1), from: x.c.from });
     } catch (e) { log.push(`${id}-${k}: не скачалось — ${e.message}`); }
     await sleep(200);

@@ -356,7 +356,7 @@
   });
 
   // город — и в конструктор: его выбор мест откроется на том же городе (без ?city= — Москва или город из хранилища)
-  const createUrlQ = q => `create.html?mode=${mode}&${q}` + (cityParam() ? '&city=' + city : '');
+  const createUrlQ = (q, m = mode) => `create.html?mode=${m}&${q}` + (cityParam() ? '&city=' + city : '');
   const createUrl = (m, planId) => `create.html?mode=${m}` + (planId ? `&plan=${encodeURIComponent(planId)}` : '') + (cityParam() ? '&city=' + city : '');
   /* Демо-приглашение для каждого режима и города: открывается как превью — ничего не отправляется.
      Ссылки собираем заранее, при загрузке: пока ссылки нет, кнопка неактивна (раньше ранний тап открывал копию главной) */
@@ -540,12 +540,12 @@
     const body = secs.length ? secs.map(([t, rs]) => `<p class="k">${esc(t)}</p><div class="col-list">${rs.map(colRow).join('')}</div>`).join('')
       : `<div class="col-list">${rows.map(colRow).join('')}</div>`;
     openSheet(`
-      <div class="ttl-row"><h3>${esc(col.title)}</h3></div>
+      <div class="ttl-row"><h3${kind === 'list' ? ' class="ym-hide-content"' : ''}>${esc(col.title)}</h3></div>
       ${col.lead ? `<p class="why">${esc(col.lead)}</p>` : ''}
       ${body}
       <div class="sheet-actions">
         <a class="btn primary wide" data-act="create" href="${esc(call)}">${o.callText || 'Позвать по подборке'}</a>
-        <button type="button" class="btn ghost wide" data-share="${esc(sq)}" data-title="${esc(col.title)}">${I('share')}Поделиться</button>
+        <button type="button" class="btn ghost wide" data-share="${esc(sq)}"${kind === 'list' ? '' : ` data-title="${esc(col.title)}"`}>${I('share')}Поделиться</button>
         ${kind === 'col' ? cardBtns('col', id) : ''}
       </div>`, Object.assign({ kind, id, url }, o.so));
   }
@@ -564,6 +564,7 @@
     return true;
   }
   /* start.html?list=<base64url id>&t=название — свой список из «Сохранённых»; без сервера */
+  let listT = '';
   function openList(v, so) {
     if (!CO) return false;
     const ids = CO.decodeList(v);
@@ -574,8 +575,10 @@
     const t = CO.cleanTitle((so && so.t) || QS.get('t') || new URLSearchParams(location.search).get('t')) || 'Список мест';
     const rows = CO.items({ id: 'list', items: ids, city: c }, { city: c, mode });
     if (!rows.length) return false;
-    const q = 'list=' + v + '&t=' + encodeURIComponent(t);
-    colSheet({ col: { id: 'list', title: t, emoji: '🔖', lead: '' }, rows, kind: 'list', id: 'list', url: sheetUrl(q), share: q,
+    // название списка бывает запросом из бота: в разметку (её у тестера записывает Вебвизор) не кладём — подставляем при нажатии
+    listT = t;
+    const q = 'list=' + v;
+    colSheet({ col: { id: 'list', title: t, emoji: '🔖', lead: '' }, rows, kind: 'list', id: 'list', url: sheetUrl(q + '&t=' + encodeURIComponent(t)), share: q,
       call: createUrlQ(q), callText: mode === 'date' ? 'Позвать на свидание по списку' : 'Голосовать за эти места', so });
     return true;
   }
@@ -1325,7 +1328,7 @@
   $('#sheet').addEventListener('click', e => {
     const sh = e.target.closest('[data-share]');
     const sk = $('#sheet').dataset;
-    if (sh) { share(sh.dataset.title, shareUrl(sh.dataset.share)); T.ev('share', { kind: sk.kind, id: sk.id, mode }); return; }
+    if (sh) { const own = sk.kind === 'list'; share(own ? listT : sh.dataset.title, shareUrl(sh.dataset.share + (own ? '&t=' + encodeURIComponent(listT) : ''))); T.ev('share', { kind: sk.kind, id: sk.id, mode }); return; }
     const fv = e.target.closest('[data-fav]');
     if (fv) {
       const on = T.toggleFav(fv.dataset.fav);
@@ -1831,7 +1834,7 @@
      чтобы текст запроса не уходил в Метрику и историю браузера.
      «Не то» — 30 дней не показываем этот план здесь (KudaTrack.notThis). Вкус «это или то» — KudaTrack.taste */
   const IN = window.KudaIntent && typeof window.KudaIntent.parse === 'function' ? window.KudaIntent : null;
-  const PK = window.KudaPick && typeof window.KudaPick.plans === 'function' ? window.KudaPick : null;
+  const PK = window.KudaPick && typeof window.KudaPick.plans === 'function' && typeof window.KudaPick.sift === 'function' ? window.KudaPick : null;
   const ASK_WHEN = ['сейчас', 'сегодня вечером', 'завтра', 'на выходных'];
   const ASK_MAX = 120, NOW_MAX = 9;
   /* В поле — целый пример запроса: видно, что понимаем фразу, а не одно слово */
@@ -1850,10 +1853,10 @@
     const parse = t => { const q = IN.parse(t, { city }); return { chips: q.chips.map(c => c.t), words: q.words }; };
     const was = parse(text), rest = was.chips.filter(t => t !== label);
     const tidy = t => t.replace(/\s+/g, ' ').replace(/^[\s,.;]+|[\s,.;]+$/g, '').replace(/\s+(?:в|во|на|с|со|у|к|и|от|до|не)$/i, '');
-    const fits = (t, strict, may) => { const got = t ? parse(t) : { chips: [], words: [] }; return !got.chips.includes(label) && rest.every(x => x === may || got.chips.includes(x)) && (!strict || got.words.every(x => was.words.includes(x))); };
+    const fits = (t, strict, may) => { const got = t ? parse(t) : { chips: [], words: [] }; if (/₽/.test(label) && got.chips.some(x => /₽/.test(x))) return false; return !got.chips.includes(label) && rest.every(x => x === may || got.chips.includes(x)) && (!strict || got.words.every(x => was.words.includes(x))); };
     // деньги — вместе с числом: без «до» в запросе остались бы голые «1500»
-    const noSum = tidy(text.replace(/(^|[\s,])(?:до|не дороже|не больше|максимум|в пределах|бюджет(?:\s+до)?)\s+\d[\d\s]*(?:[.,]\d)?\s*(?:к|т|р|₽|тыс[а-яё]*|руб[а-яё]*)?(?=[\s,.;]|$)/i, '$1'));
-    if (/₽$/.test(label) && noSum !== tidy(text) && fits(noSum)) return noSum;
+    const noSum = tidy(text.replace(/(^|[\s,])(?:до|по|не дороже|не больше|максимум|в пределах|бюджет(?:\s+до)?|(?=\d[\d\s]*(?:[.,]\d)?\s*(?:к|т|р|₽|тыс|руб)))\s*\d[\d\s]*(?:[.,]\d)?\s*(?:к|т|р|₽|тыс[а-яё]*|руб[а-яё]*)?(?:\s+(?:с|на|за)\s+(?:человека|чел|каждого|двоих|всех|одного|нос))?(?=[\s,.;]|$)/i, '$1'));
+    if (/₽/.test(label) && noSum !== tidy(text) && fits(noSum)) return noSum;
     const w = text.split(/\s+/), PREP = /^(?:в|во|на|с|со|у|к|и|от|до|для|без)$/i,
       ADJ = /^(?:жив|больш|небольш|маленьк|красив|хорош|крут|классн|уютн|интересн|вкусн|отличн|прикольн)[а-яё]{2,3}$/i;
     // вырезаем слова вместе с предлогом перед ними: «концерт в субботу недорого» → «концерт недорого»
@@ -1874,15 +1877,14 @@
   }
   /* Подходящие планы под запрос: названо что-то конкретное — только те, где это есть */
   const askSkip = () => new Set((T.noList ? T.noList('plan') : []).concat(T.beenList ? T.beenList('plan') : []));
-  const askSpecific = q => q.words.length || q.tags.length || q.cats.length || q.kinds.length || q.ev.length || q.hints.length || q.free;
   function askCount(text) {
-    const q = IN.parse(text, { city }), found = safe(() => PK.plans(q, pickCtx({ limit: 60, skip: askSkip(), anyMode: !q.mode })), []);
-    return (askSpecific(q) ? found.filter(r => r.match) : found).length;
+    const q = IN.parse(text, { city }), got = PK.sift(q, safe(() => PK.plans(q, pickCtx({ limit: 60, skip: askSkip(), anyMode: !q.mode })), []));
+    return got.soft ? 0 : got.list.length;
   }
   /* Ничего не нашлось: какое одно условие убрать, чтобы нашлось, — до двух кнопок «Без «до 1 500 ₽»: 7 планов» */
   function relaxHtml(q) {
     if (!asksMany(q)) return '';
-    const ways = q.chips.map(c => [c.t, askWithout(askQ, c.t)]).filter(x => x[1]).map(([t, text]) => [t, askCount(text)]).filter(x => x[1]).sort((a, b) => b[1] - a[1]).slice(0, 2);
+    const ways = q.chips.filter(c => c.k !== 'who').map(c => [c.t, askWithout(askQ, c.t)]).filter(x => x[1]).map(([t, text]) => [t, askCount(text)]).filter(x => x[1]).sort((a, b) => b[1] - a[1]).slice(0, 2);
     return ways.length ? `<div class="now-relax">${ways.map(([t, n]) => `<button type="button" class="btn ghost" data-chip-x="${esc(t)}">Без «${esc(t)}»: ${n < 60 ? n : '60+'} ${plural(n, 'план', 'плана', 'планов')}</button>`).join('')}</div>` : '';
   }
   const asksMany = q => q.chips.length > 1;
@@ -1948,11 +1950,12 @@
     if (noAsk === p.id) return `<div class="now-it now-noask" role="group" aria-label="Почему не подходит «${esc(p.title)}»">
       <p><b>Почему не то?</b><small>${esc(p.title)}</small></p>
       <div class="rate-row"><button type="button" data-no-why="price">Дорого</button><button type="button" data-no-why="far">Далеко</button><button type="button" data-no-why="format">Не наш формат</button><button type="button" data-no-why="been">Уже были</button><button type="button" class="link" data-no-why="cancel">Отмена</button></div></div>`;
-    const other = p.mode && p.mode !== mode && K.MODES[p.mode] ? ` (${K.MODES[p.mode].label.toLowerCase()})` : '';
+    // «(с друзьями)» — только когда план из чужого режима, а с кем идут, не сказали; одному и с родными «(свидание)» ни к чему
+    const other = !r.said && p.mode && p.mode !== mode && K.MODES[p.mode] ? ` (${K.MODES[p.mode].label.toLowerCase()})` : '';
     return `<div class="now-it">
       <button type="button" class="qr-it now-main" data-plan="${esc(p.id)}">
         ${ph ? `<span class="qr-ph"><img src="${esc(i === 0 ? ph.s : ph.t)}" alt="" loading="lazy" decoding="async">${i === 0 ? phBadge(st) : ''}</span>` : noPh('qr-ph', planCat(st))}
-        <span class="qr-main"><b>${esc(p.title)}</b><small>${esc(st.map(x => x.name).join(' → ') + other)}</small>${facts([esc(estText(price, st.every(freeWalk), p.mode)), metroFact(st[0]), ...r.why.map(w => w.t).filter(t => !/₽|бесплатно/.test(t)).slice(0, 2).map(esc)])}</span>
+        <span class="qr-main"><b>${esc(p.title)}</b><small>${esc(st.map(x => x.name).join(' → ') + other)}</small>${facts([esc(estText(price, st.every(freeWalk), r.one ? 'guys' : p.mode)), metroFact(st[0]), ...r.why.map(w => w.t).filter(t => !/₽|бесплатно/.test(t)).slice(0, 2).map(esc)])}</span>
       </button>
       <button type="button" class="now-no" data-no="${esc(p.id)}" aria-label="Не то: ${esc(p.title)} — показать другое" title="Не то — показать другое">${I('x')}</button>
     </div>`;
@@ -1971,12 +1974,26 @@
     G.locate(city).then(p => { askLoc = 0; near = p; safe(() => G.save(p, city)); renderNow(); renderPlaces(); }, () => { askLoc = 2; renderNow(); });
   }
   /* Позвать по найденному: свидание — пусть выберет из этих, компания — голосуем за эти (create.html?list=…, assets/cols.js) */
-  function nowInviteUrl(ids, title) {
+  function nowInviteUrl(ids, title, m = mode) {
     if (!CO || !ids.length) return '';
     const v = CO.encodeList(ids);
-    return v ? createUrlQ('list=' + v + '&t=' + encodeURIComponent(title.slice(0, 40))) : '';
+    return v ? createUrlQ('list=' + v + (title ? '&t=' + encodeURIComponent(title.slice(0, 40)) : ''), m) : '';
   }
-  /* «Голосование в Telegram»: бот-помощник (config.js → telegram.app, bot/README.md) по ссылке t.me/<бот>?start=poll_<номер>_…
+  /* Текст запроса — в приглашение, но не в разметку страницы (у тестера её записывает Вебвизор): дописываем к ссылке при нажатии */
+  let inviteT = '';
+  const addTitle = e => {
+    if (e.type === 'auxclick' && e.button !== 1) return;
+    const a = e.target.closest('a[data-now-invite], #heroMode a.primary, #sheet a[data-act="create"]');
+    const t = a && (a.dataset.act ? listT : inviteT);
+    if (!t || !/[?&]list=/.test(a.href)) return;
+    e.preventDefault();
+    const u = a.href + '&t=' + encodeURIComponent(t.slice(0, 40));
+    // средняя кнопка, Cmd, Ctrl и Shift — в новой вкладке, как у обычной ссылки
+    if (e.type === 'auxclick' || e.metaKey || e.ctrlKey || e.shiftKey) window.open(u, '_blank', 'noopener'); else location.href = u;
+  };
+  document.addEventListener('click', addTitle);
+  document.addEventListener('auxclick', addTitle);
+  /* «Голосование в Telegram»: бот-помощник (config.js → telegram.app) по ссылке t.me/<бот>?start=poll_<номер>_…
      покажет эти планы и кнопку «Голосование в чат». Номер плана — FNV-1a от id, 6 знаков base36, как ref() в bot/core.mjs;
      в start-параметре до 64 знаков — значит, не больше восьми планов */
   const TG_APP = /^[A-Za-z0-9_]{5,32}$/.test(String((CFG.telegram || {}).app || '')) ? CFG.telegram.app : '';
@@ -2035,14 +2052,12 @@
     // без запроса — только свой режим; спросили «компы» на вкладке «Свидание» — смотрим планы всех режимов
     // с запасом: сначала фильтр «что назвали», потом askN — иначе подходящие планы терялись за лимитом
     const found = safe(() => PK.plans(q, pickCtx({ limit: Math.max(30, askN), skip, anyMode: asked && !q.mode })), []);
-    // назвали что-то конкретное (слова, настроение, раздел, жанр) — только планы, где это есть; иначе честное «не нашлось»
-    const specific = askSpecific(q);
-    // точных нет, а остальное в запросе понятно — лучшие по остальному с честной пометкой вместо «ничего не нашлось»
-    const strict = specific ? found.filter(r => r.match) : found;
-    const soft = !!specific && !strict.length && found.length > 0 && (q.chips.length > 0 || q.kinds.length > 0);
-    // один главный и один запасной: с двумя вариантами выбирают чаще, чем с тремя и больше (docs/ux-research.md); остальные — «Ещё варианты»
+    // назвали что-то конкретное — планы, где это есть; нет таких — ближайшее с честной пометкой (KudaPick.sift, то же правило у бота)
+    const { list: pool, soft, note } = PK.sift(q, found), said = !!(q.mode || q.solo || q.kids || q.family || q.group);
+    pool.forEach(r => { r.said = said; });
+    // один главный и один запасной: с двумя вариантами выбирают чаще, чем с тремя и больше; остальные — «Ещё варианты»
     const lim = asked ? askN : askN - 1;
-    const pool = soft ? found : strict, plans = pool.slice(0, lim);
+    const plans = pool.slice(0, lim);
     // выбирают глазами: крупная карточка «Лучшее сейчас» без фото проигрывает — если среди первых трёх есть план с фото
     // почти той же оценки (разница до 1,5), он встаёт первым
     if (plans.length > 1 && !K.planPhoto(plans[0].plan)) {
@@ -2068,15 +2083,18 @@
     const placeBlock = pls.length ? `<h3 class="qr-k">Места</h3><div class="qr-list">${pls.map(nowPlaceHtml).join('')}</div>` : '';
     // в приглашение — до шести подходящих планов, а не только три на экране: у того, кого зовут, должен быть выбор
     // точных мало — добираем лучшими из той же выдачи (found уже отсортирован по запросу, часам и вкусу)
-    const ids = [...new Set(plans.concat(pool, found).map(r => r.plan.id))].slice(0, Math.max(plans.length, 6)), group = mode !== 'date';
-    const inv = nowInviteUrl(ids, asked ? askQ : nowTitle(mo).replace(/^Куда пойти /, 'Куда идём '));
+    const ids = [...new Set(plans.concat(pool, found).map(r => r.plan.id))].slice(0, Math.max(plans.length, 6));
+    // «с мамой», «одному» на вкладке «Свидание» — приглашение не на свидание (в боте так же)
+    const im = q.mode || (q.solo || q.kids || q.family || q.group ? 'guys' : mode), group = im !== 'date';
+    inviteT = asked ? askQ : '';
+    const inv = nowInviteUrl(ids, asked ? '' : nowTitle(mo).replace(/^Куда пойти /, 'Куда идём '), im);
     const cta = $('#heroMode .btn.primary');   // «Создать приглашение» — сразу с этими планами, а не с «Кофейня / Кино»
-    if (cta) cta.href = inv || createUrl(mode);
+    if (cta) cta.href = inv || createUrl(im);
     const learned = (T.taste && T.taste()) || T.ready();
     box.innerHTML = `
       <div class="now-head"><h2 id="nowTitle">${esc(asked ? 'Что нашлось' : nowTitle(mo))}</h2>${asked ? `<button type="button" class="mini" data-now-clear>${I('x')}Очистить</button>` : ''}</div>
       ${asked ? got : nowSub(mo) ? `<p class="now-sub">${esc(nowSub(mo))}</p>` : ''}${locMsg}${rate}${prof ? taste : ''}
-      ${placesFirst ? placeBlock : ''}${soft ? `<p class="now-soft" role="status"><b>${q.words.length || q.kinds.length ? `Про «${esc((q.words.length ? q.words : q.kinds).join(' '))}» готовых планов нет` : 'Точно под это готовых планов нет'}</b>Ниже — ближайшее по остальным словам запроса.</p>${relaxHtml(q)}` : ''}${planBlock}
+      ${placesFirst ? placeBlock : ''}${soft ? `<p class="now-soft ym-hide-content" role="status"><b>${esc(note)}</b>Ниже — самое близкое.</p>${relaxHtml(q)}` : ''}${planBlock}
       <div class="qr-foot">
         ${pool.length > lim && askN < NOW_MAX ? `<button type="button" class="btn ghost" data-now-more>Ещё варианты</button>` : ''}
         ${inv && plans.length > 1 ? `<a class="btn ghost" href="${esc(inv)}" data-now-invite>${group ? 'Голосовать' : 'Пусть выберет'}</a>` : ''}
@@ -2525,7 +2543,8 @@
      (privacy.html в этом случае пишет «Сейчас счётчик не подключён»). Появится номер — плашка покажется всем, кто ещё не отвечал */
   if (String((CFG.analytics || {}).metrikaId || '').trim()) {
     $('#consentOpen').onclick = () => showConsent(true);
-    if (!T.consent()) setTimeout(() => showConsent(), 1200);
+    // у тестера — своя плашка (track.js), две сразу не показываем
+    if (!T.consent()) setTimeout(() => { if (!T.consent() && !document.getElementById('kudaTester')) showConsent(); }, 1200);
   } else $('#consentOpen').remove();
   (() => {
     const sup = CFG.support || {}, fb = $('#feedback');

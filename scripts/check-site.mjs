@@ -99,9 +99,9 @@ for (const { o, w } of active) for (const city of o.cities || ['msk', 'spb']) {
 }
 
 // 3) фото из photos.js
-const phs = Object.entries(K.places || {}).filter(([, p]) => p && p.ph && p.ph.s).map(([id, p]) => [id, p.ph.s]);
+const phs = Object.entries(K.places || {}).filter(([, p]) => p && p.ph && p.ph.s).flatMap(([id, p]) => [p.ph.s, p.ph.d].filter(Boolean).map(s => [id, s]));
 const miss = [];
-await pool(phs, 8, async ([id, s]) => { const r = await get(SITE + s, { head: true }); if (r.status !== 200) miss.push(`${id} (${r.status})`); });
+await pool(phs, 8, async ([id, s]) => { const r = await get(SITE + s, { head: true }); if (r.status !== 200) miss.push(`${id} (${s}: ${r.status})`); });
 if (miss.length) issue(`нет файлов фото: ${miss.slice(0, 10).join(', ')}${miss.length > 10 ? ` и ещё ${miss.length - 10}` : ''}`);
 
 // 4) страницы из sitemap.xml: подборки — все, остальное — выборка
@@ -116,5 +116,5 @@ else {
   if (bad.length) issue(`страницы из sitemap не открываются: ${bad.slice(0, 10).join(', ')}${bad.length > 10 ? ` и ещё ${bad.length - 10}` : ''}`);
   console.log(`проверено страниц: ${sample.length} из ${locs.length}`);
 }
-console.log(`событий ${E.length}, подборок ${cols.length}, фото ${phs.length}`);
+console.log(`событий ${E.length}, подборок ${cols.length}, фото ${new Set(phs.map(x => x[0])).size}`);
 console.log(`CHECK_ISSUES=${issues.length}`);

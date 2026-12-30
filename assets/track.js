@@ -31,8 +31,13 @@
   (function readTester() {
     let v = null;
     try { v = new URLSearchParams(location.search).get('tester'); } catch (e) { return; }
-    if (v === 'off') { LS.del(K_TESTER); return; }
     const t = tester();
+    if (v === 'off') {
+      // Метрику включила только плашка теста — возвращаем, как было до неё: обычную плашку этот человек ещё не видел
+      if (t && t.ok && t.was !== 'all') { if (t.was) LS.set(K_CONSENT, t.was); else LS.del(K_CONSENT); setTimeout(stopMetrika, 0); }
+      LS.del(K_TESTER);
+      return;
+    }
     if (v && TESTER_RX.test(v) && (!t || t.code !== v.toLowerCase())) LS.set(K_TESTER, { code: v.toLowerCase(), at: Date.now(), ok: false });
   })();
   const onHub = () => !!document.getElementById('nowBlock');
@@ -52,12 +57,14 @@
     b.addEventListener('click', e => {
       const a = e.target.closest('[data-t]');
       if (!a) return;
+      // ответили — код из адреса убираем: после обновления страницы не спросим снова
+      try { const u = new URL(location.href); u.searchParams.delete('tester'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } catch (err) { /* ок */ }
       if (a.dataset.t === 'ok') {
-        LS.set(K_TESTER, Object.assign({}, t, { ok: true }));
+        LS.set(K_TESTER, Object.assign({}, t, { ok: true, was: consent() }));
+        const had = !!ym;
         setConsent('all');
-        const c = document.getElementById('consent');
-        if (c) c.classList.add('hidden');
-      } else LS.del(K_TESTER);
+        if (had) location.reload();   // аналитику разрешили раньше: счётчик уже идёт без кода теста — начинаем заново
+      } else { LS.del(K_TESTER); if (!consent()) setConsent('basic'); }   // отказался здесь — второй раз про Метрику не спрашиваем
       b.remove();
     });
     document.body.appendChild(b);
@@ -123,18 +130,35 @@
   }
 
   /* ---------- аналитика ---------- */
-  let ym = null;
+  /* Ссылки бота помечены &src=bot: запоминаем для Метрики и сразу убираем из адреса — чтобы метка не ушла дальше со ссылкой, которую скопируют */
+  const FROM_BOT = (() => {
+    try {
+      const u = new URL(location.href);
+      if (u.searchParams.get('src') !== 'bot') return false;
+      u.searchParams.delete('src');
+      history.replaceState(history.state, '', u.pathname + u.search + u.hash);
+      return true;
+    } catch (e) { return false; }
+  })();
+  /* Страницу открыл Telegram: после # лежали данные человека. Карточка из ссылки меняет адрес раньше, чем их уберёт tgapp.js,
+     и по «Назад» они вернутся — поэтому помним это с загрузки и ждём, пока tgapp.js заработает (html[data-tg-platform]) */
+  const TG_HASH = /tgWebApp/.test(location.hash);
+  let ym = null, hashWait = 0;
   const metrikaId = () => String((CFG.analytics && CFG.analytics.metrikaId) || '');
   function consent() { return LS.get(K_CONSENT, null); }
   function setConsent(v) {
     const was = consent();
     LS.set(K_CONSENT, v);
-    if (v === 'all') loadMetrika();
+    if (v === 'all') { hashWait = 0; loadMetrika(); }
     else if (was === 'all' || ym) stopMetrika();
   }
+  /* Превью в конструкторе — та же страница в рамке: не посетитель. Чужая рамка (веб-версия Telegram) — посетитель */
+  const ownFrame = () => { try { return window !== window.top && !!window.parent.location.href; } catch (e) { return false; } };
   function loadMetrika() {
     const id = metrikaId();
-    if (!id || ym || consent() !== 'all') return;
+    if (!id || ym || ownFrame() || consent() !== 'all') return;
+    // в Mini App ждём, пока tgapp.js уберёт из адреса данные Telegram; не убрал за 10 с — счётчик не включаем
+    if (/tgWebApp/.test(location.hash) || (TG_HASH && document.documentElement.dataset.tgPlatform === undefined)) { if (++hashWait < 100) setTimeout(loadMetrika, 100); return; }
     window['disableYaCounter' + id] = false;
     /* официальный код счётчика Яндекс Метрики */
     if (!window.ym) (function (m, e, t, r, i, k, a) {
@@ -147,13 +171,20 @@
     // запись экрана — только у тестера, который согласился, и только на главной (в игре и конструкторе — имена и тексты писем)
     const t = tester(), wv = !!(t && t.ok && onHub());
     if (wv) { noKeys(document); new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => n.nodeType === 1 && noKeys(n)))).observe(document.body, { childList: true, subtree: true }); }
-    window.ym(id, 'init', { defer: true, clickmap: true, trackLinks: false, accurateTrackBounce: true, webvisor: wv });
-    // и без текстов из адреса: q — запрос «Что хочется?» (ссылка из бота), t — название списка в ссылке «Позвать»
-    const bare = u => { try { const x = new URL(u); ['q', 't', 'tester'].forEach(k => x.searchParams.delete(k)); x.hash = ''; return x.href; } catch (e) { return ''; } };
-    // Mini App или браузер; у тестера — его код: в Метрике отчёты по каждому, без имён
-    const vp = { tg: document.documentElement.classList.contains('tg') ? 1 : 0 };
-    if (t && t.ok) { vp.tester = t.code; window.ym(id, 'userParams', { tester: t.code, UserID: t.code }); }
-    window.ym(id, 'hit', bare(location.href), { referer: bare(document.referrer), params: vp });
+    // адрес без текстов: q — запрос «Что хочется?» (ссылка из бота), t — название списка в ссылке «Позвать»; после # в Mini App — данные Telegram с именем
+    const bare = u => { try { const x = new URL(u); ['q', 't', 'tester', 'bot'].forEach(k => x.searchParams.delete(k)); x.hash = ''; return x.href; } catch (e) { return ''; } };
+    // Mini App или браузер, из бота или сам; у тестера — его код: в Метрике отчёты по каждому, без имён
+    const tg = document.documentElement.classList.contains('tg'), vp = { tg: tg ? 1 : 0, bot: tg || FROM_BOT ? 1 : 0 };
+    // источник визита — по меткам, которые Метрика понимает сама (отчёт «Мессенджеры»); в адресной строке их нет
+    let page = bare(location.href);
+    if (vp.bot && page && !/[?&]utm_source=/.test(page)) page += (page.includes('?') ? '&' : '?') + 'utm_source=telegram&utm_medium=messenger&utm_campaign=' + (tg ? 'miniapp' : 'bot');
+    // url и referrer — явно: по умолчанию счётчик берёт адрес целиком, вместе с #. Карта кликов шлёт его целиком всегда — выключена
+    window.ym(id, 'init', { defer: true, url: page, referrer: bare(document.referrer), clickmap: false, trackLinks: false, accurateTrackBounce: true, webvisor: wv, sendTitle: false });
+    // код — только параметром визита: ym('userParams') шлёт адрес страницы целиком, вместе с #…
+    if (t && t.ok) vp.tester = t.code;
+    // заголовок — свой: у приглашения в document.title имя того, кого зовут, и название встречи
+    const title = onHub() ? document.title : /create\.html/.test(location.pathname) ? 'Создать приглашение' : 'Приглашение';
+    window.ym(id, 'hit', page, { title, referer: bare(document.referrer), params: vp });
     ym = (...a) => window.ym(id, ...a);
   }
   /* Согласие отозвали: больше ничего не отправляем, отключаем уже загруженный счётчик

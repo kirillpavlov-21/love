@@ -52,7 +52,7 @@ test('check-site: обычный отчёт — прошедшее, истёкш
   const has = rx => assert.ok(r.issues.some(l => rx.test(l)), rx + '\n' + r.out);
   has(/прошедших событий в данных: 1 \(например, ev-old\)/);
   has(/подборки с истёкшим сроком в данных: c-old$/);
-  has(/нет файлов фото: b \(404\)$/);
+  has(/нет файлов фото: b \(assets\/ph\/net\.webp: 404\)$/);
   has(/страницы из sitemap не открываются: moskva\/net\/ \(404\)$/);
   assert.match(r.out, /событий 2, подборок 2, фото 2/);
   assert.ok(!/падает при загрузке|не прочитались/.test(r.out), r.out);

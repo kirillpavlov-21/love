@@ -8,7 +8,7 @@
    песочницы, снаружи туда не передаётся ни одного объекта или функции, граница — только строки: бот зовёт __api(имя, аргументы в JSON)
    и получает JSON-копию ответа. Это защита от ошибок, а не от злого кода: node:vm — не граница безопасности, его можно обойти и добраться
    до process и токена. Поэтому код в assets/*.js и config.js проверяем в PR так же, как код бота, а права самого процесса
-   ограничивает node --permission (bot/README.md, «Закрытый запуск»). */
+   ограничивает node --permission (флаги — bot/test/launch.test.mjs). */
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -57,6 +57,14 @@ const API = `(() => {
     events: (q, c) => P.events(q || {}, c || {}),
     places: (q, c) => P.places(q || {}, c || {}),
     top: c => P.top(c || {}),
+    // на сайте ещё старый pick.js без sift (BOT_DATA=site) — прежнее правило бота
+    sift: (q, found) => {
+      q = q || {}; found = found || [];
+      if (P.sift) return P.sift(q, found);
+      const hit = ['words', 'tags', 'cats', 'kinds', 'ev', 'hints'].some(k => (q[k] || []).length) ? found.filter(r => r.match) : found;
+      if (hit.length || !found.length) return { list: hit, soft: false, note: '' };
+      return (q.chips || []).length || (q.kinds || []).length ? { list: found, soft: true, note: 'Точно под это готовых планов нет' } : { list: [], soft: false, note: '' };
+    },
     indoorPlan: id => P.indoorPlan(plan(id)),
     planById: id => plan(id),
     planStops: id => K.planStops(plan(id)),
@@ -113,6 +121,7 @@ export async function buildCatalog(src) {
       events: (q, c) => J('events', q || {}, c || {}),
       places: (q, c) => J('places', q || {}, c || {}),
       top: c => J('top', c || {}),
+      sift: (q, found) => J('sift', q || {}, found || []),
       indoorPlan: p => J('indoorPlan', idOf(p)),
     },
     K: {

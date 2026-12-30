@@ -24,7 +24,7 @@ say() { printf '\n\033[1m%s\033[0m\n' "$*"; }
 die() { printf '\nОшибка: %s\n' "$*" >&2; exit 1; }
 
 for bin in yc jq zip openssl node npm curl; do
-  command -v "$bin" >/dev/null 2>&1 || die "не найдена программа «$bin» — установи её (см. server/README.md)"
+  command -v "$bin" >/dev/null 2>&1 || die "не найдена программа «$bin» — установи её"
 done
 
 SERVER_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"     # -P: через папку-ссылку password.mjs не узнал бы, что его запустили

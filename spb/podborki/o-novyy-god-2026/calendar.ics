@@ -91,52 +91,6 @@ STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
-UID:ev-spb-gde-zimuet-mukhomor-20261226-20261229@kirillpavlov-21.github.io
-DTSTAMP:20261214T000000Z
-DTSTART;TZID=Europe/Moscow:20261229T120000
-DTEND;TZID=Europe/Moscow:20261229T160000
-SUMMARY:Где зимует мухомор
-LOCATION:Севкабель Порт\, Кожевенная линия\, 40
- Б
-GEO:59.924126;30.240923
-DESCRIPTION:Фестиваль про грибы и зиму у залив
- а: на ярмарку пускают свободно\, на выста
- вку настоящих грибов нужен билет. С 12:00 д
- о 20:00\, 31 декабря до 17:00.\nБилеты и подробно
- сти: https://sevcableport.ru/afisha/novogodnij-festival-gde-zimuet-muho
- mor/\nПозвать друзей — в «Куда идём?»: https://k
- irillpavlov-21.github.io/love/start.html?event=ev-spb-gde-zimuet-mukhomor-
- 20261226&m=date&city=spb
-URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-spb-gde-zimu
- et-mukhomor-20261226&m=date&city=spb
-CATEGORIES:Фестиваль
-STATUS:CONFIRMED
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:ev-spb-chudo-v-butylke-20261228-20261229@kirillpavlov-21.github.io
-DTSTAMP:20261214T000000Z
-DTSTART;TZID=Europe/Moscow:20261229T190000
-DTEND;TZID=Europe/Moscow:20261229T213000
-SUMMARY:Чудо в Бутылке · бесплатно
-LOCATION:Новая Голландия\, наб. Адмиралтейско
- го канала\, 2
-GEO:59.929643;30.289633
-DESCRIPTION:Сорокаминутная музыкальная сказк
- а под открытым небом. Бесплатно\, но толь
- ко по регистрации\, и мест почти не остал
- ось: проверьте перед выходом.\nБесплатно\
- nБилеты и подробности: https://www.newhollandsp.ru/event
- s/new-year/new-year-miracle/\nПозвать друзей — в «Куд
- а идём?»: https://kirillpavlov-21.github.io/love/start.html?event=ev
- -spb-chudo-v-butylke-20261228&m=date&city=spb
-URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-spb-chudo-v-
- butylke-20261228&m=date&city=spb
-CATEGORIES:Спектакль
-STATUS:CONFIRMED
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
 UID:ev-spb-gde-zimuet-mukhomor-20261226-20261230@kirillpavlov-21.github.io
 DTSTAMP:20261214T000000Z
 DTSTART;TZID=Europe/Moscow:20261230T120000
@@ -502,6 +456,29 @@ DESCRIPTION:Балет Чайковского в постановке На
 URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-spb-shchelku
  nchik-mikhaylovskiy-20270106&m=date&city=spb
 CATEGORIES:Спектакль
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ev-spb-gde-zimuet-mukhomor-20261226-20270107@kirillpavlov-21.github.io
+DTSTAMP:20261214T000000Z
+DTSTART;TZID=Europe/Moscow:20270107T120000
+DTEND;TZID=Europe/Moscow:20270107T160000
+SUMMARY:Где зимует мухомор
+LOCATION:Севкабель Порт\, Кожевенная линия\, 40
+ Б
+GEO:59.924126;30.240923
+DESCRIPTION:Фестиваль про грибы и зиму у залив
+ а: на ярмарку пускают свободно\, на выста
+ вку настоящих грибов нужен билет. С 12:00 д
+ о 20:00\, 31 декабря до 17:00.\nБилеты и подробно
+ сти: https://sevcableport.ru/afisha/novogodnij-festival-gde-zimuet-muho
+ mor/\nПозвать друзей — в «Куда идём?»: https://k
+ irillpavlov-21.github.io/love/start.html?event=ev-spb-gde-zimuet-mukhomor-
+ 20261226&m=date&city=spb
+URL:https://kirillpavlov-21.github.io/love/start.html?event=ev-spb-gde-zimu
+ et-mukhomor-20261226&m=date&city=spb
+CATEGORIES:Фестиваль
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT

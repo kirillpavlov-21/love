@@ -1,5 +1,5 @@
 /* HTTP-сервер для своего сервера (VPS), Docker и локальной разработки.
-   Запуск: node server.mjs   (переменные окружения — server/README.md)
+   Запуск: node server.mjs   (переменные окружения читает handler.mjs)
    Тело запроса не больше 8 КБ, чистка просроченных данных — раз в час. */
 import http from 'node:http';
 import { pathToFileURL } from 'node:url';

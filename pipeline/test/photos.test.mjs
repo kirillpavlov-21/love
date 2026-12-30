@@ -144,7 +144,7 @@ async function testJpeg() {
   return sharp(raw, { raw: { width: w, height: h, channels: 3 } }).jpeg({ quality: 80 }).toBuffer();
 }
 
-test('savePhoto: 720 px webp и превью 240×240 во временной папке', async () => {
+test('savePhoto: webp до 1080 px и превью 480×480 во временной папке', async () => {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'kuda-ph-'));
   try {
     const jpg = await testJpeg();
@@ -164,11 +164,31 @@ test('savePhoto: 720 px webp и превью 240×240 во временной п
     assert.equal(calls[0].headers['User-Agent'], UA);
     const big = await sharp(path.join(dir, ph.s)).metadata();
     assert.equal(big.format, 'webp');
-    assert.equal(big.width, 720);
-    assert.equal(big.height, Math.round(853 * 720 / 1280));
+    assert.equal(big.width, 1080);
+    assert.equal(big.height, Math.round(853 * 1080 / 1280));
     const small = await sharp(path.join(dir, ph.t)).metadata();
     assert.equal(small.format, 'webp');
-    assert.deepEqual([small.width, small.height], [240, 240]);
+    assert.deepEqual([small.width, small.height], [480, 480]);
+  } finally { await fs.rm(dir, { recursive: true, force: true }); }
+});
+
+test('savePhoto: широкий крупный снимок — берём 1920 px и кладём вертикальный кадр для колоды; высокому снимку кадр не нужен', async () => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'kuda-ph-'));
+  try {
+    const save = async (id, width, height) => {
+      const img = await sharp({ create: { width, height, channels: 3, background: { r: 190, g: 120, b: 80 } } }).jpeg().toBuffer(), urls = [];
+      const fetchImpl = async url => { urls.push(String(url)); return { ok: true, status: 200, headers: new Map(), arrayBuffer: async () => img.buffer.slice(img.byteOffset, img.byteOffset + img.length) }; };
+      const ph = await savePhoto({ file: id + '.jpg', width: 4000, thumb: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/x.jpg/1280px-x.jpg', artist: 'Tester', license: 'CC0' }, id, dir, { fetchImpl });
+      return { ph, url: urls[0] };
+    };
+    const wide = await save('wide', 1920, 1280);
+    assert.match(wide.url, /\/1920px-x\.jpg$/);
+    assert.equal(wide.ph.d, 'assets/ph/d/wide.webp');
+    const m = await sharp(path.join(dir, wide.ph.d)).metadata();
+    assert.deepEqual([m.width, m.height], [853, 1280]);
+    const tall = await save('tall', 1280, 1920);
+    assert.equal(tall.ph.d, undefined);
+    await assert.rejects(fs.access(path.join(dir, 'assets/ph/d/tall.webp')));
   } finally { await fs.rm(dir, { recursive: true, force: true }); }
 });
 
