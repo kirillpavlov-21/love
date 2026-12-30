@@ -57,6 +57,10 @@ const API = `(() => {
     events: (q, c) => P.events(q || {}, c || {}),
     places: (q, c) => P.places(q || {}, c || {}),
     top: c => P.top(c || {}),
+    day: q => P.moment(q || {}).day,
+    // «31 декабря», если день — в новогодние праздники; зависит ли план от часов работы. На сайте ещё старые файлы — пусто и «да»
+    nyDay: day => (K.nyDay ? K.nyDay(day) : ''),
+    byHours: id => (P.byHours ? P.byHours(plan(id)) : true),
     // на сайте ещё старый pick.js без sift (BOT_DATA=site) — прежнее правило бота
     sift: (q, found) => {
       q = q || {}; found = found || [];
@@ -120,7 +124,7 @@ export async function buildCatalog(src) {
       plans: (q, c) => J('plans', q || {}, Object.assign({}, c, c && c.skip ? { skip: Array.from(c.skip) } : null, c && c.seen ? { seen: Array.from(c.seen) } : null)),
       events: (q, c) => J('events', q || {}, c || {}),
       places: (q, c) => J('places', q || {}, c || {}),
-      top: c => J('top', c || {}),
+      top: c => J('top', c || {}), day: q => J('day', q || {}), nyDay: day => J('nyDay', day), byHours: p => J('byHours', idOf(p)),
       sift: (q, found) => J('sift', q || {}, found || []),
       indoorPlan: p => J('indoorPlan', idOf(p)),
     },

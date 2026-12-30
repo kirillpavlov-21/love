@@ -258,20 +258,23 @@
     return out;
   }
   const hmOf = m => { m = ((m % 1440) + 1440) % 1440; return pad(Math.floor(m / 60)) + ':' + pad(m % 60); };
-  /* Открыто ли место в момент when (мс; по Москве): { open, until, opens, inDays, dayOff, allDay } или null без часов.
-     until — до скольки (при open), opens и inDays — когда откроется (0 — сегодня, 1 — завтра) */
+  /* 31 декабря – 8 января многие работают не по обычным часам, а праздничного расписания у нас нет: в эти дни часы
+     показываем как обычные, а не точные. nyDay('2026-12-31') → '31 декабря', в остальные дни — '' */
+  const nyDay = s => { const m = /^\d{4}-(?:12-(31)|01-0([1-8]))$/.exec(s || ''); return !m ? '' : m[1] ? '31 декабря' : m[2] + ' января'; };
+  /* Открыто ли место в момент when (мс; по Москве): { open, until, opens, inDays, dayOff, allDay, ny, nyOpen } или null без часов.
+     until — до скольки (при open), opens и inDays — когда откроется (0 — сегодня, 1 — завтра); ny — сейчас праздники, nyOpen — в праздники откроется */
   function openState(p, when) {
     const D = p && ohDays(p.oh);
     if (!D) return null;
     const d = new Date((when == null ? Date.now() : +when) + 3 * 3600e3);
-    const wd = d.getUTCDay(), t = d.getUTCHours() * 60 + d.getUTCMinutes();
-    if (D.every(x => x.length === 1 && x[0][0] === 0 && x[0][1] >= 1440)) return { open: true, allDay: true, until: '', dayOff: false };
+    const wd = d.getUTCDay(), t = d.getUTCHours() * 60 + d.getUTCMinutes(), ny = k => !!nyDay(new Date(+d + k * 864e5).toISOString().slice(0, 10));
+    if (D.every(x => x.length === 1 && x[0][0] === 0 && x[0][1] >= 1440)) return { open: true, allDay: true, until: '', dayOff: false, ny: ny(0) };
     const prev = D[(wd + 6) % 7].find(([, b]) => b > 1440 && t + 1440 < b);
     const cur = D[wd].find(([a, b]) => a <= t && t < b);
-    if (prev || cur) return { open: true, until: hmOf((cur || prev)[1]), allDay: false, dayOff: false };
+    if (prev || cur) return { open: true, until: hmOf((cur || prev)[1]), allDay: false, dayOff: false, ny: ny(0) };
     for (let k = 0; k <= 7; k++) {
       const next = D[(wd + k) % 7].filter(([a]) => k > 0 || a > t).sort((x, y) => x[0] - y[0])[0];
-      if (next) return { open: false, opens: hmOf(next[0]), inDays: k, dayOff: !D[wd].length };
+      if (next) return { open: false, opens: hmOf(next[0]), inDays: k, dayOff: !D[wd].length, ny: ny(0), nyOpen: ny(k) };
     }
     return { open: false, opens: '', inDays: -1, dayOff: true };
   }
@@ -280,13 +283,14 @@
     const D = p && ohDays(p.oh), dt = parseYmd(ymdStr);
     return !!(D && dt && !D[dt.getDay()].length);
   }
-  /* «Открыто до 02:00» / «Закрыто · откроется в 11:00» / «Сегодня выходной · откроется завтра в 10:00»; без часов — '' */
+  /* «Открыто до 02:00» / «Закрыто, откроется в 11:00» / «Сегодня выходной, откроется завтра в 10:00»; без часов — ''.
+     В праздники — «Обычно до 02:00» / «Обычно закрыто, откроется в 11:00»; накануне — «Закрыто, обычно откроется завтра в 11:00» */
   function openText(st) {
     if (!st) return '';
-    if (st.open) return st.allDay ? 'Открыто круглосуточно' : `Открыто до ${st.until === '00:00' ? '00:00' : st.until}`;
+    if (st.open) return st.allDay ? 'Открыто круглосуточно' : `${st.ny ? 'Обычно' : 'Открыто'} до ${st.until}`;
     if (!st.opens) return 'Закрыто';
     const when = st.inDays === 0 ? `в ${st.opens}` : st.inDays === 1 ? `завтра в ${st.opens}` : `через ${st.inDays} дн. в ${st.opens}`;
-    return (st.dayOff ? 'Сегодня выходной' : 'Закрыто') + ', откроется ' + when;
+    return (st.ny ? 'Обычно закрыто' : st.dayOff ? 'Сегодня выходной' : 'Закрыто') + (st.nyOpen && !st.ny ? ', обычно откроется ' : ', откроется ') + when;
   }
 
   /* ---------- бронь (A8) ---------- */
@@ -1268,7 +1272,7 @@
 
   window.DateKit = {
     BASE, merge, defaults, diffInvite, encodeInvite, decodeInvite, encodeData, decodeData, readHash, esc, fill, hash,
-    leftText, bookStop, bookText, arriveAt, arriveWhen, telHref, telText, ohDays, openState, closedOn, openText, ymd, parseYmd, addDays, listDates, fmtDay, dayNum, numDay, toMin, fromMin, relaySend, relayRegister, relayTest, shortLink, goRoute, sitePath, toB64url,
+    leftText, bookStop, bookText, arriveAt, arriveWhen, telHref, telText, ohDays, nyDay, openState, closedOn, openText, ymd, parseYmd, addDays, listDates, fmtDay, dayNum, numDay, toMin, fromMin, relaySend, relayRegister, relayTest, shortLink, goRoute, sitePath, toB64url,
     CATS, catVars, catSVG, HEART_D, STAR_D, markD, ICONS, icon, catIcon, MODE_ICON, tgUser, tgLink, calendarLinks,
     MODES, modeOf, kuda, placeById, planById, closedOpt, freeWalk, planStops, catOf, photo, photos, planPhoto, evPhoto, photoCredit, cleanAuthor, HINTS, placeHints, planHints, seasonHints,
     todayMsk, seasonNow, seasonOk, eventById, events, eventDays, sheet, homeRisk, bridgesToday, BRIDGES, LAST_METRO,

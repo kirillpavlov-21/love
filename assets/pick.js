@@ -39,18 +39,18 @@
     now = now == null ? Date.now() : +now;
     const today = ymdOf(now);
     let day = q.day && /^\d{4}-\d{2}-\d{2}$/.test(q.day) ? q.day : today;
+    const wd = wdOf(today), deep = hourOf(now) < 5;
     if (q.day === 'weekend') {
-      const wd = wdOf(today);
       day = wd === 6 || wd === 0 ? today : I() ? I().plusDays(now, (6 - wd + 7) % 7) : today;
     }
     // с детьми и без времени — днём; если уже вечер — завтра днём: зоопарк и музеи закрываются рано
-    const kidDay = q.kids && !q.when && (!q.day || q.day === today);
-    if (kidDay && !q.day && hourOf(now) >= 16 && I()) day = I().plusDays(now, 1);
-    let when = q.when === 'now' ? whenAt(hourOf(now)) : q.when || (day === today ? whenAt(hourOf(now)) : q.day === 'weekend' || q.kids ? 'day' : 'eve');
+    const kidDay = q.kids && !q.when && (!q.day || q.day === today || (q.day === 'weekend' && wd === 6));
+    if (kidDay && q.day !== today && hourOf(now) >= 16 && I()) day = I().plusDays(now, 1);
+    let when = q.when === 'now' ? whenAt(hourOf(now)) : q.when || (day === today && !(q.day === 'weekend' && deep) ? whenAt(hourOf(now)) : q.day === 'weekend' || q.kids ? 'day' : 'eve');
     let ts = atMsk(day, AT[when]);
     if (day === today && (q.when === 'now' || ts < now + 30 * 60e3)) ts = now + 30 * 60e3;
-    // глубокая ночь: «сегодня» уже наступило, а вечер прошёл — подбираем на «сейчас»
-    if (day === today && hourOf(now) < 5) { when = 'late'; ts = now + 30 * 60e3; }
+    // глубокая ночь: «сегодня» уже наступило, а вечер прошёл — подбираем на «сейчас»; «сегодня вечером» и «на выходных» — на них
+    if (day === today && deep && (!q.when || q.when === 'now' || q.when === 'late') && q.day !== 'weekend') { when = 'late'; ts = now + 30 * 60e3; }
     return { when, ts, day, now: q.when === 'now' || (day === today && Math.abs(ts - now) <= 3600e3) };
   }
 
@@ -100,6 +100,14 @@
   const hasTag = (p, t) => (p.tags || []).includes(t);
   // теги-занятия: если назвали, план без них не «подходит» (в отличие от общих «активно», «поговорить», «культура»)
   const SPEC_TAGS = new Set(['rink', 'banya', 'karaoke', 'quest', 'pc', 'spa', 'brunch', 'dog']);
+  /* «Поговорить»: метка стоит только у нескольких свиданий, а друзьям и подругам подходят и обычные тихие планы —
+     есть где сесть (кофейня, ресторан), остальное — прогулка, книжный или музей, без громких и зрелищных мест */
+  const LOUD_RX = / (?:фуд[а-я]*|рынок|столов|бар|гастробар|паб|клуб|караоке|кальян|лаунж|театр|кино|кинотеатр|концерт|цирк|филармони|стендап|квест|иммерсивн|шоу|танц|игр)/;
+  // «матча» — чай, если не «после матча»; «станция» — не «танцы»
+  const LOUD_WHY = /матч(?![аеиу])|(?:до|после|под) матча|футбол|хоккей|стадион|забегал|жив(?:ая|ой|ую) музык|спектакл|шоу|(?:^|[^а-я])танц|вечеринк|диджей|\d{3} мест/i;
+  const calm = (p, st) => { const c = x => K().catOf(x);
+    return st.some(x => c(x) === 'coffee' || c(x) === 'food') && st.every(x => ['coffee', 'food', 'walk', 'books', 'culture'].includes(c(x)) && !LOUD_RX.test(kindOf(x)))
+      && !LOUD_RX.test(norm(p.title)) && !LOUD_WHY.test([p.why].concat(st.map(x => x.note)).join(' ')) && !['active', 'late', 'party'].some(t => hasTag(p, t)); };
   const planPrice = st => (st.length ? Math.max(...st.map(p => p.price || 1)) : 1);
   /* Занятие, названное в запросе («тир», «настолки»): начало слова в типе, названии или описании места и в названии плана.
      Без границы слова «тир» находился в «квар-тир-е», а «насто» — в «настоящем» */
@@ -202,6 +210,16 @@
     });
     return { closed, until, known };
   }
+  /* «Открыто до 23:00», а 31 декабря – 8 января — «обычно до 23:00»: праздничных часов мы не знаем. День — тот же, что у общей
+     строки «часы могут отличаться». Без nyDay — shared.js прошлой версии: бот качает файлы сайта по одному */
+  const tillWhy = (until, mo) => (K().nyDay && K().nyDay(mo.day) ? 'обычно до ' : 'открыто до ') + until;
+  /* Новогодняя ночь и 1 января: кафе и музеи чаще всего закрыты или заняты под банкеты — надёжнее то, что от часов не зависит */
+  const nyNight = mo => (/-12-31$/.test(mo.day) && mo.when !== 'day') || /-01-01$/.test(mo.day);
+  // парк с билетом и дворец (freeWalk знает их) — по часам; «круглосуточно» у квартала — это про двор, а не про его бары и магазины
+  const openWalk = x => K().catOf(x) === 'walk' && K().freeWalk(x);
+  const anyHour = x => { const o = K().openState(x); return o ? !!o.allDay && !/квартал|дизайн-завод/i.test(x.kind || '') : openWalk(x); };
+  /* Нужно ли предупреждение «часы могут отличаться»: набережной и двору без часов — нет, а круглосуточный бар на праздник тоже может закрыться */
+  const byHours = p => !!p && (p.stops ? K().planStops(p) : [p]).some(x => !openWalk(x) || !!K().openState(x));
   /* «01:00» позже «23:00»: время после полуночи считаем как +24 часа */
   const cmpUntil = (a, b) => { const m = t => { const [h, mm] = t.split(':').map(Number); return (h < 6 ? h + 24 : h) * 60 + mm; }; return m(a) - m(b); };
 
@@ -218,8 +236,14 @@
     const any = !q.mode && !!ctx.anyMode;
     /* «Посидеть с подругами», «поболтать с другом» словами: свои планы — первыми, но тихое кафе из других режимов тоже годится */
     const wide = !!(q.text && q.mode && q.mode !== 'date');
+    const crowd = !!(q.solo || q.kids || q.family || q.group);
+    /* Компанию выбрали кнопкой («Друзья», «Подруги»), а в запросе не назвали: свои планы, где есть всё, что просили, — первыми,
+       за ними остальные. Частичное совпадение своих не обгоняет: на «театр» — театр, а не музей с пивом */
+    const chosen = any && !crowd && !!q.text && (mode !== 'date' || !!ctx.own);   // «Вдвоём» — ещё и режим по умолчанию: own — его выбрали сами
+    // показанный план не возвращается под видом двойника из другого режима с тем же названием
+    const skipT = new Set([...(ctx.skip || [])].map(id => k.planById(id)).filter(Boolean).map(p => norm(p.title)));
     const pool = (ctx.plans || D.scenarios.filter(s => s && (any || wide || s.mode === mode) && Array.isArray(s.stops) && s.stops.length &&
-      s.stops.every(id => k.placeById(id)) && k.seasonOk(s) && k.cityOf(s) === city)).filter(s => !(ctx.skip && ctx.skip.has(s.id)));
+      s.stops.every(id => k.placeById(id)) && k.seasonOk(s) && k.cityOf(s) === city)).filter(s => !(ctx.skip && ctx.skip.has(s.id)) && !skipT.has(norm(s.title)));
     const genreRx = (q.ev || []).map(g => GENRE_KIND[g]).filter(Boolean);
     // непогода в день встречи: ctx.wetOn(день) — по прогнозу (главная), иначе ctx.wet — только на сегодня
     const wet = !!q.indoor || (typeof ctx.wetOn === 'function' ? !!ctx.wetOn(mo.day) : !!ctx.wet && mo.day === today);
@@ -237,24 +261,26 @@
       // spec — конкретное занятие (падел, каток, баня, караоке, компы…): «подходит» только план, где оно есть, а не любой «активный»
       let want = 0, got = 0, matched = !words.length, strong = matched, specWant = 0, specGot = 0;
       const hints = k.planHints(p), price = planPrice(st), one = !!(q.solo || q.kids || q.family || q.group) || (q.mode || p.mode || mode) !== 'date', priceMode = one ? 'one' : p.mode || mode;
-      let s = WHEN_W[mo.when][p.when] || 0;
+      const fit = WHEN_W[mo.when][p.when] || 0;
+      let s = fit;
+      if (fit > 0 && nyNight(mo) && st.every(anyHour) && !(mo.when === 'day' && st.every(openWalk))) s += 2;
       const who = forWho(q, p, st);
       s += who.s;
       if (who.good) add('🧸', 'интересно детям', 4);
       // «на закате» после заката — уже темно: снимаем бонус вечера и штрафуем (закат по месяцам, Москва и Петербург)
-      if (p.when === 'закат' && hourOf(mo.ts) > sunsetAt(city, mo.ts) + 0.25) s -= 3 + Math.max(0, s);
-      const own = !!(q.solo || q.kids || q.family || q.group);
-      if (any && p.mode === mode && !own) s += 2;
+      const dusk = p.when === 'закат' && hourOf(mo.ts) > sunsetAt(city, mo.ts) + 0.25;
+      if (dusk) s -= 3 + Math.max(0, s);
+      if (any && p.mode === mode && !crowd) s += 2;
       if (wide && p.mode !== mode) { s -= 3; if (p.mode === 'date' && TWO_RX.test(norm(p.title + ' ' + (p.why || '')))) s -= 4; }
       // «с кем» и «чем заняться» не сказали — компьютерные клубы и бани не навязываем
-      if (mode !== 'guys' && !own && ['pc', 'banya'].some(t => hasTag(p, t) && !(q.tags || []).includes(t))) s -= any && p.mode === mode ? 1 : 2.5;
+      if (mode !== 'guys' && !crowd && ['pc', 'banya'].some(t => hasTag(p, t) && !(q.tags || []).includes(t))) s -= any && p.mode === mode ? 1 : 2.5;
       // жанр афиши в запросе («стендап», «театр») — планы с таким местом
       genreRx.forEach(([r, e, t]) => { want++; if (st.some(x => r.test(x.kind || '') || r.test(x.name || ''))) { got++; s += 3; add(e, t, 3); } });
       if (mo.when === 'late' && hasTag(p, 'late')) s += 2;
       // часы работы на момент встречи
       const oa = openAt(st, mo.ts);
       if (oa.closed) s -= 7;
-      else if (oa.known) { s += 0.4 * oa.known / st.length; if (mo.now && oa.until) add('🕐', 'открыто до ' + oa.until, 5); }
+      else if (oa.known) { s += 0.4 * oa.known / st.length; if (mo.now && oa.until) add('🕐', tillWhy(oa.until, mo), 5); }
       // погода
       if (wet) {
         if (indoorPlan(p)) { s += q.indoor ? 3 : 1.5; add('☔', 'всё под крышей', q.indoor ? 4 : 3); } else s -= q.indoor ? 5 : 2;
@@ -284,8 +310,8 @@
       // настроение: теги и подсказки
       (q.tags || []).forEach(t => {
         want++;
-        const ok = hasTag(p, t) || hints.includes(t) || (t === 'late' && p.when === 'ночь');
-        if (ok) { got++; s += 3; if (TAG_WHY[t]) add(...TAG_WHY[t], 3); }
+        const tagged = hasTag(p, t) || hints.includes(t), ok = tagged || (t === 'late' && p.when === 'ночь') || (t === 'talk' && calm(p, st));
+        if (ok) { got++; s += tagged || t !== 'talk' ? 3 : 2; if (TAG_WHY[t]) add(...TAG_WHY[t], 3); }
         if (SPEC_TAGS.has(t)) { specWant++; if (ok) { specGot++; s += 1; } }
       });
       (q.hints || []).forEach(h => { want++; if (hints.includes(h)) { got++; s += 3; if (TAG_WHY[h]) add(...TAG_WHY[h], 3); } });
@@ -296,12 +322,14 @@
       (q.kinds || []).forEach(w => { want++; specWant++; const strong = st.some(x => kindHit(kindOf(x), w)) || kindHit(norm(p.title), w); if (strong || (w !== 'кино' && st.some(x => kindHit(noteOf(x), w)))) { got++; specGot++; s += strong ? 6 : 2.5; } });
       if (want && !got) s -= 3;
       if (q.romantic && (hasTag(p, 'view') || hints.includes('view') || hints.includes('scenic'))) { s += 1.5; add('✨', 'красиво', 2); }
-      if (q.fresh) { if (st.some(x => isNew(x, today)) || isNew(p, today)) { s += 3; add('✨', 'новое', 3); } else s -= 1; }
+      const fresh = st.some(x => isNew(x, today)) || isNew(p, today);
+      if (q.fresh) { if (fresh) { s += 3; add('✨', 'новое', 3); } else s -= 1; }
       if (q.free) s += st.every(k.freeWalk) ? 5 : -2.5;
       // «надоели рестораны», «не хочу в бар»: план с таким местом — ниже
+      let barred = false;
       (q.not || []).forEach(c => {
         const has = c === 'kino' ? st.some(x => /кино/i.test(x.kind || '')) : c === 'party' ? st.some(x => GENRE_KIND.party[0].test(x.kind || '')) : c === 'pc' || c === 'quest' ? hasTag(p, c) : st.some(x => k.catOf(x) === c);
-        if (has) s -= 5;
+        if (has) { s -= 5; barred = true; }
       });
       // день рождения компанией: караоке, квест, баня, ночь — выше
       if (q.bday && p.mode !== 'date' && ['karaoke', 'quest', 'banya', 'late', 'active', 'pc'].some(t => hasTag(p, t))) { s += 1.5; add('🎂', 'для дня рождения', 2); }
@@ -358,7 +386,10 @@
       // rest — всё, кроме незнакомых слов, сошлось; topic — и слова тоже
       const rest = who.ok && (!want || got > 0) && (!specWant || specGot > 0), topic = rest && matched;
       // known — то, что назвали словом, в плане есть, даже если остальное не сошлось
-      return { plan: p, strong, known: words.length ? matched : specGot > 0, score: s, why: tidy(why), closed: oa.closed ? oa.closed.p.name : '', one, good: who.good, fits: who.ok, topic, rest: rest && !(bud && price > bud), match: topic && !(bud && price > bud) && !(q.free && !st.every(k.freeWalk)), i: idx, min };
+      const mine = chosen && p.mode === mode && topic && strong && got >= want && specGot >= specWant && !oa.closed && !barred
+        && !dusk && (fit > 0 || ((!q.when || q.when === 'now') && mo.when === 'day' && fit > -2)) && !(q.fresh && !fresh) && !(q.premium && price < 3)
+        && !(q.okr && !st.some(x => x.okr === q.okr)) && !(q.indoor && !indoorPlan(p));
+      return { plan: p, strong, mine, known: words.length ? matched : specGot > 0, score: s, why: tidy(why), closed: oa.closed ? oa.closed.p.name : '', one, good: who.good, fits: who.ok, topic, rest: rest && !(bud && price > bud), match: topic && !(bud && price > bud) && !(q.free && !st.every(k.freeWalk)), i: idx, min };
     }).filter(Boolean).sort((a, b) => (b.score - a.score) || a.i - b.i);
     const asked = !!(q.station || q.near);
     const close = asked ? scored.filter(x => x.min == null || x.min <= NEAR_MIN) : scored;
@@ -366,8 +397,8 @@
     if (!specific(q)) return pickTop(base, lim, ctx.diverse !== false, keys);
     // назвали что-то конкретное — сначала точные (само место, за ним — упоминание в описании), потом всё ближе и ближе (те же ступени, что в sift): лимит не отрежет подходящее,
     // а «без общих остановок» не выкинет десять катков ради одного
-    const tier = x => (x.match ? (x.strong && !x.closed ? 0 : 1) : x.topic ? 2 : x.rest ? 3 : x.fits ? 4 : 5), out = [], known = scored.some(x => x.known);
-    for (let n = 0; n < 6 && out.length < lim; n++) out.push(...pickTop(base.filter(x => tier(x) === n), lim - out.length, ctx.diverse !== false, keys));
+    const tier = x => (x.match ? (x.mine ? 0 : x.strong && !x.closed ? 1 : 2) : x.topic ? 3 : x.rest ? 4 : x.fits ? 5 : 6), out = [], known = scored.some(x => x.known);
+    for (let n = 0; n < 7 && out.length < lim; n++) out.push(...pickTop(base.filter(x => tier(x) === n), lim - out.length, ctx.diverse !== false, keys));
     out.forEach(x => { x.known = known; });
     return out;
   }
@@ -375,6 +406,8 @@
      → { list, soft, note } — note говорит честно, чего не нашлось. Одно правило для сайта и бота */
   const specific = q => !!((q.words || []).length || (q.tags || []).length || (q.cats || []).length || (q.kinds || []).length || (q.ev || []).length || (q.hints || []).length || q.free || q.kids || q.family);
   function sift(q, found) {
+    // у свидания и у друзей бывает план с одним названием («Гараж и Нескучный сад») — показываем один
+    found = uniq(found, r => norm(r.plan.title));
     const list = specific(q) ? found.filter(r => r.match) : found;
     if (list.length || !found.length) return { list, soft: false, note: '' };
     const near = found.filter(r => r.topic), about = q.about ? `По ${/ /.test(q.about) ? 'словам' : 'слову'} «${q.about}» ` : '';
@@ -467,8 +500,10 @@
     }).filter(Boolean).sort((a, b) => (b.score - a.score) || a.i - b.i);
     // спросили про жанр или назвали что-то словами — только то, что подходит; иначе — без явно неподходящего
     const strict = (q.ev || []).length || words.length || q.free || (q.tags || []).length || (q.cats || []).length || (q.kinds || []).length || q.kids;
-    return scored.filter(x => x.score > (strict ? 0 : -2)).slice(0, ctx.limit || 2);
+    // один и тот же показ бывает в афише дважды (площадку назвали по-разному) — оставляем один
+    return uniq(scored.filter(x => x.score > (strict ? 0 : -2)), x => [norm(x.ev.title), x.day, x.ev.long ? '' : x.ev.time || ''].join('|')).slice(0, ctx.limit || 2);
   }
+  const uniq = (list, key) => { const was = new Set(); return list.filter(x => { const k = key(x); return !was.has(k) && was.add(k); }); };
   const dayLine = (day, e, today) => {
     const t = e.time && !e.long ? ' в ' + e.time : '';
     if (e.long && day === today) return 'идёт сейчас';
@@ -478,7 +513,7 @@
   /* ---------- «Топ дня» и «Топ недели»: вместо длинных списков — короткий выбор ----------
      Отбор одинаковый для всех в этот день, без выдуманной «популярности»: события недели с баллами за жанр (концерты, стендап,
      фестивали — выше), доступную цену и время; планы режима — как в подборке «Куда пойти» (погода, часы работы), с фото и новые — выше.
-     Не больше двух событий одного жанра. Интересы человека (ctx.interest — исполнители из просмотренной афиши) и вкус поднимают
+     Не больше двух событий одного жанра, один спектакль или концерт — один раз, даже если показов несколько. Интересы человека (ctx.interest — исполнители из просмотренной афиши) и вкус поднимают
      своё, но основа общая. Разброс внутри дня стабильный: тот же топ весь день у всех.
      → { day: элемент | null, week: [элементы] }, элемент — { kind: 'event', ev, day, why } или { kind: 'plan', plan, why } */
   const TOP_CAT = { concert: 3, standup: 2.5, festival: 3, party: 2.5, show: 2, exhibition: 2, theatre: 1.5, sport: 1.5, football: 1.5, lecture: 1 };
@@ -512,7 +547,7 @@
     const ev0 = evs.find(x => x.day === today && x.score >= 3.5);
     const day = ev0 || pls[0] || evs[0] || null;
     const per = day && day.kind === 'event' ? { [day.ev.cat]: 1 } : {};
-    const ew = evs.filter(x => x !== day && (per[x.ev.cat] = (per[x.ev.cat] || 0) + 1) <= 2).slice(0, 4);
+    const ew = uniq((day && day.kind === 'event' ? [day] : []).concat(evs), x => norm(x.ev.title)).filter(x => x !== day && (per[x.ev.cat] = (per[x.ev.cat] || 0) + 1) <= 2).slice(0, 4);
     const pw = pls.filter(x => x !== day).slice(0, 3), week = [];
     // вперемешку: событие, план, событие, событие, план…
     [ew[0], pw[0], ew[1], ew[2], pw[1], ew[3], pw[2]].forEach(x => { if (x) week.push(x); });
@@ -544,7 +579,7 @@
       if (!rel && !(pt && !words.length && !(q.cats || []).length)) return null;
       if (pt && p.lat != null) { const d = k.distM(pt, p); s += Math.max(-5, 4 - d / 600); add('📍', distWhy(d, q.station ? 'от м.' + NB + q.station.name : 'от тебя'), 3); }
       const o = k.openState(p, mo.ts), left = leftOpen(o, mo.ts);
-      if (o) { if (o.open && !(left != null && left < MIN_OPEN)) { s += 1; if (mo.now && o.until) add('🕐', 'открыто до ' + o.until, 4); } else s -= 2.5; }
+      if (o) { if (o.open && !(left != null && left < MIN_OPEN)) { s += 1; if (mo.now && o.until) add('🕐', tillWhy(o.until, mo), 4); } else s -= 2.5; }
       if (q.bud && (p.price || 1) > q.bud) s -= 2 * ((p.price || 1) - q.bud);
       if (!named && (q.kids || q.family) && !forWho(q, { title: '', tags: [] }, [p]).ok) return null;
       if (q.indoor && !indoorPlace(p)) s -= 2;
@@ -554,5 +589,5 @@
     return out.slice(0, ctx.limit || 4);
   }
 
-  window.KudaPick = { plans, sift, specific, events, places, top, moment, indoorPlace, indoorPlan, whenAt, TAG_WHY };
+  window.KudaPick = { plans, sift, specific, events, places, top, moment, indoorPlace, indoorPlan, byHours, whenAt, TAG_WHY };
 })();

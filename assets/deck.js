@@ -53,12 +53,11 @@
     : e.end === day ? 'последний день' : 'до ' + new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long' }).format(K.parseYmd(e.end)));
   /* ранг → 0…2: оценки мест, маршрутов и событий в разных шкалах — сравниваем места в своём списке */
   const byRank = list => list.map((x, i) => Object.assign(x, { base: 2 - 2 * i / Math.max(1, list.length) }));
-  const mskHour = () => new Date(Date.now() + 3 * 3600e3).getUTCHours();
 
   /* ---------- намерение: с кем и когда ---------- */
   const hubMode = () => (H() ? H().mode() : 'date');
-  let intent = SS.get('kuda-deck-intent', null);
-  if (!intent || !WHO.some(w => w[0] === intent.who) || !WHEN.some(w => w[0] === intent.when)) intent = { who: hubMode(), when: mskHour() < 17 ? 'eve' : 'now' };
+  // выбор помнит вкладка, читает и проверяет его hub.js: лента под панелью подбирает на то же
+  const intent = H() && H().panel ? H().panel() : { who: 'date', when: 'now' };
   const saveIntent = () => SS.set('kuda-deck-intent', intent);
 
   /* ---------- факты карточки: что это, где, сколько стоит и одна причина ---------- */
@@ -71,7 +70,7 @@
     const d = pt && p.lat != null ? K.distM(pt, p) : Infinity;
     if (d < 1800) return `${Math.max(1, Math.round(d * 1.3 / 75))} мин пешком${pt.name ? ' от м. ' + pt.name : ''}`;
     const o = K.openState(p, ts);
-    return o && o.open ? (o.allDay ? 'открыто круглосуточно' : o.until ? 'открыто до ' + o.until : '') : '';
+    return o && o.open ? (o.allDay ? 'открыто круглосуточно' : (o.ny ? 'обычно до ' : 'открыто до ') + o.until) : '';
   }
   /* причина у маршрута — из подбора (assets/pick.js), кроме цены и даты: они уже в фактах */
   const planWhy = r => (r.why || []).map(w => w.t).find(t => t && !/^≈|₽/.test(t)) || '';
@@ -271,7 +270,8 @@
   }
 
   function renderResult() {
-    const liked = wantItems(game.liked, safe(() => PK().moment(whenQ(H() ? H().city() : K.city())).day, '')), best = todayPick(liked, intent.when === 'wknd' || intent.when === 'tom');
+    const day = safe(() => PK().moment(whenQ(H() ? H().city() : K.city())).day, ''), ny = K.nyDay ? K.nyDay(day) : '';
+    const liked = wantItems(game.liked, day), best = todayPick(liked, intent.when === 'wknd' || intent.when === 'tom');
     const pick = best.length ? best : liked.slice(0, 3);
     const title = !pick.length ? 'Ничего не зацепило' : { wknd: 'На выходных сюда', tom: 'Завтра сюда' }[intent.when] || 'Сегодня сюда';
     // одному звать некого — сразу маршрут; компании — приглашение с тем, что понравилось (до шести)
@@ -281,6 +281,7 @@
     game.el.innerHTML = `<div class="dkg dkg-res">
       <div class="dkg-top"><button type="button" class="dkg-x" data-g="close" aria-label="Закрыть подбор">${ic('x')}</button></div>
       <div class="dkg-body"><h2 class="dkg-h" tabindex="-1">${title}</h2>
+        ${pick.length && ny ? `<p class="dkg-sub">${ny} часы работы могут отличаться, проверь перед выходом</p>` : ''}
         ${pick.length ? rowHtml(pick[0], true) + (pick.length > 1 ? `<p class="dkg-sub">Если не выйдет</p>${pick.slice(1).map(x => rowHtml(x)).join('')}` : '')
           : `<p class="dkg-none">Поменяй «с кем» или «когда» или полистай ещё: отказы уже учтены.</p>`}
       </div>
@@ -345,13 +346,14 @@
 
   root.addEventListener('click', e => {
     const w = e.target.closest('[data-who]'), t = e.target.closest('[data-when]'), b = e.target.closest('[data-dk]');
-    if (w) {
-      intent.who = w.dataset.who; saveIntent();
-      // «Вдвоём / С друзьями / С подругами» — это режимы главной: переключаем и их (ниже лента под тот же повод)
-      if (intent.who !== 'solo' && intent.who !== hubMode()) H().setMode(intent.who);
-      renderPanel();
-    } else if (t) { intent.when = t.dataset.when; saveIntent(); renderPanel(); }
-    else if (b && b.dataset.dk === 'play') openGame();
+    if (w || t) {
+      if (w) intent.who = w.dataset.who; else { intent.when = t.dataset.when; intent.set = true; }
+      // «Вдвоём / Друзья / Подруги» — это режимы главной; лента ниже — под тех же людей и то же время
+      if (H().setPanel) H().setPanel(intent); else renderPanel();   // сохранит и перерисует панель событие kuda-mode или kuda-panel
+      // панель перерисована — фокус клавиатуры возвращаем на нажатую кнопку
+      const f = root.querySelector(w ? `[data-who="${intent.who}"]` : `[data-when="${intent.when}"]`);
+      if (f) f.focus({ preventScroll: true });
+    } else if (b && b.dataset.dk === 'play') openGame();
     else if (b && b.dataset.dk === 'want') openWant();
   });
 
@@ -418,7 +420,7 @@
   }
 
   // смена повода сверху — «с кем» в панели тоже («Один» остаётся, пока не выбрали повод)
-  document.addEventListener('kuda-mode', () => { if (intent.who !== hubMode()) { intent.who = hubMode(); saveIntent(); } renderPanel(); });
+  ['kuda-mode', 'kuda-panel'].forEach(ev => document.addEventListener(ev, () => { Object.assign(intent, H().panel ? H().panel() : null); saveIntent(); renderPanel(); }));
   document.addEventListener('kuda-city', () => { built = ''; renderPanel(); });
   // «Назад» в браузере закрывает игру; шторка карточки поверх игры живёт в своей записи истории
   window.addEventListener('popstate', () => {

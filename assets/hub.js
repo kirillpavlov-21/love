@@ -676,7 +676,7 @@
 
   /* ---------- список мест ---------- */
   /* Часы работы (поле oh): строка в карточке и короткий бейдж в списке; без часов — пусто, как раньше */
-  const ohBadge = p => { const st = safe(() => K.openState(p), null); return !st ? '' : st.open ? `<span class="oh on">${st.allDay ? 'круглосуточно' : 'до ' + esc(st.until)}</span>` : '<span class="oh off">закрыто</span>'; };
+  const ohBadge = p => { const st = safe(() => K.openState(p), null); return !st ? '' : st.open ? `<span class="oh on">${st.allDay ? 'круглосуточно' : (st.ny ? 'обычно до ' : 'до ') + esc(st.until)}</span>` : `<span class="oh off">${st.ny ? 'обычно закрыто' : 'закрыто'}</span>`; };
   /* В плане у закрытого места важно, когда оно откроется */
   const ohFact = p => { const st = safe(() => K.openState(p), null), t = st && !st.open ? K.openText(st) : ''; return t ? `<span class="oh off">${esc(t.charAt(0).toLowerCase() + t.slice(1))}</span>` : ohBadge(p); };
   const isoWk = ms => { const d = new Date(ms + 3 * 3600e3); const wd = d.getUTCDay() || 7; d.setUTCDate(d.getUTCDate() + 4 - wd); const y = d.getUTCFullYear(); return y + '-W' + String(Math.ceil(((d - Date.UTC(y, 0, 1)) / 864e5 + 1) / 7)).padStart(2, '0'); };
@@ -816,8 +816,8 @@
   }
 
   /* Низ карточки места и плана: сколько стоит и одно действие — закреплены, видны на любой глубине */
-  const sheetCta = (price, href) => { const [, sum, per] = /^(.*?)(?: (на (?:двоих|человека)))?$/.exec(price);
-    return `<div class="sheet-cta"><span><b>${esc(sum)}</b>${per ? ` <small>${esc(per)}</small>` : ''}</span><a class="btn primary" data-act="create" href="${href}">${HERO[mode].call}</a></div>`; };
+  const sheetCta = (price, href, m) => { const [, sum, per] = /^(.*?)(?: (на (?:двоих|человека)))?$/.exec(price);
+    return `<div class="sheet-cta"><span><b>${esc(sum)}</b>${per ? ` <small>${esc(per)}</small>` : ''}</span><a class="btn primary" data-act="create" href="${href}">${(HERO[m] || HERO[mode]).call}</a></div>`; };
 
   /* ---------- карточка места ----------
      .sheet-slot — места для блоков, которые добавляются отдельно: data-slot="rating" (оценка под заголовком),
@@ -829,7 +829,7 @@
       `<button type="button" class="chip" data-open-col="${esc(c.id)}">${esc(c.title)}</button>`).join('')}</div>` : ''; };
   /* Факты места парами «подпись — значение»: глаз находит часы или адрес, не читая остальное */
   const specs = p => { const st = safe(() => K.openState(p), null);
-    const rows = [st ? ['Часы', `<span class="${st.open ? 'on' : 'off'}">${esc(K.openText(st))}</span>`] : null,
+    const rows = [st ? ['Часы', `<span class="${st.open ? 'on' : 'off'}">${esc(K.openText(st))}</span>${st.ny || st.nyOpen ? '<span class="muted">В праздники может быть иначе</span>' : ''}`] : null,
       p.metro ? [K.isMetro(p.metro) ? 'Метро' : 'Станция', K.isMetro(p.metro) ? metroFact(p) : esc(p.metro.replace(/\s*\((?:ж\/д|МЦД[^)]*)\)$/, ''))] : null,
       p.addr ? ['Адрес', esc(p.addr)] : null, ['Отзывы', yaLink(p, 'Яндекс Карты')]].filter(Boolean);
     return `<dl class="specs">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`; };
@@ -974,9 +974,10 @@
     // «план» из одного места каталога (p-<id>) — это просто карточка места
     if (plan.single) return openPlace(plan.stops[0], so);
     opened.add(plan.id);
-    // план другого города — в его городе, другого режима (например, по ссылке из чужого режима) — в его режиме, чтобы кнопки совпадали
+    // план другого города — в его городе, другого режима (например, по ссылке из чужого режима) — в его режиме, чтобы кнопки совпадали;
+    // открыли из ленты — «с кем» не трогаем: иначе у «Друзей» после чужого плана лента перестроится под «Вдвоём»
     ensureCity(K.cityOf(plan));
-    if (plan.mode && plan.mode !== mode && ORDER.includes(plan.mode)) setMode(plan.mode);
+    if (!(so && so.src === 'now') && plan.mode && plan.mode !== mode && ORDER.includes(plan.mode)) setMode(plan.mode, panel.who === 'solo');
     const { st, legs, price } = planMeta(plan);
     if (!st.length) return false;
     const shown = new Set();
@@ -1001,6 +1002,7 @@
       <div class="ttl-row"><h3>${esc(plan.title)}</h3>${favBtn('plan:' + plan.id)}</div>
       <div class="sheet-slot" data-slot="rating">${ratingLine('plan', plan.id)}</div>
       <p class="why">${esc(plan.why)}</p>
+      ${nyHtml(nyDay(todayYmd) ? todayYmd : (so && so.day) || nowMoment().day, [plan])}
       ${homeRiskHtml(plan, st)}
       <div class="itin">${parts}</div>
       <div class="sheet-actions">
@@ -1011,7 +1013,7 @@
         ${cardBtns('plan', plan.id)}
       </div>
       ${reportBox('plan', plan.id, plan.title)}
-      ${sheetCta(estText(price, st.every(freeWalk), plan.mode), createUrl(mode, plan.id))}`, Object.assign({ kind: 'plan', id: plan.id, url: sheetUrl('plan=' + encodeURIComponent(plan.id)) }, so));
+      ${sheetCta(estText(price, st.every(freeWalk), plan.mode), createUrl(mode, plan.id), plan.mode)}`, Object.assign({ kind: 'plan', id: plan.id, url: sheetUrl('plan=' + encodeURIComponent(plan.id)) }, so));
     T.ev('open_plan', { kind: 'plan', id: plan.id, mode, src: (so && so.src) || undefined });
     return true;
   }
@@ -1028,9 +1030,11 @@
     // модули страницы (афиша и др.) подстраиваются под режим по этому событию
     try { document.dispatchEvent(new CustomEvent('kuda-mode', { detail: { mode } })); } catch (e) { /* старый браузер */ }
   }
-  function setMode(m) {
+  /* solo — «Один» в панели остаётся: открыли карточку плана другого повода, а подбираем по-прежнему одному */
+  function setMode(m, solo) {
     if (!ORDER.includes(m) || m === mode) return;
-    mode = m;
+    mode = panel.mode = m;
+    if (!solo) panel.who = m;
     flt = 'all'; climit = CSTEP;
     try { localStorage.setItem('kuda-mode', mode); } catch (err) { /* ок */ }
     if (pcat === 'first' && mode !== 'date') pcat = 'all';
@@ -1763,7 +1767,7 @@
     T.ev('quiz_done', { mode: q.who, v: [q.bud || 'any', q.when, q.where].join('|') });
     // результат — на странице, над готовыми планами: карточки открываются и закрываются, а подборка остаётся
     closeSheet(() => {
-      if (q.who !== mode) setMode(q.who);
+      if (q.who !== panel.who) setPanel({ who: q.who });
       quizRes = res;
       renderQuizRes();
       const box = $('#quizRes'), h = $('#qrTitle');
@@ -1798,6 +1802,7 @@
       <div class="qr-head"><h3 id="qrTitle" tabindex="-1">Подобрали для тебя</h3>
         <button type="button" class="qr-x" data-q-close aria-label="Скрыть подборку">${I('x')}</button></div>
       <p class="qr-sum">${esc(sum)}</p>
+      ${PK ? nyHtml(PK.moment(quizIntent(q)).day, plans) : ''}
       ${plans.length ? `<div class="qr-list">${plans.map(qrPlan).join('')}</div>` : '<p class="pl-empty">Под такие ответы планов не нашлось — попробуй другой бюджет или время.</p>'}
       ${events.length ? `<h3 class="qr-k">${evHead}</h3><div class="qr-list">${events.map(qrEvent).join('')}</div>` : ''}
       <div class="qr-foot">${total > plans.length ? `<button type="button" class="btn ghost" data-q-all>Все подходящие</button>` : ''}<button type="button" class="btn ghost" data-q-again>${I('redo')}Заново</button></div>`;
@@ -1821,7 +1826,7 @@
     const ev = t.closest('[data-open-event]');
     if (ev) { openEvent(ev.dataset.openEvent); return; }
     const p = t.closest('[data-plan]');
-    if (p) openPlan(p.dataset.plan);
+    if (p) openPlan(p.dataset.plan, PK && quizRes ? { day: PK.moment(quizIntent(quizRes.q)).day } : null);
   });
   const qzBtn = $('#quiz');
   if (qzBtn) qzBtn.onclick = () => openQuiz();
@@ -1878,7 +1883,7 @@
   /* Подходящие планы под запрос: названо что-то конкретное — только те, где это есть */
   const askSkip = () => new Set((T.noList ? T.noList('plan') : []).concat(T.beenList ? T.beenList('plan') : []));
   function askCount(text) {
-    const q = IN.parse(text, { city }), got = PK.sift(q, safe(() => PK.plans(q, pickCtx({ limit: 60, skip: askSkip(), anyMode: !q.mode })), []));
+    const q = withPanel(IN.parse(text, { city })), got = PK.sift(q, safe(() => PK.plans(q, pickCtx({ limit: 60, skip: askSkip(), anyMode: !q.mode })), []));
     return got.soft ? 0 : got.list.length;
   }
   /* Ничего не нашлось: какое одно условие убрать, чтобы нашлось, — до двух кнопок «Без «до 1 500 ₽»: 7 планов» */
@@ -1909,6 +1914,35 @@
     $$('#askChips [data-tok]').forEach(b => { const on = !!IN && askHas(askQ, b.dataset.tok); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
     renderNow();
   }
+  /* «С кем» и «когда» — кнопки панели «Куда пойдём?» (deck.js). Лента под ней подбирает на то же: иначе выбрано «Вечером»,
+     а ниже — «Куда пойти сегодня днём». Колода хранит выбор в этой вкладке; по умолчанию до пяти — вечер, позже — «сейчас» */
+  // пока сайт обновляется, вместе с новым hub.js может прийти прежний shared.js или pick.js
+  const nyDay = d => (K.nyDay ? K.nyDay(d) : '');
+  const PANEL_WHEN = { now: 'сейчас', eve: 'сегодня вечером', tom: 'завтра вечером', wknd: 'на выходных' };
+  const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+  const panel = Object.assign({ who: mode, when: '' }, safe(() => JSON.parse(sessionStorage.getItem('kuda-deck-intent')), null));
+  if (!panel.set || !has(PANEL_WHEN, panel.when)) { const h = new Date(Date.now() + 3 * 3600e3).getUTCHours(); panel.when = h >= 5 && h < 17 ? 'eve' : 'now'; }
+  if (panel.who !== 'solo' || panel.mode !== mode) panel.who = mode;   // «Один» помним, пока не пришли по ссылке с другим поводом (?m=girls)
+  function setPanel(it) {
+    Object.assign(panel, it, { mode });
+    if (ORDER.includes(panel.who) && panel.who !== mode) { setMode(panel.who); return; }
+    renderNow();
+    try { document.dispatchEvent(new CustomEvent('kuda-panel')); } catch (e) { /* старый браузер */ }   // кнопки панели рисует deck.js
+  }
+  /* Чего не сказали словами, берём с панели. На запрос словами — только нажатую кнопку (panel.set): «музей» в полдень не должен
+     искать закрытое вечером лишь потому, что «Вечером» стоит по умолчанию. «Бар вечером» при нажатом «Завтра» — завтра вечером,
+     «музей сегодня» при «Вечером» — сегодня вечером. С детьми — днём: сегодня или завтра, решает KudaPick.moment */
+  function withPanel(q) {
+    const w = IN.parse(PANEL_WHEN[panel.when], { city }), td = K.todayMsk(), today = w.day === td,   // не todayYmd: вкладку могли открыть вчера
+      out = Object.assign({}, q);
+    if (panel.who === 'solo' && !(q.mode || q.kids || q.family || q.group)) out.solo = true;
+    if (q.text.trim() && !panel.set) return out;
+    if (!q.day && !(q.kids && today)) out.day = w.day;
+    if (!q.when && !q.kids && (!q.day || (today && q.day === td))) out.when = w.when;
+    return out;
+  }
+  /* На какое время сейчас подбирает лента */
+  const nowMoment = () => (IN && PK ? PK.moment(withPanel(IN.parse(askQ, { city }))) : { day: todayYmd });
   /* Непогода в день встречи: сегодня — по сейчас и прогнозу на день, другие дни — по прогнозу Open-Meteo (WX.days) */
   const wetOn = ymd => !!WX && WX.day === todayYmd && (ymd === todayYmd ? !!wxHint(WX) : wxWetDay(WX.days && WX.days[ymd]));
   /* Контекст подбора: город, режим, погода, точка «рядом», вкус, модель «Для тебя», оценки гостей */
@@ -1943,6 +1977,8 @@
     const w = mo.day === todayYmd ? wxHint(WX) : null;
     return w ? w.text : '';
   }
+  /* Под Новый год — одна честная строка на всю подборку: праздничных часов мы не знаем (DateKit.nyDay). list — планы и места */
+  const nyHtml = (day, list) => { const d = nyDay(day); return d && list.some(x => !PK || !PK.byHours || PK.byHours(x)) ? `<p class="now-sub">${d} часы работы могут отличаться, проверь перед выходом</p>` : ''; };
   const whyHtml = why => why.length ? `<span class="now-why">${why.map(w => `<span>${esc(w.t.replace(/^≈\s*/, ''))}</span>`).join('')}</span>` : '';
   function nowPlanHtml(r, i) {
     const p = r.plan, { st, price } = planMeta(p), ph = K.planPhoto(p);
@@ -2002,7 +2038,7 @@
   /* ---------- «Выбор недели» (KudaPick.top): одна лента — выбор дня первой карточкой, за ним неделя — вместо длинных списков ----------
      Отбор общий на день (жанр, цена, погода, часы работы), свои интересы из афиши и вкус его подстраивают. Считаем заново,
      только когда меняются город, режим, день, погода или интересы */
-  let topSig = '';
+  let topSig = '', topKey = '', topR = null, topHide = [];
   function topCover(x) {
     if (x.kind === 'event') {
       const ph = K.evPhoto ? K.evPhoto(x.ev) : null;
@@ -2019,13 +2055,17 @@
     if (!box || !blk) return;
     if (!PK || typeof PK.top !== 'function') { blk.classList.add('hidden'); return; }
     const ints = T.interests ? T.interests().slice(0, 5).map(x => x.key).join(',') : '';
-    const sig = [city, mode, todayYmd, WX ? WX.day + (wxHint(WX) ? 'w' : '') : '', ints].join('|');
+    const pool = [city, mode, todayYmd, WX ? WX.day + (wxHint(WX) ? 'w' : '') : '', ints].join('|');
+    // планы над «Выбором недели» меняются и кнопками «когда»; на запрос словами ленту не дёргаем
+    if (!askQ.trim() || pool !== topKey) topHide = $$('#now .now-main').map(b => b.dataset.plan);
+    const hide = [...topHide, noAsk, ...askSkip()], sig = pool + '|' + hide.join();   // и то, что отметили «не то» или «уже были»
     if (sig === topSig) return;
     topSig = sig;
-    const R = safe(() => PK.top(pickCtx({ interest: T.interestOf || null })), null);
+    if (pool !== topKey) { topKey = pool; topR = safe(() => PK.top(pickCtx({ interest: T.interestOf || null })), null); }
+    const R = topR;
     if (!R || !R.day) { blk.classList.add('hidden'); return; }
     // то, что уже стоит главным вариантом выше, здесь не повторяем
-    const x = R.day, shownNow = new Set($$('#now .now-main').map(b => b.dataset.plan));
+    const x = R.day, shownNow = new Set(hide);
     const key = y => topAttr(y), list = [x].concat(R.week.filter(y => key(y) !== key(x))).filter(y => y.kind === 'event' || !shownNow.has(y.plan.id)).slice(0, 7);
     const fact = y => (y.kind === 'event' ? evWhen(y.ev) || topSub(y) : topSub(y));
     box.innerHTML = `
@@ -2043,7 +2083,7 @@
     if (!box) return;
     const blk = $('#nowBlock');
     if (!IN || !PK) { if (blk) blk.classList.add('hidden'); return; }
-    const q = IN.parse(askQ, { city });
+    const raw = IN.parse(askQ, { city }), q = withPanel(raw);
     // назвали другой город — переключаемся; подборка перерисуется уже там
     if (q.city && q.city !== city && isCity(q.city)) { setCity(q.city); return; }
     if (q.near && !near) askLocate();
@@ -2051,7 +2091,7 @@
     const skip = askSkip();
     // без запроса — только свой режим; спросили «компы» на вкладке «Свидание» — смотрим планы всех режимов
     // с запасом: сначала фильтр «что назвали», потом askN — иначе подходящие планы терялись за лимитом
-    const found = safe(() => PK.plans(q, pickCtx({ limit: Math.max(30, askN), skip, anyMode: asked && !q.mode })), []);
+    const found = safe(() => PK.plans(q, pickCtx({ limit: Math.max(30, askN), skip, anyMode: (asked && !q.mode) || q.solo })), []);
     // назвали что-то конкретное — планы, где это есть; нет таких — ближайшее с честной пометкой (KudaPick.sift, то же правило у бота)
     const { list: pool, soft, note } = PK.sift(q, found), said = !!(q.mode || q.solo || q.kids || q.family || q.group);
     pool.forEach(r => { r.said = said; });
@@ -2061,11 +2101,15 @@
     // выбирают глазами: крупная карточка «Лучшее сейчас» без фото проигрывает — если среди первых трёх есть план с фото
     // почти той же оценки (разница до 1,5), он встаёт первым
     if (plans.length > 1 && !K.planPhoto(plans[0].plan)) {
-      const j = plans.slice(1, 3).findIndex(r => K.planPhoto(r.plan) && r.score >= plans[0].score - 1.5) + 1;
+      const j = plans.slice(1, 3).findIndex(r => K.planPhoto(r.plan) && r.mine === plans[0].mine && r.score >= plans[0].score - 1.5) + 1;
       if (j > 0) plans.unshift(plans.splice(j, 1)[0]);
     }
     noteShown(plans.map(r => r.plan.id));
-    const evs = asked ? safe(() => PK.events(q, pickCtx({ limit: 2 })), []) : [];
+    // афиша — только на день из запроса: кнопка «Вечером» не должна прятать концерт, который завтра
+    // «Завтра» и «Выходные» — на тот день, а чего на него нет (назвали артиста) — на ближайший после
+    const later = panel.set && !raw.day && ['tom', 'wknd'].includes(panel.when), evq = asked && !raw.unk;
+    let evs = evq ? safe(() => PK.events(later ? Object.assign({}, raw, { day: q.day }) : raw, pickCtx({ limit: 2 })), []) : [];
+    if (evq && later && !evs.length) evs = safe(() => PK.events(raw, pickCtx({ limit: 24 })), []).filter(r => r.day >= PK.moment(q).day).slice(0, 2);
     const pls = safe(() => PK.places(q, pickCtx({ limit: 4 })), []);
     const mo = PK.moment(q);
     // слова запроса нашлись в местах, а в планах — нет: места показываем первыми
@@ -2093,8 +2137,8 @@
     const learned = (T.taste && T.taste()) || T.ready();
     box.innerHTML = `
       <div class="now-head"><h2 id="nowTitle">${esc(asked ? 'Что нашлось' : nowTitle(mo))}</h2>${asked ? `<button type="button" class="mini" data-now-clear>${I('x')}Очистить</button>` : ''}</div>
-      ${asked ? got : nowSub(mo) ? `<p class="now-sub">${esc(nowSub(mo))}</p>` : ''}${locMsg}${rate}${prof ? taste : ''}
-      ${placesFirst ? placeBlock : ''}${soft ? `<p class="now-soft ym-hide-content" role="status"><b>${esc(note)}</b>Ниже — самое близкое.</p>${relaxHtml(q)}` : ''}${planBlock}
+      ${asked ? got : nowSub(mo) ? `<p class="now-sub">${esc(nowSub(mo))}</p>` : ''}${nyHtml(mo.day, plans.map(r => r.plan).concat(pls.map(r => r.place)))}${locMsg}${rate}${prof ? taste : ''}
+      ${q.unk ? `<p class="now-soft ym-hide-content" role="status"><b>Не поняли «${esc(askQ.trim().slice(0, 60))}»</b>Ниже — обычная подборка. Попробуй «бар», «каток» или «театр».</p>` : ''}${placesFirst ? placeBlock : ''}${soft ? `<p class="now-soft ym-hide-content" role="status"><b>${esc(note)}</b>Ниже — самое близкое.</p>${relaxHtml(q)}` : ''}${planBlock}
       <div class="qr-foot">
         ${pool.length > lim && askN < NOW_MAX ? `<button type="button" class="btn ghost" data-now-more>Ещё варианты</button>` : ''}
         ${inv && plans.length > 1 ? `<a class="btn ghost" href="${esc(inv)}" data-now-invite>${group ? 'Голосовать' : 'Пусть выберет'}</a>` : ''}
@@ -2190,7 +2234,7 @@
     TQ = null;
     closeSheet(() => {
       askN = 3;
-      if (who && who !== mode) setMode(who); else renderNow();
+      if (who && who !== mode) setPanel({ who }); else renderNow();
       toast('Запомнил — теперь подбираю под вас');
       const b = $('#nowBlock');
       if (b) b.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -2372,7 +2416,7 @@
       T.setTaste(Object.assign({}, (T.taste && T.taste()) || {}, { who, stage: v === 'first' ? 'first' : '' }));
       T.ev('taste_quick', { mode, v });
       askN = 3;
-      if (who !== mode) setMode(who); else renderNow();
+      setPanel({ who });
       return;
     }
     if (t.closest('[data-taste-skip]')) { try { localStorage.setItem(TASTE_SKIP, '1'); } catch (err) { /* приватный режим */ } renderNow(); return; }
@@ -2597,7 +2641,7 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountPwa); else setTimeout(mountPwa, 0);
 
   /* Для модулей страницы и проверок: та же шторка, режим, уведомление */
-  window.KudaHub = { openSheet, closeSheet, mode: () => mode, city: () => city, setCity, toast, openPlace, openPlan, openEvent, openQuiz, openCol, addOpener, setMode, inviteUrl: nowInviteUrl };
+  window.KudaHub = { openSheet, closeSheet, mode: () => mode, city: () => city, setCity, toast, openPlace, openPlan, openEvent, openQuiz, openCol, addOpener, setMode, panel: () => Object.assign({}, panel), setPanel, inviteUrl: nowInviteUrl };
 
   /* Параметры ссылки: m — режим, city — город (spb; у Москвы нет), f — фильтр планов (f=cheap из старых ссылок — то же, что b=1),
      b — бюджет на человека (1 | 2), cat/okr — раздел каталога (okr — округ или район этого города), tab — вкладка
